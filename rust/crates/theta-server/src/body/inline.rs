@@ -26,7 +26,7 @@ use super::block::{
     MAX_NESTING, References, normalize_reference, parse_link_destination, parse_link_title,
 };
 use super::entities;
-use super::js::{self, byte_at, char_at, char_before};
+use super::js::{self, byte_at, char_at, char_before, is_md_space};
 use super::linkify;
 use super::mdurl;
 use super::tables;
@@ -121,10 +121,6 @@ pub(super) fn is_white_space(c: char) -> bool {
 /// `isMdAsciiPunct(c) || isPunctChar(c)`.
 pub(super) fn is_punct(c: char) -> bool {
     c.is_ascii_punctuation() || js::in_ranges(tables::PUNCT, c)
-}
-
-fn is_space(b: u8) -> bool {
-    b == b'\t' || b == b' '
 }
 
 /// The characters the `text` rule stops at: every one some rule starts on.
@@ -530,7 +526,7 @@ impl<'s, 'e, 'p> State<'s, 'e, 'p> {
         }
         pos += 1;
         // Leading spaces of the next line are not content.
-        while pos < self.pos_max && is_space(byte_at(self.src, pos)) {
+        while pos < self.pos_max && is_md_space(byte_at(self.src, pos)) {
             pos += 1;
         }
         self.pos = pos;
@@ -553,7 +549,7 @@ impl<'s, 'e, 'p> State<'s, 'e, 'p> {
                 self.push(Kind::Hardbreak, "br", 0);
             }
             pos += 1;
-            while pos < self.pos_max && is_space(byte_at(self.src, pos)) {
+            while pos < self.pos_max && is_md_space(byte_at(self.src, pos)) {
                 pos += 1;
             }
             self.pos = pos;

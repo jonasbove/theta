@@ -46,6 +46,7 @@ vi.mock("../src/lib/markdown.ts", async (importOriginal) =>
     "extractMentions",
     "extractMentionUserIds",
     "mentionShown",
+    "htmlMentionsEveryone",
   ]),
 );
 vi.mock("../src/modules/content/excerpt.ts", async (importOriginal) =>

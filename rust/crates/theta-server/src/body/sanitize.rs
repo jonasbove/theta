@@ -309,15 +309,7 @@ fn tag_allowed(name: &str) -> bool {
 
 /// sanitize-html's `escapeHtml` with entity decoding on.
 fn escape(s: &str, quote: bool, out: &mut String) {
-    for c in s.chars() {
-        match c {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' if quote => out.push_str("&quot;"),
-            _ => out.push(c),
-        }
-    }
+    js::escape_html(s, quote, out);
 }
 
 /// `launder`'s `naughtyHref`: is this URL's scheme off the allowlist?

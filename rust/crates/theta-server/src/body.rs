@@ -22,6 +22,9 @@
 //! ```
 //!
 //! so the rows and the rendering come from ONE resolution and cannot drift.
+//! The lookup is the caller's (it is a query, as this viewer); the rule that
+//! a body naming one person twice yields one mention is kept here: the scan
+//! de-duplicates the ids and the renderer keys what it is handed by id.
 //! (`?`: both can decline a pathological body, see [`Declined`]; the route
 //! then lets the original answer.)
 //! A mention the lookup does not return (a deleted account, an id nobody has)
@@ -59,11 +62,12 @@ mod token;
 
 use std::collections::HashMap;
 
-pub use blocks::{Block, Inline};
+pub use blocks::{Block, Inline, to_html as blocks_to_html};
 pub use excerpt::{
     NOTIFICATION_EXCERPT_LENGTH, excerpt, excerpt_cut_anywhere, excerpt_from_html,
     plain_text_from_html, plain_text_with_breaks,
 };
+pub use mention_text::{apply_mention_labels, mention_ids_in_text};
 
 /// An account the caller has already resolved to a real, visible user: an id
 /// and a label, and nothing else. `@[42]` renders as "@Anna Nielsen".
@@ -115,7 +119,9 @@ pub enum Declined {
 }
 
 /// Inline nesting past this is declined. Nothing a person writes comes near
-/// it; what the functions below recurse on is bounded by it.
+/// it. The parse itself does not recurse on emphasis (and bounds what it
+/// does recurse on with markdown-it's `maxNesting`); what recurses on it is
+/// everything after the parse: the blocks, their serialisation, their drop.
 const MAX_INLINE_DEPTH: i32 = 200;
 
 /// The label the product shows for an account: its name, or "Bruger <id>".
@@ -142,7 +148,7 @@ pub fn render_body(raw: &str, options: &RenderOptions<'_>) -> Result<RenderedBod
         })
         .collect();
     let no_emoji = HashMap::new();
-    linkify::gave_up(); // clear a mark an earlier call may have left
+    linkify::take_gave_up(); // clear a mark an earlier call may have left
     let tokens = core::parse(
         raw,
         inline::Purpose::Render {
@@ -152,7 +158,7 @@ pub fn render_body(raw: &str, options: &RenderOptions<'_>) -> Result<RenderedBod
             bot_address_length: options.bot_address_length,
         },
     );
-    if linkify::gave_up() {
+    if linkify::take_gave_up() {
         return Err(Declined::TooComplex);
     }
     if core::inline_depth(&tokens) > MAX_INLINE_DEPTH {
@@ -180,9 +186,9 @@ pub struct MentionRefs {
 /// candidate here either: what is notified and what is linked cannot
 /// disagree.
 pub fn mention_refs(raw: &str) -> Result<MentionRefs, Declined> {
-    linkify::gave_up();
+    linkify::take_gave_up();
     let found = core::scan(raw);
-    if linkify::gave_up() {
+    if linkify::take_gave_up() {
         return Err(Declined::TooComplex);
     }
     Ok(MentionRefs {
@@ -212,11 +218,6 @@ pub fn is_empty(raw: &str) -> bool {
     js::trim(raw).is_empty()
 }
 
-/// `blocksToHtml`: blocks through the same sanitizer as `body_html`.
-pub fn blocks_to_html(blocks: &[Block]) -> String {
-    blocks::to_html(blocks)
-}
-
 /// `htmlMentionsEveryone`: did the renderer record that the author was
 /// allowed to say `@[alle]`? The notification fan-out can run minutes after
 /// the write and reads the decision back instead of taking it again. Safe as
@@ -224,17 +225,4 @@ pub fn blocks_to_html(blocks: &[Block]) -> String {
 /// `body_html` is the renderer emitting it.
 pub fn html_mentions_everyone(html: &str) -> bool {
     html.contains("data-mention-all=\"true\"")
-}
-
-/// `mentionIdsInText`: every user id mentioned by these (plain) texts, for
-/// one batched lookup.
-pub fn mention_ids_in_text<'a>(texts: impl IntoIterator<Item = &'a str>) -> Vec<i64> {
-    mention_text::mention_ids_in_text(texts)
-}
-
-/// `applyMentionLabels`: `"@[42] hej"` -> `"@Anna Nielsen hej"` in an
-/// excerpt. `labels` is id -> the label to show; an id without one is left
-/// as written.
-pub fn apply_mention_labels(text: &str, labels: &HashMap<i64, String>) -> String {
-    mention_text::apply_mention_labels(text, labels)
 }

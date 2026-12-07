@@ -45,8 +45,8 @@ pub(super) struct Match {
 }
 
 pub(super) struct Linkify {
-    schema_test: Regex,
-    schema_search: Regex,
+    /// `schema_test` and `schema_search`: one pattern, used both ways.
+    schema: Regex,
     schema_at_start: Regex,
     pretest: Regex,
     host_fuzzy_test: Regex,
@@ -69,8 +69,10 @@ thread_local! {
 }
 
 /// Did any linkify call on this thread give up since the last time this was
-/// asked? Clears the mark.
-pub(super) fn gave_up() -> bool {
+/// asked? Taking the answer clears the mark. (A thread-local rather than a
+/// `Result` through every rule: the matcher is called from deep inside the
+/// inline parser, whose rules answer "matched or not" as the original's do.)
+pub(super) fn take_gave_up() -> bool {
     GAVE_UP.with(|flag| flag.replace(false))
 }
 
@@ -120,12 +122,14 @@ fn ci(word: &str) -> String {
 }
 
 fn compile(pattern: &str) -> Regex {
-    // The patterns are constants: a failure to compile is a bug that every
-    // render would hit, not a runtime condition.
-    fancy_regex::RegexBuilder::new(pattern)
+    // INFALLIBLE: the patterns are constants assembled above; one that did
+    // not compile would fail every test in this module.
+    #[allow(clippy::expect_used)]
+    let regex = fancy_regex::RegexBuilder::new(pattern)
         .backtrack_limit(BACKTRACK_LIMIT)
         .build()
-        .expect("linkify pattern compiles")
+        .expect("a linkify pattern compiles");
+    regex
 }
 
 impl Linkify {
@@ -208,8 +212,7 @@ impl Linkify {
         let schema = format!(r"(^|(?!_)(?:[{seps}]|{zpcc}))({slist})");
 
         Self {
-            schema_test: compile(&schema),
-            schema_search: compile(&schema),
+            schema: compile(&schema),
             schema_at_start: compile(&format!("^{schema}")),
             pretest: compile(&format!("({schema})|({host_fuzzy_test})|@")),
             host_fuzzy_test: compile(&host_fuzzy_test),
@@ -256,7 +259,7 @@ impl Linkify {
 
     /// `(index, last_index)` of every non-overlapping match of `re`, as
     /// `m.index + m[1].length` and `m.index + m[0].length`.
-    fn each(re: &Regex, text: &str) -> Vec<(usize, usize, usize)> {
+    fn each(re: &Regex, text: &str) -> Vec<(usize, usize)> {
         let mut out = Vec::new();
         let mut from = 0;
         while from <= text.len() {
@@ -266,11 +269,7 @@ impl Linkify {
             let (Some(whole), Some(lead)) = (caps.get(0), caps.get(1)) else {
                 break;
             };
-            out.push((
-                lead.end(),
-                whole.end(),
-                caps.get(2).map_or(lead.end(), |g| g.start()),
-            ));
+            out.push((lead.end(), whole.end()));
             // The patterns cannot match empty: group 2 never is.
             from = whole.end().max(from + 1);
             while from < text.len() && !text.is_char_boundary(from) {
@@ -285,8 +284,8 @@ impl Linkify {
         if text.is_empty() {
             return false;
         }
-        if is_match(&self.schema_test, text) {
-            for (index, end, _) in Self::each(&self.schema_search, text) {
+        if is_match(&self.schema, text) {
+            for (index, end) in Self::each(&self.schema, text) {
                 if self.test_schema_at(text, &text[index..end], end) > 0 {
                     return true;
                 }
@@ -304,11 +303,7 @@ impl Linkify {
         // `normalize`
         let url = if schema.is_empty() {
             format!("http://{raw}")
-        } else if schema == "mailto:"
-            && !raw
-                .get(..7)
-                .is_some_and(|p| p.eq_ignore_ascii_case("mailto:"))
-        {
+        } else if schema == "mailto:" && !has_mailto_prefix(raw) {
             format!("mailto:{raw}")
         } else {
             raw.to_string()
@@ -329,8 +324,8 @@ impl Linkify {
         }
         // Three kinds of candidate, each in source order.
         let mut schemed: Vec<(usize, usize, &str)> = Vec::new();
-        if is_match(&self.schema_test, text) {
-            for (index, end, _) in Self::each(&self.schema_search, text) {
+        if is_match(&self.schema, text) {
+            for (index, end) in Self::each(&self.schema, text) {
                 let len = self.test_schema_at(text, &text[index..end], end);
                 if len > 0 {
                     schemed.push((index, end + len, &text[index..end]));
@@ -339,11 +334,11 @@ impl Linkify {
         }
         let fuzzy_links: Vec<(usize, usize, &str)> = Self::each(&self.link_no_ip_fuzzy, text)
             .into_iter()
-            .map(|(index, end, _)| (index, end, ""))
+            .map(|(index, end)| (index, end, ""))
             .collect();
         let fuzzy_emails: Vec<(usize, usize, &str)> = Self::each(&self.email_fuzzy, text)
             .into_iter()
-            .map(|(index, end, _)| (index, end, "mailto:"))
+            .map(|(index, end)| (index, end, "mailto:"))
             .collect();
 
         // Merge: the earliest start wins, then the longest; on a full tie a
@@ -395,6 +390,12 @@ impl Linkify {
     }
 }
 
+/// `/^mailto:/i`
+pub(super) fn has_mailto_prefix(s: &str) -> bool {
+    s.get(..7)
+        .is_some_and(|p| p.eq_ignore_ascii_case("mailto:"))
+}
+
 /// `src_auth`, `(?:(?:(?!Z|Cc|[@/\[\]()]).){1,50}@)?`: the length of a
 /// user-info part at the start of `s`, `@` included, if there is one.
 fn auth_len(s: &str) -> Option<usize> {
@@ -426,4 +427,38 @@ fn after_auth(rest: &Regex, s: &str) -> usize {
 pub(super) fn get() -> &'static Linkify {
     static LINKIFY: OnceLock<Linkify> = OnceLock::new();
     LINKIFY.get_or_init(Linkify::new)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_regex_that_runs_out_of_steps_is_recorded_not_read_as_no_match() {
+        let tiny = fancy_regex::RegexBuilder::new(r"(?:a+)+(?=b)c")
+            .backtrack_limit(10)
+            .build()
+            .expect("compiles");
+        take_gave_up();
+        assert!(!is_match(&tiny, &"a".repeat(64)));
+        assert!(take_gave_up(), "the step limit was hit, and that was noted");
+        assert!(!take_gave_up(), "taking the mark clears it");
+    }
+
+    #[test]
+    fn schemed_fuzzy_and_email_links_are_found_in_order() {
+        let found: Vec<(String, String)> = get()
+            .matches("se https://a.dk/x, b.dk og c@d.dk.")
+            .into_iter()
+            .map(|m| (m.schema, m.url))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                ("https:".to_string(), "https://a.dk/x".to_string()),
+                (String::new(), "http://b.dk".to_string()),
+                ("mailto:".to_string(), "mailto:c@d.dk".to_string()),
+            ]
+        );
+    }
 }

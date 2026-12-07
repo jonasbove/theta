@@ -8,7 +8,7 @@
 //! says why. Positions are byte offsets: every character the block rules
 //! test is ASCII.
 
-use super::js::byte_at;
+use super::js::{byte_at, is_md_space};
 use super::mdurl;
 use super::token::{Kind, Token};
 use std::collections::HashMap;
@@ -18,10 +18,6 @@ pub(super) type References = HashMap<String, (String, String)>;
 
 /// `options.maxNesting`.
 pub(super) const MAX_NESTING: i32 = 100;
-
-fn is_space(b: u8) -> bool {
-    b == b'\t' || b == b' '
-}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Parent {
@@ -88,7 +84,7 @@ impl<'a> State<'a> {
         while pos < len {
             let ch = bytes[pos];
             if !indent_found {
-                if is_space(ch) {
+                if is_md_space(ch) {
                     indent += 1;
                     if ch == b'\t' {
                         offset += 4 - offset % 4;
@@ -164,7 +160,7 @@ impl<'a> State<'a> {
     }
 
     fn skip_spaces(&self, mut pos: usize) -> usize {
-        while pos < self.src.len() && is_space(byte_at(self.src, pos)) {
+        while pos < self.src.len() && is_md_space(byte_at(self.src, pos)) {
             pos += 1;
         }
         pos
@@ -176,7 +172,7 @@ impl<'a> State<'a> {
         }
         while pos > min {
             pos -= 1;
-            if !is_space(byte_at(self.src, pos)) {
+            if !is_md_space(byte_at(self.src, pos)) {
                 return pos + 1;
             }
         }
@@ -218,7 +214,7 @@ impl<'a> State<'a> {
             };
             while first < last && line_indent < indent {
                 let ch = byte_at(self.src, first);
-                if is_space(ch) {
+                if is_md_space(ch) {
                     if ch == b'\t' {
                         line_indent += 4 - (line_indent + self.bs_count[line]) % 4;
                     } else {
@@ -458,7 +454,7 @@ impl<'a> State<'a> {
                 self.b_marks[next_line] = pos;
                 while pos < max {
                     let ch = byte_at(self.src, pos);
-                    if !is_space(ch) {
+                    if !is_md_space(ch) {
                         break;
                     }
                     if ch == b'\t' {
@@ -540,7 +536,7 @@ impl<'a> State<'a> {
         while pos < max {
             let ch = byte_at(self.src, pos);
             pos += 1;
-            if ch != marker && !is_space(ch) {
+            if ch != marker && !is_md_space(ch) {
                 return false;
             }
             if ch == marker {
@@ -567,7 +563,7 @@ impl<'a> State<'a> {
         if !matches!(marker, b'*' | b'-' | b'+') {
             return None;
         }
-        if pos < max && !is_space(byte_at(self.src, pos)) {
+        if pos < max && !is_md_space(byte_at(self.src, pos)) {
             // " -test ": not a list item.
             return None;
         }
@@ -606,7 +602,7 @@ impl<'a> State<'a> {
             }
             return None;
         }
-        if pos < max && !is_space(byte_at(self.src, pos)) {
+        if pos < max && !is_md_space(byte_at(self.src, pos)) {
             return None;
         }
         Some(pos)
@@ -883,7 +879,7 @@ impl<'a> State<'a> {
                 pos = next_pos;
                 max = self.line_end(next_line);
                 next_line += 1;
-            } else if is_space(ch) {
+            } else if is_md_space(ch) {
                 pos += 1;
             } else {
                 break;
@@ -909,7 +905,7 @@ impl<'a> State<'a> {
                 pos = next_pos;
                 max = self.line_end(next_line);
                 next_line += 1;
-            } else if is_space(ch) {
+            } else if is_md_space(ch) {
                 pos += 1;
             } else {
                 break;
@@ -938,7 +934,7 @@ impl<'a> State<'a> {
             next_line = dest_end_line;
         }
 
-        while pos < max && is_space(byte_at(src, pos)) {
+        while pos < max && is_md_space(byte_at(src, pos)) {
             pos += 1;
         }
         if pos < max && byte_at(src, pos) != b'\n' && !title.is_empty() {
@@ -947,7 +943,7 @@ impl<'a> State<'a> {
             pos = dest_end_pos;
             max = dest_end_max;
             next_line = dest_end_line;
-            while pos < max && is_space(byte_at(src, pos)) {
+            while pos < max && is_md_space(byte_at(src, pos)) {
                 pos += 1;
             }
         }
@@ -986,7 +982,7 @@ impl<'a> State<'a> {
             pos += 1;
             ch = byte_at(self.src, pos);
         }
-        if level > 6 || (pos < max && !is_space(ch)) {
+        if level > 6 || (pos < max && !is_md_space(ch)) {
             return false;
         }
         if silent {
@@ -995,7 +991,7 @@ impl<'a> State<'a> {
         // Cut the closing `###`, if it is one.
         max = self.skip_spaces_back(max, pos);
         let tmp = self.skip_chars_back(max, b'#', pos);
-        if tmp > pos && is_space(byte_at(self.src, tmp - 1)) {
+        if tmp > pos && is_md_space(byte_at(self.src, tmp - 1)) {
             max = tmp;
         }
         self.line = start_line + 1;

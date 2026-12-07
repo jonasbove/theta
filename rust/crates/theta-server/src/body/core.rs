@@ -75,10 +75,11 @@ pub(super) fn scan(raw: &str) -> inline::Scan {
         purpose: Purpose::Scan(inline::Scan::default()),
     };
     parse_blocks_and_inlines(raw, &mut env);
-    match env.purpose {
-        Purpose::Scan(found) => found,
-        Purpose::Render { .. } => inline::Scan::default(),
-    }
+    let Purpose::Scan(found) = env.purpose else {
+        // The purpose is set three lines up and nothing replaces it.
+        return inline::Scan::default();
+    };
+    found
 }
 
 /// Core `linkify`: bare URLs, domains and e-mail addresses in text become
@@ -132,12 +133,7 @@ fn linkify_text(block_token: &mut Token) {
                     .strip_prefix("http://")
                     .map(str::to_string)
                     .unwrap_or(shown)
-            } else if link.schema == "mailto:"
-                && !link
-                    .text
-                    .get(..7)
-                    .is_some_and(|p| p.eq_ignore_ascii_case("mailto:"))
-            {
+            } else if link.schema == "mailto:" && !linkify::has_mailto_prefix(&link.text) {
                 let shown = mdurl::normalize_link_text(&format!("mailto:{}", link.text));
                 shown
                     .strip_prefix("mailto:")
@@ -406,15 +402,7 @@ fn drop_upload_refs(tokens: &mut Vec<Token>) {
 // --- the renderer (markdown-it/lib/renderer.mjs) ---------------------------------
 
 fn escape_html(s: &str, out: &mut String) {
-    for c in s.chars() {
-        match c {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&quot;"),
-            _ => out.push(c),
-        }
-    }
+    js::escape_html(s, true, out);
 }
 
 fn render_attrs(attrs: &[(&'static str, String)], out: &mut String) {

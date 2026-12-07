@@ -138,7 +138,11 @@ fn parse(url: &str) -> Url {
             hostname = String::new();
         }
         if ipv6 {
-            hostname = hostname[1..hostname.len() - 1].to_string();
+            // `substr(1, length - 2)`; the host may just have been emptied.
+            hostname = hostname
+                .get(1..hostname.len().saturating_sub(1))
+                .unwrap_or("")
+                .to_string();
         }
         u.hostname = Some(hostname);
     }

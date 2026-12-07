@@ -74,6 +74,26 @@ pub(super) fn split_spaces(s: &str) -> Vec<&str> {
     out
 }
 
+/// markdown-it's `isSpace`: a space or a tab.
+pub(super) fn is_md_space(b: u8) -> bool {
+    b == b'\t' || b == b' '
+}
+
+/// `&`, `<`, `>` as entities, and `"` too when `quotes`. markdown-it's
+/// `escapeHtml` always escapes the quote; sanitize-html's does in attribute
+/// values and not in text.
+pub(super) fn escape_html(s: &str, quotes: bool, out: &mut String) {
+    for c in s.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' if quotes => out.push_str("&quot;"),
+            _ => out.push(c),
+        }
+    }
+}
+
 /// JS `\w`.
 pub(super) fn is_word_byte(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b == b'_'

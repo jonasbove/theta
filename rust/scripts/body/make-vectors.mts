@@ -9,7 +9,8 @@
  *   1. every call the original's own renderer tests make
  *      (corpus/original-tests.jsonl, recorded by capture-test-inputs.sh);
  *   2. every raw body in the replay snapshot (posts, event descriptions,
- *      broadcasts, and messages, opened with the original's own code),
+ *      broadcasts, group descriptions, sidebar text cards, and messages,
+ *      opened with the original's own code),
  *      rendered with the mentions the original's lookups would resolve: live
  *      accounts only;
  *   3. the adversarial set (corpus/adversarial.mjs).
@@ -82,6 +83,7 @@ const fns: Record<string, (...args: never[]) => unknown> = {
   mentionShown: markdown.mentionShown,
   excerpt: excerptMod.excerpt,
   excerptCutAnywhere: excerptMod.excerptCutAnywhere,
+  htmlMentionsEveryone: markdown.htmlMentionsEveryone,
   excerptFromHtml: excerptMod.excerptFromHtml,
   plainTextFromHtml: excerptMod.plainTextFromHtml,
   plainTextWithBreaks: excerptMod.plainTextWithBreaks,
@@ -89,6 +91,8 @@ const fns: Record<string, (...args: never[]) => unknown> = {
   applyMentionLabels: mentionText.applyMentionLabels,
   // What every write route asks before it refuses with `bodyEmpty`
   // (`composed.bodyRaw.trim() === ""`, e.g. modules/content/comment.ts).
+  // The original has no function for it: this IS the expression, so the
+  // vector pins JavaScript's `trim`, which is where a port can differ.
   bodyIsEmpty: ((raw: string) => raw.trim() === "") as never,
 };
 
@@ -185,8 +189,11 @@ function body(raw: string, options?: Options): void {
     excerpts,
   };
   // An output with half a surrogate pair in it cannot be a Rust string at
-  // all (nor a Postgres text). Such a body is counted and left out; the
-  // inputs that get there are named in the PR that introduced this corpus.
+  // all (nor a Postgres text). Such a body is LEFT OUT of the vectors and
+  // printed at the end of the run. In this corpus that is one body,
+  // `"😀😀 hej med dig"` with `botAddressLength: 3`: a greeting length that
+  // falls inside an emoji, which `matchAddressedBot` cannot produce. The
+  // port rounds such a length up to the whole character (`bot_address`).
   if (!JSON.stringify(out).isWellFormed() || /\\ud[89a-f][0-9a-f]{2}/i.test(JSON.stringify(out))) {
     notWellFormed.push(raw);
     return;

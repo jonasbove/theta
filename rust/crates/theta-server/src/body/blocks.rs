@@ -281,7 +281,7 @@ fn inlines(children: &[Token]) -> Vec<Built> {
                     });
                     i += 2;
                 } else {
-                    // `theta-bot-address`: styling of a DM greeting, not structure.
+                    // `theta-bot-address`: styling of a greeting to a bot, not structure.
                     run.transparent();
                 }
             }
@@ -516,15 +516,7 @@ pub(super) fn to_blocks(tokens: &[Token]) -> Vec<Block> {
 // --- blocks -> HTML -----------------------------------------------------------
 
 fn esc(s: &str, out: &mut String) {
-    for c in s.chars() {
-        match c {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&quot;"),
-            _ => out.push(c),
-        }
-    }
+    js::escape_html(s, true, out);
 }
 
 fn wrapped(tag: &str, content: &[Inline], out: &mut String) {
@@ -673,7 +665,7 @@ fn blocks_to_markup(blocks: &[Block], tight: bool, out: &mut String) {
 /// `blocksToHtml`: blocks through the SAME sanitizer as `body_html`, so the
 /// two can be compared and a client that wants HTML from blocks gets markup
 /// this service would itself have served.
-pub(super) fn to_html(blocks: &[Block]) -> String {
+pub fn to_html(blocks: &[Block]) -> String {
     let mut markup = String::new();
     blocks_to_markup(blocks, false, &mut markup);
     js::trim(&sanitize::sanitize(&markup)).to_string()

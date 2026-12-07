@@ -26,7 +26,7 @@
 {"fn":"blocksToHtml","args":[[{"type":"list","ordered":true,"items":[[{"type":"paragraph","content":[{"type":"text","text":"tre"}]}],[{"type":"paragraph","content":[{"type":"text","text":"fire"}]}]]}]]}
 {"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"text":"Hej @terjak","type":"text"}]}]]}
 {"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"text":"Nye ord","type":"text"}]}]]}
-{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"text":"Tak ","type":"text"},{"name":"Det gamle navn","type":"mention","userId":802937406010490},{"text":" — se ","type":"text"},{"href":"https://theta.dk","type":"link","content":[{"text":"https://theta.dk","type":"text"}]}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"text":"Tak ","type":"text"},{"name":"Det gamle navn","type":"mention","userId":848385591260190},{"text":" — se ","type":"text"},{"href":"https://theta.dk","type":"link","content":[{"text":"https://theta.dk","type":"text"}]}]}]]}
 {"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"text":"\"x\"","type":"text"}]}]]}
 {"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"text":"gamle ord","type":"text"}]}]]}
 {"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"em","content":[{"type":"text","text":"a  c"}]}]},{"type":"image","src":"https://x.dk/b.png","alt":"b"}]]}
@@ -56,7 +56,7 @@
 {"fn":"excerpt","args":["*Hej*",100]}
 {"fn":"excerpt","args":["- et\n- to",100]}
 {"fn":"excerpt","args":["@[42|AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",40]}
-{"fn":"excerpt","args":["Hej @[802937406010490] og @[alle]",100]}
+{"fn":"excerpt","args":["Hej @[848385591260190] og @[alle]",100]}
 {"fn":"excerpt","args":["`kode`",100]}
 {"fn":"excerpt","args":["hej @[42]",100]}
 {"fn":"excerpt","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx @[42] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",100]}
@@ -73,7 +73,7 @@
 {"fn":"excerptCutAnywhere","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx hej @[123456789012345] og mere tekst bagefter",100]}
 {"fn":"excerptFromHtml","args":["<p><strong>Rettet</strong></p>"]}
 {"fn":"excerptFromHtml","args":["<p>Fortrudt</p>"]}
-{"fn":"excerptFromHtml","args":["<p>Hej <a href=\"/profil/802937406010490\" class=\"mention\" data-user-id=\"802937406010490\">@Bo Berg</a> og <span class=\"mention mention-all\" data-mention-all=\"true\">@alle</span></p>"]}
+{"fn":"excerptFromHtml","args":["<p>Hej <a href=\"/profil/848385591260190\" class=\"mention\" data-user-id=\"848385591260190\">@Bo Berg</a> og <span class=\"mention mention-all\" data-mention-all=\"true\">@alle</span></p>"]}
 {"fn":"excerptFromHtml","args":["<p>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀😀😀😀😀😀😀😀😀😀</p>"]}
 {"fn":"excerptFromHtml","args":["<p>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀😀😀😀😀😀😀😀😀😀</p>"]}
 {"fn":"excerptFromHtml","args":["<p>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀😀😀😀😀😀😀😀😀😀</p>"]}
@@ -81,7 +81,7 @@
 {"fn":"extractMentionRefs","args":["**Rettet**"]}
 {"fn":"extractMentionRefs","args":["- et\n- to"]}
 {"fn":"extractMentionRefs","args":["Fortrudt"]}
-{"fn":"extractMentionRefs","args":["Hej @[802937406010490] og @[alle]"]}
+{"fn":"extractMentionRefs","args":["Hej @[848385591260190] og @[alle]"]}
 {"fn":"extractMentionRefs","args":["Hej@[alle]!"]}
 {"fn":"extractMentionRefs","args":["`@[alle]`"]}
 {"fn":"extractMentionRefs","args":["```\n@[alle]\n```"]}
@@ -96,10 +96,10 @@
 {"fn":"extractMentionUserIds","args":["@[7]@[42]"]}
 {"fn":"extractMentionUserIds","args":["@[99999999999999999999]"]}
 {"fn":"extractMentionUserIds","args":["@[] @[abc] @[-1] @[4 2] @[42"]}
-{"fn":"extractMentionUserIds","args":["Hej @[260388469314750] og **tak**"]}
 {"fn":"extractMentionUserIds","args":["Hej @[42] og @[7]!"]}
 {"fn":"extractMentionUserIds","args":["Hej @[42|Anna] og @[7]"]}
-{"fn":"extractMentionUserIds","args":["Hej @[802937406010490] og @[alle]"]}
+{"fn":"extractMentionUserIds","args":["Hej @[848385591260190] og @[alle]"]}
+{"fn":"extractMentionUserIds","args":["Hej @[958798335833311] og **tak**"]}
 {"fn":"extractMentionUserIds","args":["Hej@[42]"]}
 {"fn":"extractMentionUserIds","args":["`@[42]`"]}
 {"fn":"extractMentionUserIds","args":["```\n@[42]\n```"]}
@@ -112,6 +112,52 @@
 {"fn":"extractMentions","args":["```\n@niels\n```"]}
 {"fn":"extractMentions","args":["hej @niels og @Anna, ikke `@kode` og ikke mig@niels.dk"]}
 {"fn":"extractMentions","args":["tak, @niels."]}
+{"fn":"htmlMentionsEveryone","args":[""]}
+{"fn":"htmlMentionsEveryone","args":["<blockquote>\n<p>citat</p>\n</blockquote>"]}
+{"fn":"htmlMentionsEveryone","args":["<h1></h1>\n<p>tekst</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<h1>Et</h1>\n<h2>To</h2>\n<blockquote>\n<p>citat<br />\nlinje</p>\n</blockquote>\n<hr />\n<p><code>kode</code> <a href=\"https://theta.dk\" rel=\"nofollow ugc noopener\" target=\"_blank\">link</a> <a href=\"mailto:a@b.dk\">mailto:a@b.dk</a></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<h2>Titel</h2>"]}
+{"fn":"htmlMentionsEveryone","args":["<ol start=\"3\">\n<li>tre</li>\n<li>fire</li>\n</ol>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><a href=\"https://theta.dk\" rel=\"nofollow ugc noopener\" target=\"_blank\"><img src=\"https://x.dk/a.png\" alt=\"foto\" /></a></p>\n<p><a href=\"www.x.dk\">a</a> <a href=\"#top\">b</a> <a href=\"/grupper/x\">c</a></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><a href=\"https://x.dk\" rel=\"nofollow ugc noopener\" target=\"_blank\"><img src=\"https://x.dk/i.png\" alt=\"i\" /> Klik her</a></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><a href=\"https://x.dk\" rel=\"nofollow ugc noopener\" target=\"_blank\">her</a></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><a href=\"https://x.dk\" rel=\"nofollow ugc noopener\" target=\"_blank\">y <img src=\"https://x.dk/i.png\" alt=\"i\" /> z</a></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><a href=\"https://x.dk\" title=\"En titel\" rel=\"nofollow ugc noopener\" target=\"_blank\">x</a></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><a href=\"www.x.dk\">a</a> og <a href=\"#top\">b</a></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><code>kode</code></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><em>a <img src=\"https://x.dk/b.png\" alt=\"b\" /> c</em></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><em>a<br />\n<img src=\"https://x.dk/b.png\" alt=\"b\" /><br />\nc</em></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><em>kursiv</em></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><img src=\"https://x.dk/a.png\" alt=\"a\" title=\"En titel\" /></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><img src=\"https://x.dk/a.png\" alt=\"foto\" /></p>\n<p><a>ring</a></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><span class=\"mention mention-all\" data-mention-all=\"true\">@alle</span> møde</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><span class=\"theta-bot-address\">Kære Robot</span>, hvad <em>mener</em> du?</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><strong>Rettet</strong></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><strong>fed</strong> og <em>kursiv</em> og <s>slet</s> og <ins>under</ins><br />\nlinje to</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p><strong>fed</strong> og mere</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>Fortrudt</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>Hej <a href=\"/profil/42\" class=\"mention\" data-user-id=\"42\">@Anna &amp; Bo</a>, <span class=\"mention mention-all\" data-mention-all=\"true\">@alle</span> og <img src=\"/theta/media/9\" class=\"theta-emoji\" alt=\":sol:\" title=\":sol:\" /> ‘citat’ “x” &amp; &lt;b&gt;ikke html&lt;/b&gt;</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>Hej <a href=\"/profil/848385591260190\" class=\"mention\" data-user-id=\"848385591260190\">@Bo Berg</a> og <span class=\"mention mention-all\" data-mention-all=\"true\">@alle</span></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>Hej <a href=\"/profil/terjak\" class=\"mention\" data-user-id=\"199\">@terjak</a></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>Hej <a href=\"/profil/terjak\">@terjak</a></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>Hej@[958798335833311] og <strong>tak</strong></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>Kære <span class=\"mention mention-all\" data-mention-all=\"true\">@alle</span>, husk mødet!</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>Kære @[alle], husk mødet!</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>Nye ord</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>Tak <a href=\"/profil/848385591260190\" class=\"mention\" data-user-id=\"848385591260190\">@Det gamle navn</a> — se <a href=\"https://theta.dk\" rel=\"nofollow ugc noopener\" target=\"_blank\">https://theta.dk</a></p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>\"x\"</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>a b</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>data-mention-all=“true”</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>før <img src=\"https://x.dk/b.png\" alt=\"b\" /> efter</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>noget helt andet</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p>se <img src=\"kort.png\" alt=\"kortet\" /> her</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<p> </p>\n<p>tekst</p>"]}
+{"fn":"htmlMentionsEveryone","args":["<pre><code class=\"language-sh\">$ echo \"&lt;x&gt;\" &amp;&amp; ls\n</code></pre>"]}
+{"fn":"htmlMentionsEveryone","args":["<pre><code>  a\n</code></pre>"]}
+{"fn":"htmlMentionsEveryone","args":["<pre><code>a\nb\n</code></pre>"]}
+{"fn":"htmlMentionsEveryone","args":["<table><tbody><tr><td>1</td></tr></tbody></table>"]}
+{"fn":"htmlMentionsEveryone","args":["<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n<p>løs</p>\n</li>\n<li>\n<p>c</p>\n</li>\n</ul>\n<ol start=\"5\">\n<li>fem</li>\n<li>seks\n<ol>\n<li>indre</li>\n</ol>\n</li>\n</ol>"]}
+{"fn":"htmlMentionsEveryone","args":["<ul>\n<li>et</li>\n<li>to</li>\n</ul>"]}
 {"fn":"mentionIdsInText","args":[["@@[42]"]]}
 {"fn":"mentionIdsInText","args":[["@[42] @[7]"]]}
 {"fn":"mentionIdsInText","args":[["@[42]@[7]"]]}
@@ -179,22 +225,22 @@
 {"fn":"renderBody","args":["@[alle] møde",{}]}
 {"fn":"renderBody","args":["Fortrudt",{"mentions":[]}]}
 {"fn":"renderBody","args":["God :sol: dag 🌞 :ukendt: kl. 10:00",{"customEmoji":{"$map":[["sol","/theta/media/9"]]}}]}
-{"fn":"renderBody","args":["Hej @[260388469314750] og **tak**",{"mentions":[{"id":260388469314750,"name":"Lotte"}]}]}
-{"fn":"renderBody","args":["Hej @[260388469314750]",{"mentions":[{"id":260388469314750,"name":"Lotte"}]}]}
 {"fn":"renderBody","args":["Hej @[42] og @[43] og @niels",{"mentions":[{"id":42,"name":"Anna Holm"}]}]}
 {"fn":"renderBody","args":["Hej @[42], @[alle] og :sol: 'citat' \"x\" & <b>ikke html</b>",{"mentions":[{"id":42,"name":"Anna & Bo"}],"customEmoji":{"$map":[["sol","/theta/media/9"]]},"mentionsEveryone":true}]}
 {"fn":"renderBody","args":["Hej @[42], @[alle] og :sol: 'citat' \"x\" & <b>ikke html</b>",{"mentions":[{"id":42,"name":"Anna & Bo"}],"mentionsEveryone":true,"customEmoji":{"$map":[["sol","/theta/media/9"]]}}]}
-{"fn":"renderBody","args":["Hej @[802937406010490] og @[alle]",{"mentions":[{"id":802937406010490,"name":"Bo Berg"}],"mentionsEveryone":true}]}
+{"fn":"renderBody","args":["Hej @[848385591260190] og @[alle]",{"mentions":[{"id":848385591260190,"name":"Bo Berg"}],"mentionsEveryone":true}]}
+{"fn":"renderBody","args":["Hej @[958798335833311] og **tak**",{"mentions":[{"id":958798335833311,"name":"Lotte"}]}]}
+{"fn":"renderBody","args":["Hej @[958798335833311]",{"mentions":[{"id":958798335833311,"name":"Lotte"}]}]}
 {"fn":"renderBody","args":["Hej @terjak",{"mentions":[]}]}
 {"fn":"renderBody","args":["Hej @terjak",{"mentions":[{"id":199,"name":"terjak"}]}]}
-{"fn":"renderBody","args":["Hej@[260388469314750] og **tak**",{"mentions":[]}]}
-{"fn":"renderBody","args":["Hej@[260388469314750] og **tak**",{"mentions":[{"id":260388469314750,"name":"Lotte"}]}]}
-{"fn":"renderBody","args":["Hej@[260388469314750]",{"mentions":[]}]}
+{"fn":"renderBody","args":["Hej@[958798335833311] og **tak**",{"mentions":[]}]}
+{"fn":"renderBody","args":["Hej@[958798335833311] og **tak**",{"mentions":[{"id":958798335833311,"name":"Lotte"}]}]}
+{"fn":"renderBody","args":["Hej@[958798335833311]",{"mentions":[]}]}
 {"fn":"renderBody","args":["Kære Robot, hvad *mener* du?",{"botAddressLength":10}]}
 {"fn":"renderBody","args":["Kære Robot, hvad *mener* du?",{"mentions":[],"botAddressLength":10}]}
 {"fn":"renderBody","args":["Nye ord",{"mentions":[]}]}
-{"fn":"renderBody","args":["Tak @[802937406010490] — se https://theta.dk",{"mentions":[{"id":802937406010490,"name":"Det gamle navn"}]}]}
-{"fn":"renderBody","args":["Tak på@[260388469314750]",{"mentions":[{"id":260388469314750,"name":"Lotte"}]}]}
+{"fn":"renderBody","args":["Tak @[848385591260190] — se https://theta.dk",{"mentions":[{"id":848385591260190,"name":"Det gamle navn"}]}]}
+{"fn":"renderBody","args":["Tak på@[958798335833311]",{"mentions":[{"id":958798335833311,"name":"Lotte"}]}]}
 {"fn":"renderBody","args":["[![foto](https://x.dk/a.png)](https://theta.dk)\n\n[a](www.x.dk) [b](#top) [c](/grupper/x)",{"mentions":[]}]}
 {"fn":"renderBody","args":["[![foto](https://x.dk/a.png)](https://theta.dk)\n\n[a](www.x.dk) [b](#top) [c](/grupper/x)",{}]}
 {"fn":"renderBody","args":["[![i](https://x.dk/i.png) Klik her](https://x.dk)",{"mentions":[]}]}
@@ -265,7 +311,7 @@
 {"fn":"renderMarkdown","args":["Kære Hjælperen, hej"]}
 {"fn":"renderMarkdown","args":["Kære Hjælperen, hvornår er der møde?",{"botAddressLength":14}]}
 {"fn":"renderMarkdown","args":["Kære Hjælperen\n\nKære Hjælperen",{"botAddressLength":14}]}
-{"fn":"renderMarkdown","args":["Tak @[802937406010490] — se https://theta.dk",{"mentions":[{"id":802937406010490,"name":"Det gamle navn"}]}]}
+{"fn":"renderMarkdown","args":["Tak @[848385591260190] — se https://theta.dk",{"mentions":[{"id":848385591260190,"name":"Det gamle navn"}]}]}
 {"fn":"renderMarkdown","args":["[ind](/grupper/min-gruppe)"]}
 {"fn":"renderMarkdown","args":["[klik](javascript:alert(1)) og ![x](data:image/svg+xml,<svg/>)"]}
 {"fn":"renderMarkdown","args":["[mail](mailto:a@theta.dk)"]}

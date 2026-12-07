@@ -125,7 +125,7 @@
   },
   "http:markdown-rendering": {
     "backend": "rust-wired",
-    "gate": "done (verified by body-vectors)",
+    "gate": "done (verified by cargo test -p theta-server body)",
     "notes": "ported as `theta-server/src/body.rs` ([#19](https://github.com/jonasbove/theta/issues/19)): HTML, blocks, mention scan and excerpts are byte-identical to the original's over `theta-server/tests/body/*.jsonl` (the original's own renderer tests, every raw body in the snapshot, an adversarial set, and the sanitizer on raw HTML per tag, attribute and scheme; `cargo test -p theta-server body`, refreshed by `rust/scripts/body/make-vectors.sh`); no route calls it yet, so it stays `rust-wired` until the first write slice that stores a body replays it"
   },
   "http:dm-encryption": {

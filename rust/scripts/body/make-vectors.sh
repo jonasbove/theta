@@ -24,8 +24,9 @@ trap 'rm -f "$snapshot"' EXIT
 # resolve to. ORDER BY everywhere: a rerun over the same snapshot is a no-op.
 # A message's body is sealed (`dm1.…`) under its conversation's key; the rows
 # go out as stored and make-vectors.mts opens them with the original's own
-# code and the published dev key. A poll option stores only its HTML, so it
-# has no raw body to take.
+# code and the published dev key. Group descriptions and the text cards of a
+# group's sidebar are rendered on read, so they have no stored HTML. A poll
+# option stores only its HTML, so it has no raw body to take.
 replay_psql "$REPLAY_TEMPLATE_DB" -At > "$snapshot" <<'SQL'
 SELECT json_build_object(
   'bodies', (
@@ -36,6 +37,13 @@ SELECT json_build_object(
       SELECT 'events', id, description, description_html FROM events WHERE description IS NOT NULL
       UNION ALL
       SELECT 'broadcasts', id, body_raw, NULL FROM broadcasts WHERE body_raw IS NOT NULL
+      UNION ALL
+      SELECT 'groups.description', id, description, NULL FROM groups WHERE description IS NOT NULL AND btrim(description) <> ''
+      UNION ALL
+      -- A group's sidebar cards: a card with no `kind` (or `text`) holds markdown.
+      SELECT 'groups.sidebar_cards', g.id * 1000 + card.ordinality, card.value->>'body', NULL
+      FROM groups g, jsonb_array_elements(g.sidebar_cards) WITH ORDINALITY AS card
+      WHERE coalesce(card.value->>'kind', 'text') = 'text' AND card.value->>'body' IS NOT NULL
     ) AS bodies
   ),
   'messages', (

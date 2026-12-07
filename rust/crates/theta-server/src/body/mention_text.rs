@@ -103,7 +103,7 @@ fn safe_id(digits: &str) -> Option<i64> {
 
 /// `mentionIdsInText`: every user id these texts mention, de-duplicated, in
 /// order of first appearance.
-pub(super) fn mention_ids_in_text<'a>(texts: impl IntoIterator<Item = &'a str>) -> Vec<i64> {
+pub fn mention_ids_in_text<'a>(texts: impl IntoIterator<Item = &'a str>) -> Vec<i64> {
     let mut ids = Vec::new();
     let mut seen = HashSet::new();
     for text in texts {
@@ -123,7 +123,7 @@ pub(super) fn mention_ids_in_text<'a>(texts: impl IntoIterator<Item = &'a str>) 
 /// `"@alle"`. An id with no label is left alone, exactly as the post body
 /// leaves it: inventing a name for a deleted account would make the mail
 /// say something the page does not.
-pub(super) fn apply_mention_labels(text: &str, labels: &HashMap<i64, String>) -> String {
+pub fn apply_mention_labels(text: &str, labels: &HashMap<i64, String>) -> String {
     let mut out = String::with_capacity(text.len());
     let mut copied = 0;
     // One pass over the original text: a second pass would judge its word

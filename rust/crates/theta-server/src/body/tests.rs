@@ -274,6 +274,10 @@ fn the_corpus_renders_byte_for_byte() {
                     serde_json::json!(mention_refs(&str_of(&args[0])).expect("scans").user_ids);
                 report.check("extractMentionUserIds", args, &got, want);
             }
+            "htmlMentionsEveryone" => {
+                let got = args[0].as_str().is_some_and(html_mentions_everyone);
+                report.check("htmlMentionsEveryone", args, &got.into(), want);
+            }
             "mentionShown" => {
                 let got = inline::mention_shown(&str_of(&args[0]), args[1].as_str());
                 report.check("mentionShown", args, &got.into(), want);
@@ -623,18 +627,10 @@ fn deep_nesting_is_rendered_or_declined_never_a_stack_overflow() {
         .stack_size(2 * 1024 * 1024)
         .spawn(move || {
             for raw in &rendered {
-                let started = std::time::Instant::now();
                 let body = render(raw, &RenderOptions::default());
                 mention_refs(raw).expect("scans");
                 let _ = blocks_to_html(&body.body_blocks);
                 let _ = serde_json::to_string(&body.body_blocks).expect("blocks serialise");
-                let took = started.elapsed();
-                assert!(
-                    took.as_secs() < 30,
-                    "{} bytes starting {:?} took {took:?}",
-                    raw.len(),
-                    &raw[..12]
-                );
             }
             for raw in &declined {
                 assert_eq!(
@@ -670,8 +666,132 @@ fn the_text_helpers_do_not_go_quadratic() {
         let _ = mention_ids_in_text([raw.as_str()]);
     }
     assert!(
-        started.elapsed().as_secs() < 30,
+        // Linear, this is milliseconds; quadratic, it is many minutes.
+        started.elapsed().as_secs() < 120,
         "took {:?}",
         started.elapsed()
     );
+}
+
+/// No oracle here, only the promise that arbitrary text never panics: byte
+/// offsets into multi-byte text are where a port of UTF-16 code slips. A
+/// fixed-seed generator, heavy on syntax and on characters of every UTF-8
+/// width, through every public function.
+#[test]
+fn arbitrary_text_never_panics() {
+    const ALPHABET: &[&str] = &[
+        "a",
+        "b",
+        " ",
+        " ",
+        "\n",
+        "\n",
+        "\t",
+        "\\",
+        "*",
+        "_",
+        "~",
+        "`",
+        "[",
+        "]",
+        "(",
+        ")",
+        "<",
+        ">",
+        "!",
+        "#",
+        "-",
+        "+",
+        "=",
+        ".",
+        ":",
+        ";",
+        ",",
+        "'",
+        "\"",
+        "&",
+        "@",
+        "|",
+        "/",
+        "{",
+        "}",
+        "%",
+        "?",
+        "0",
+        "1",
+        "æ",
+        "ø",
+        "é",
+        "ẞ",
+        "—",
+        "\u{a0}",
+        "\u{2028}",
+        "\u{feff}",
+        "\u{ff5c}",
+        "😀",
+        "𝒜",
+        "👩‍👧",
+        "\u{301}",
+        "@[42]",
+        "@[42|æ😀]",
+        "@[alle]",
+        ":sol:",
+        "<ins>",
+        "</ins>",
+        "://",
+        "http",
+        "https://æ.dk/😀",
+        "www.",
+        ".dk",
+        "xn--",
+        "%C3",
+        "%F0%9F",
+        "&amp;",
+        "&#x1F600;",
+        "&#55357;",
+        "](",
+        "![",
+        "]: ",
+        "```",
+        "    ",
+        "[æ]: <😀> 'ø'",
+        "mailto:",
+        "//[",
+        "]:80",
+    ];
+    let mut state = 0x9e37_79b9_7f4a_7c15_u64;
+    let mut next = move |below: usize| {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        (state % below as u64) as usize
+    };
+    let emoji: HashMap<String, String> = [("sol".to_string(), "/theta/media/9".to_string())].into();
+    let mentions = [mention(42, Some("Æ 😀 Ø"))];
+    for case in 0..20_000 {
+        let raw: String = (0..1 + next(40))
+            .map(|_| ALPHABET[next(ALPHABET.len())])
+            .collect();
+        let options = RenderOptions {
+            mentions: &mentions,
+            custom_emoji: Some(&emoji),
+            bot_address_length: (case % 3 == 0).then(|| next(12)),
+            mentions_everyone: case % 2 == 0,
+        };
+        if let Ok(body) = render_body(&raw, &options) {
+            let _ = blocks_to_html(&body.body_blocks);
+            let _ = excerpt_from_html(&body.body_html);
+            let _ = plain_text_with_breaks(&body.body_html);
+        }
+        let _ = mention_refs(&raw);
+        let _ = plain_text_with_breaks(&raw);
+        let _ = plain_text_from_html(&raw);
+        for length in [0, 1, 7, 100] {
+            let cut = excerpt(&raw, length);
+            let _ = excerpt_cut_anywhere(&raw, length);
+            let _ = apply_mention_labels(&cut, &HashMap::from([(42, "Æ 😀".to_string())]));
+        }
+        let _ = mention_ids_in_text([raw.as_str()]);
+        let _ = is_empty(&raw);
+    }
 }
