@@ -1068,6 +1068,12 @@ async fn answer(
         body: body.clone(),
     });
     if bao.sealed.load(Ordering::SeqCst) {
+        // As slow to refuse as to answer: a test of callers that overlap
+        // needs the first still waiting when the second asks, however the
+        // machine schedules them.
+        if uri.path() == DECRYPT {
+            tokio::time::sleep(Duration::from_millis(bao.slow_ms.load(Ordering::SeqCst))).await;
+        }
         return reply(503, json!({ "errors": ["Vault is sealed"] }));
     }
     let inputs = || -> Vec<String> {
