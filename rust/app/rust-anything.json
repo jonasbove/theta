@@ -12,7 +12,8 @@
         "/api/v1/group-count",
         "/api/v1/groups/{ref}/documents/folders",
         "/api/v1/groups/{ref}/rules",
-        "/api/v1/groups/{ref}"
+        "/api/v1/groups/{ref}",
+        "/api/v1/places/areas/{token}/shape"
       ],
       "switch": "RUST_ANYTHING_UNIT_THETA_SERVER"
     }

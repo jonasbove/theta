@@ -113,9 +113,7 @@ pub static WIRED: &[Wired] = &[
         method: Method::GET,
         path: "/places/areas/{token}/shape",
         freshness: Freshness::MayBeCached,
-        handler: |state, call, caller| {
-            Box::pin(places::get_shape(caller, call.path("token")))
-        },
+        handler: |_state, call, caller| Box::pin(places::get_shape(caller, call.path("token"))),
     },
 ];
 
