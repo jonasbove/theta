@@ -213,10 +213,10 @@ function thrown(raise: Raise): unknown {
 }
 
 /** The schema a repository "parses by hand" in the `zodError` recipe. */
-const handSchema = z.object({ title: z.string().max(3), tags: z.array(z.string()).min(1) });
+const handSchema = z.object({ title: z.string().max(3), tags: z.array(z.string()).min(1), by: z.record(z.string(), z.number()) });
 
 interface Case {
-  where: "body" | "querystring" | "params";
+  where: "body" | "querystring" | "params" | "headers";
   schema: unknown;
   /** The JSON body, the query string, or the path segment. */
   send: Json;
@@ -321,6 +321,13 @@ const cases: Case[] = [
   { where: "params", schema: s.object({ id: s.coerce.number().int().positive() }), send: "abc" },
   { where: "params", schema: s.object({ id: s.coerce.number().int().positive() }), send: "-4" },
   { where: "params", schema: s.object({ id: s.string().max(3) }), send: "toolong" },
+  // A key that is empty, and one with a slash in it: the path of a request's
+  // issue is rebuilt from `/a/b`, so the first is dropped and the second splits.
+  { where: "querystring", schema: undefined, send: "=1" },
+  one(s.record(s.string(), s.number()), { "a/b": "x", "": "y" }),
+  // No route validates its headers today (`defineRoute` takes no schema for
+  // them), but the mapping has the arm.
+  { where: "headers", schema: s.object({ "x-vector": s.string().max(3) }), send: "toolong" },
 ];
 
 await app.register(
@@ -357,8 +364,10 @@ await app.register(
         defineRoute(scope, { ...common, method: "POST", url: `/v/${i}`, unverified: "allowed", schema: { body: c.schema } });
       } else if (c.where === "querystring") {
         defineRoute(scope, { ...common, method: "GET", url: `/v/${i}`, ...(c.schema ? { schema: { querystring: c.schema } } : {}) });
-      } else {
+      } else if (c.where === "params") {
         defineRoute(scope, { ...common, method: "GET", url: `/v/${i}/:id`, schema: { params: c.schema } });
+      } else {
+        scope.get(`/v/${i}`, { schema: { headers: c.schema } }, async () => ok(null));
       }
     });
     scope.get("/locale", async () => ({ locale: currentLocale() }));
@@ -407,7 +416,7 @@ const recipes: Raise[] = [
   { problem: { code: "dmUnavailable", retryAfter: 5 } },
   { problem: { code: "verificationRequired", provider } },
   { problem: { code: "verificationRequired", provider: { ...provider, signupLabel: null } } },
-  { problem: { code: "cprAlreadyBound", takeover: { maskedEmail: "m•••@example.dk", token: "tok_abc" } } },
+  { problem: { code: "cprAlreadyBound", takeover: { maskedEmail: "m•••@example.org", token: "tok_abc" } } },
   { problem: { code: "callInProgress", callId: 4711 } },
   {
     problem: {
@@ -429,7 +438,7 @@ const recipes: Raise[] = [
       fields: [{ path: "a", code: "conflict" }],
       retryAfter: 3,
       provider,
-      takeover: { maskedEmail: "a@b.dk", token: "t" },
+      takeover: { maskedEmail: "a•••@example.org", token: "t" },
       callId: 9,
     },
   },
@@ -457,7 +466,8 @@ const recipes: Raise[] = [
   { thrown: { statusCode: 500, message: "a plain bug" } },
   { thrown: { statusCode: 503, message: "upstream" } },
   { thrown: { message: "no status at all" } },
-  { zodError: { title: "long title", tags: [] } },
+  // A `ZodError` thrown by hand keeps its path as it is: no slash rule.
+  { zodError: { title: "long title", tags: [], by: { "a/b": "x", "": "y" } } },
 ];
 
 const out: Record<string, Json> = {
@@ -474,13 +484,13 @@ for (const raise of recipes) {
     captured = null;
     const v1 = await answer({ method: "POST", url: "/api/v1/raise", payload: raise }, locale);
     const recipe: Raise =
-      "zodError" in raise ? { validation: { where: "body", issues: issuesOf(v1, false) } } : raise;
+      "zodError" in raise ? { validation: { where: "body", byHand: true, issues: issuesOf(v1, false) } } : raise;
     problemVectors.push({ raise: recipe, locale, ...v1 });
 
     captured = null;
     const legacy = await answer({ method: "POST", url: "/legacy/raise", payload: raise }, locale);
     const legacyRecipe: Raise =
-      "zodError" in raise ? { validation: { where: "body", issues: issuesOf(legacy, true) } } : raise;
+      "zodError" in raise ? { validation: { where: "body", byHand: true, issues: issuesOf(legacy, true) } } : raise;
     legacyVectors.push({ raise: legacyRecipe, locale, ...legacy });
   }
 }
@@ -506,7 +516,9 @@ for (const [i, c] of cases.entries()) {
         ? { method: "POST", url: `/api/v1/v/${i}`, payload: JSON.stringify(c.send), headers: { "content-type": "application/json" } }
         : c.where === "querystring"
           ? { method: "GET", url: `/api/v1/v/${i}?${c.send}` }
-          : { method: "GET", url: `/api/v1/v/${i}/${c.send}` };
+          : c.where === "params"
+            ? { method: "GET", url: `/api/v1/v/${i}/${c.send}` }
+            : { method: "GET", url: `/api/v1/v/${i}`, headers: { "x-vector": c.send } };
     const res = await answer(request, locale);
     problemVectors.push({ raise: { validation: { where: c.where, issues: issuesOf(res, false) } }, locale, ...res });
   }

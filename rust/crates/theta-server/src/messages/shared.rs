@@ -21,6 +21,19 @@ pub enum SharedMessage {
 }
 
 impl SharedMessage {
+    /// Every key of the original's table.
+    pub const KEYS: [&'static str; 9] = [
+        "fileNotFoundOrNotOwned",
+        "fileNotOwned",
+        "fieldReadOnly",
+        "noAccessToGroup",
+        "chooseEmoji",
+        "emojiNoColons",
+        "commentEmpty",
+        "anonymous",
+        "unnamedUser",
+    ];
+
     /// The key in the original's table.
     pub fn key(self) -> &'static str {
         match self {

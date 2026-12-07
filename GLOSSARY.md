@@ -141,8 +141,8 @@ A refusal under `/api/v1`: one of a closed catalogue of codes, each with the sta
 _Avoid_: error (unqualified), exception, fault
 
 **Legacy error**:
-A refusal in the older shape the `/theta/*` routes answer with, with its own codes and no 401.
-_Avoid_: API error, old error
+A refusal in the older shape the **Original** still answers with outside `/api/v1`, with its own codes and no 401. "Legacy" is the original's own word for that shape, and is used for nothing else.
+_Avoid_: API error, old error, root error
 
 ### The port
 

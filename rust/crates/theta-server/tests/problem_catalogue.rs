@@ -146,9 +146,15 @@ fn issue(raw: &Value) -> Issue {
     }
 }
 
-fn field_issue(raw: &Value) -> FieldIssue {
+/// `by_hand`: the issue is of a `ZodError` thrown by hand, not of the
+/// request's own schema.
+fn field_issue(raw: &Value, by_hand: bool) -> FieldIssue {
     let path: Vec<String> = raw["path"].as_array().unwrap().iter().map(text).collect();
-    let field = FieldIssue::new(path.join("."), issue(raw));
+    let field = if by_hand {
+        FieldIssue::new(path.join("."), issue(raw))
+    } else {
+        FieldIssue::in_request(&path, issue(raw))
+    };
     match raw["text"].as_str() {
         Some(own) => field.message(own.to_owned()),
         None => field,
@@ -156,11 +162,12 @@ fn field_issue(raw: &Value) -> FieldIssue {
 }
 
 fn field_issues(validation: &Value) -> Vec<FieldIssue> {
+    let by_hand = validation["byHand"] == true;
     validation["issues"]
         .as_array()
         .unwrap()
         .iter()
-        .map(field_issue)
+        .map(|raw| field_issue(raw, by_hand))
         .collect()
 }
 
@@ -243,6 +250,7 @@ fn problem(raise: &Value) -> ProblemDetail {
             let part = match recipe["where"].as_str().unwrap() {
                 "params" => Part::Params,
                 "querystring" => Part::Querystring,
+                "headers" => Part::Headers,
                 "body" => Part::Body,
                 other => panic!("a part of the request Rust does not validate: {other}"),
             };
@@ -362,17 +370,39 @@ async fn every_problem_is_answered_byte_for_byte() {
 
 #[test]
 fn slice_0s_404_is_unchanged() {
-    // The document the wired route answers with, as slice 0 recorded it, and
-    // the same bytes in the vectors: the harness and the recording agree.
-    let recorded = r#"{"error":{"code":"notFound","message":"Blev ikke fundet.","fields":null,"retryAfter":null},"meta":{"requestId":"req_vector"}}"#;
-    assert_eq!(Problem::NotFound.body(Locale::Da, REQUEST_ID), recorded);
+    // The document the wired route refuses with, three ways: as slice 0
+    // wrote it down, as the original's harness answers it, and as every
+    // recorded 404 of the route holds it (the recorder wildcards `meta`).
+    let slice_0 = r#"{"error":{"code":"notFound","message":"Blev ikke fundet.","fields":null,"retryAfter":null},"meta":{"requestId":"req_vector"}}"#;
+    let rust = Problem::NotFound.body(Locale::Da, REQUEST_ID);
+    assert_eq!(rust, slice_0);
+
     let vectors = vectors();
     let vector = section(&vectors, "problems")
         .iter()
         .find(|v| v["raise"]["problem"]["code"] == "notFound" && v["locale"] == "da")
         .unwrap();
-    assert_eq!(vector["body"], recorded);
+    assert_eq!(vector["body"], slice_0);
     assert_eq!(vector["status"], 404);
+
+    let as_recorded = rust.replace(r#""requestId":"req_vector""#, "[..]");
+    let mut recorded = 0;
+    for entry in std::fs::read_dir(repo().join("rust/app-cases/http")).unwrap() {
+        let path = entry.unwrap().path();
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        if !(name.contains("documents-folders") && name.ends_with(".body")) {
+            continue;
+        }
+        let body = std::fs::read_to_string(&path).unwrap();
+        if body.contains(r#""code":"notFound""#) && body.contains("Blev ikke fundet.") {
+            assert_eq!(body, as_recorded, "{name}");
+            recorded += 1;
+        }
+    }
+    assert!(
+        recorded > 0,
+        "the recording holds no Danish 404 of the wired route"
+    );
 }
 
 #[tokio::test]
@@ -498,7 +528,7 @@ fn every_message_is_the_originals_in_three_languages() {
                 };
                 let detail = ProblemDetail::from_issues(
                     Part::Querystring,
-                    vec![FieldIssue::new("", unknown)],
+                    vec![FieldIssue::in_request::<&str>(&[], unknown)],
                 );
                 let body: Value = serde_json::from_str(&detail.body(locale, REQUEST_ID)).unwrap();
                 text(&body["error"]["message"])
@@ -518,6 +548,17 @@ fn every_message_is_the_originals_in_three_languages() {
     // And nothing in Rust that the original does not have.
     for code in Problem::ALL {
         assert!(seen.contains(&("problems", code.code())), "{}", code.code());
+    }
+    for key in HttpMessage::KEYS {
+        assert!(seen.contains(&("http", key)), "{key}");
+        assert!(
+            message("http", key, &[0.into(), 0.into()]).is_some(),
+            "{key}"
+        );
+    }
+    for key in SharedMessage::KEYS {
+        assert!(seen.contains(&("shared", key)), "{key}");
+        assert!(message("shared", key, &[0.into()]).is_some(), "{key}");
     }
     for message in ErrorMessage::ALL {
         assert!(

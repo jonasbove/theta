@@ -18,11 +18,11 @@
 //! ([`LegacyError::from_problem`], where 401 becomes 403).
 
 use super::validation::FieldIssue;
-use super::{Problem, ProblemDetail, retry_after_seconds_of};
+use super::{POLICY_REFUSAL, Problem, ProblemDetail, json, retry_after_seconds_of, to_json};
 use crate::locale::{Locale, Localized};
 use crate::messages::errors::ErrorMessage;
 use axum::http::{HeaderValue, StatusCode, header};
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use serde::Serialize;
 
 /// `ErrorCode`: the stable half of a legacy body.
@@ -243,7 +243,7 @@ impl LegacyError {
     /// policy refusal, is an answer (`forbidden`, and a bug to log). `None`
     /// for anything else, a CHECK violation included: a 500.
     pub fn from_sqlstate(sqlstate: &str) -> Option<Self> {
-        (sqlstate == "42501").then(|| Self::new(LegacyCode::Forbidden))
+        (sqlstate == POLICY_REFUSAL).then(|| Self::new(LegacyCode::Forbidden))
     }
 
     /// `fromProblem`: a problem raised by code both surfaces call. 401 is
@@ -291,24 +291,15 @@ impl LegacyError {
     /// `toBody`.
     pub fn body(&self, locale: Locale) -> String {
         let errors = self.lines(locale);
-        // INFALLIBLE: a struct of strings.
-        #[allow(clippy::expect_used)]
-        serde_json::to_string(&Body {
+        to_json(&Body {
             error: errors.join(" "),
             errors: &errors,
             error_code: self.code.code(),
         })
-        .expect("a legacy error body always serializes")
     }
 
     pub fn into_response(self, locale: Locale) -> Response {
-        let content_type = HeaderValue::from_static("application/json; charset=utf-8");
-        let mut response = (
-            self.status,
-            [(header::CONTENT_TYPE, content_type)],
-            self.body(locale),
-        )
-            .into_response();
+        let mut response = json(self.status, self.body(locale));
         if let Some(seconds) = self.retry_after_header {
             response
                 .headers_mut()

@@ -15,6 +15,17 @@ pub enum HttpMessage {
 }
 
 impl HttpMessage {
+    /// Every key of the original's table.
+    pub const KEYS: [&'static str; 7] = [
+        "clientHeaderMissing",
+        "unknownOrigin",
+        "idempotencyKeyMissing",
+        "idempotencyKeyLength",
+        "nulByte",
+        "tooManyRequests",
+        "tooManyAttempts",
+    ];
+
     /// The key in the original's table.
     pub fn key(self) -> &'static str {
         match self {

@@ -23,6 +23,9 @@ pub enum Part {
     /// An unknown key here is §1.4's `400 unknownParameter`, and the message
     /// names it; anything else is `400 badRequest`.
     Querystring,
+    /// Refused headers are `400 badRequest` too. No route of the original's
+    /// validates its headers today; the mapping has the arm.
+    Headers,
     /// Everything on a body is `422 validationFailed`.
     Body,
 }
@@ -507,8 +510,26 @@ pub struct FieldIssue {
 }
 
 impl FieldIssue {
-    /// `path` is the issue's path, dotted: `attachments.1.uploadId`, or the
-    /// empty string for an issue on the root.
+    /// An issue of a REQUEST's schema (`issuesFromFastify`), at the keys and
+    /// indexes that lead to it: `["attachments", "1", "uploadId"]` is
+    /// `attachments.1.uploadId`, and none at all is the root, `""`.
+    ///
+    /// The original rebuilds the path from the validator's `/a/b` form, so
+    /// an empty key vanishes from it and a key with a slash in it becomes
+    /// two segments. That is kept: it is what a client is sent.
+    pub fn in_request<S: AsRef<str>>(path: &[S], issue: Issue) -> Self {
+        let dotted = path
+            .iter()
+            .flat_map(|segment| segment.as_ref().split('/'))
+            .filter(|segment| !segment.is_empty())
+            .collect::<Vec<_>>()
+            .join(".");
+        Self::new(dotted, issue)
+    }
+
+    /// An issue found by hand (`issuesFromZod`: a repository or a helper
+    /// parsing on its own), at a path that is already dotted and is sent as
+    /// it is.
     pub fn new(path: impl Into<String>, issue: Issue) -> Self {
         Self {
             path: path.into(),
@@ -560,8 +581,12 @@ impl Localized for InvalidValue {
 impl ProblemDetail {
     /// `fromIssues`: a validation failure as a problem with per-field detail.
     pub fn from_issues(part: Part, issues: Vec<FieldIssue>) -> Self {
+        // The first such issue names the parameter; an issue that names no
+        // key at all leaves the code's own sentence.
         let unknown_keys = issues.iter().find_map(|field| match &field.issue {
-            Issue::UnrecognizedKeys { keys } => Some(keys.join(", ")),
+            Issue::UnrecognizedKeys { keys } => {
+                Some((!keys.is_empty()).then(|| UnknownParameterNamed(keys.join(", "))))
+            }
             _ => None,
         });
         let fields = issues
@@ -579,17 +604,18 @@ impl ProblemDetail {
             })
             .collect();
         match (part, unknown_keys) {
-            (Part::Querystring, Some(keys)) => {
+            (Part::Querystring, Some(named)) => {
                 let detail = Problem::UnknownParameter.detail().fields(fields);
-                if keys.is_empty() {
-                    detail
-                } else {
+                match named {
                     // A 400 that does not say which parameter is a 400
                     // nobody can act on.
-                    detail.message(UnknownParameterNamed(keys))
+                    Some(named) => detail.message(named),
+                    None => detail,
                 }
             }
-            (Part::Params | Part::Querystring, _) => Problem::BadRequest.detail().fields(fields),
+            (Part::Params | Part::Querystring | Part::Headers, _) => {
+                Problem::BadRequest.detail().fields(fields)
+            }
             (Part::Body, _) => Problem::ValidationFailed.detail().fields(fields),
         }
     }

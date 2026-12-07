@@ -27,7 +27,8 @@
 //!
 //! ```compile_fail
 //! # use theta_server::problem::{Problem, ProblemDetail};
-//! let made_up = ProblemDetail { code: "teapot", ..Problem::NotFound.detail() };
+//! // Private fields: not even a copy of a real one can be put together.
+//! let made_up = ProblemDetail { ..Problem::NotFound.detail() };
 //! ```
 //!
 //! Nothing here knows the request's language until the response is written:
@@ -51,6 +52,12 @@ use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use serde::Serialize;
+
+/// SQLSTATE `insufficient_privilege`: a row-level-security refusal, or an
+/// explicit `RAISE … ERRCODE = '42501'` from an `app_assert_*_admin()`.
+const POLICY_REFUSAL: &str = "42501";
+/// SQLSTATE `check_violation`.
+const CHECK_VIOLATION: &str = "23514";
 
 /// `genReqId` in server.ts: `req_` + 9 random bytes, base64url.
 pub fn new_request_id() -> String {
@@ -466,8 +473,8 @@ impl ProblemDetail {
     /// text, which names the table and usually the policy, is never forwarded.
     pub fn from_sqlstate(sqlstate: &str, constraint: Option<&str>) -> Option<Self> {
         match sqlstate {
-            "42501" => Some(Problem::Forbidden.detail()),
-            "23514" => Some(Self::from_check_violation(
+            POLICY_REFUSAL => Some(Problem::Forbidden.detail()),
+            CHECK_VIOLATION => Some(Self::from_check_violation(
                 constraint.filter(|name| !name.is_empty()),
             )),
             _ => None,
@@ -485,6 +492,11 @@ impl ProblemDetail {
     /// parse, malformed JSON). A 4xx keeps its status and its message under
     /// `badRequest`; anything else is ours, an `internalError` that says
     /// nothing of what went wrong.
+    ///
+    /// The original's handler also reads a `Retry-After` header already on
+    /// the reply back into a 429 that carries no seconds. There is no reply
+    /// to read here: whoever refuses says how long with
+    /// `retry_after_seconds`, or [`Self::retry_after`].
     pub fn from_status(
         status: StatusCode,
         message: Option<&str>,
