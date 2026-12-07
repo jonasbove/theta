@@ -20,8 +20,8 @@ state (branches, CI runs, issues, the recording) before acting on it.
 ## Read these instead of this file
 
 - What the port is, the gates and how to run them, the working method:
-  [`docs/rust-port.md`](../rust-port.md).
-- The decisions: [`docs/adr/`](../adr/). The words: [`GLOSSARY.md`](../../GLOSSARY.md).
+  [`rust/docs/rust-port.md`](../rust-port.md).
+- The decisions: [`rust/docs/adr/`](../adr/). The words: [`GLOSSARY.md`](../../../GLOSSARY.md).
 - The plan: spec [#1](https://github.com/jonasbove/theta/issues/1) and its
   sub-issues #3 to #15, with blocking edges. Unblocked now: #3, #4 (agent),
   #9, #14, #15 (owner decisions).
@@ -96,4 +96,4 @@ repository mid-session do not appear in the Skill tool):
 - `diagnosing-bugs` for any replay mismatch.
 - `code-review` against the ticket before closing it.
 - `domain-modeling` when a new term or a hard-to-reverse decision appears.
-- `handoff` at the end: write `docs/handoffs/run-2.md`.
+- `handoff` at the end: write `rust/docs/handoffs/run-2.md`.
