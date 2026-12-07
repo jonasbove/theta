@@ -323,6 +323,42 @@ struct Batch {
     result: OnceCell<Unwrapped>,
 }
 
+/// One caller's wait on a batch. See `DmCrypto::settled`.
+struct Waiting<'a> {
+    keys: &'a Mutex<Keys>,
+    batch: &'a Arc<Batch>,
+}
+
+impl Drop for Waiting<'_> {
+    fn drop(&mut self) {
+        let mut keys = self.keys.lock().unwrap_or_else(PoisonError::into_inner);
+        let listed = self
+            .batch
+            .misses
+            .iter()
+            .filter(|w| {
+                keys.pending
+                    .get(*w)
+                    .is_some_and(|b| Arc::ptr_eq(b, self.batch))
+            })
+            .count();
+        // Every other holder of the batch is another caller waiting on it;
+        // they take their reference under this same lock.
+        let last_waiter = Arc::strong_count(self.batch) <= listed + 1;
+        if self.batch.result.initialized() || last_waiter {
+            for wrapped in &self.batch.misses {
+                if keys
+                    .pending
+                    .get(wrapped)
+                    .is_some_and(|b| Arc::ptr_eq(b, self.batch))
+                {
+                    keys.pending.remove(wrapped);
+                }
+            }
+        }
+    }
+}
+
 #[derive(Default)]
 struct Keys {
     cache: HashMap<String, Entry>,
@@ -434,13 +470,17 @@ impl DmCrypto {
 
     /// Wait for a batch, running its unwrap if nobody else is.
     ///
-    /// A FUTURE CAN BE DROPPED, a promise cannot: when every caller waiting
-    /// on a batch goes away before it settles, the batch stays in `pending`
-    /// unfinished, and the next caller that misses on one of its keys runs it
-    /// (with the batch's own, older, `now`, so those keys are cached for a
-    /// little less than five minutes). Nothing is lost and nothing is asked
-    /// twice at once; the original has no such case.
+    /// A FUTURE CAN BE DROPPED, a promise cannot: a request that goes away
+    /// takes its wait with it. `Waiting` takes the batch out of `pending`
+    /// when it settles, and also when the last caller waiting on it is
+    /// dropped before it does, so an abandoned batch is not left behind for
+    /// a conversation nobody opens again. While another caller still waits,
+    /// that caller runs the unwrap and the batch stays where it is.
     async fn settled(&self, batch: Arc<Batch>, wanted: Vec<String>) -> Unwrapped {
+        let waiting = Waiting {
+            keys: &self.keys,
+            batch: &batch,
+        };
         let result = batch
             .result
             .get_or_init(|| async {
@@ -458,18 +498,7 @@ impl DmCrypto {
                 Ok(got)
             })
             .await;
-        {
-            let mut keys = self.keys();
-            for wrapped in &batch.misses {
-                if keys
-                    .pending
-                    .get(wrapped)
-                    .is_some_and(|b| Arc::ptr_eq(b, &batch))
-                {
-                    keys.pending.remove(wrapped);
-                }
-            }
-        }
+        drop(waiting);
         let got = result.as_ref().map_err(Clone::clone)?;
         Ok(wanted
             .into_iter()
@@ -863,6 +892,48 @@ mod tests {
             ),
             (0, 1, 1)
         );
+    }
+
+    /// An OpenBao that accepts the connection and never answers.
+    async fn silent_openbao() -> (tokio::net::TcpListener, DmCrypto) {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let dm = DmCrypto::new(DmConfig::OpenBao(OpenBaoOptions {
+            addr: format!("http://{}", listener.local_addr().unwrap()),
+            transit_mount: "transit-dm".into(),
+            key_name: "theta-dm".into(),
+            auth: OpenBaoAuth::Token {
+                token: "dev-token".into(),
+            },
+            timeout: Duration::from_secs(30),
+            extra_ca_file: None,
+        }))
+        .unwrap();
+        (listener, dm)
+    }
+
+    #[tokio::test]
+    async fn a_request_that_goes_away_leaves_no_unwrap_behind() {
+        let (_listener, dm) = silent_openbao().await;
+        let wanted = ["vault:v1:a".to_owned(), "vault:v1:b".to_owned()];
+        let short = Duration::from_millis(50);
+
+        // The only caller is dropped mid-unwrap: nothing stays pending.
+        assert!(
+            tokio::time::timeout(short, dm.unwrap_keys(&wanted))
+                .await
+                .is_err()
+        );
+        assert!(dm.keys().pending.is_empty());
+
+        // Two callers, one dropped: the other still waits, so the batch stays
+        // for a third to share; when the last goes, so does the batch.
+        let mut patient = Box::pin(dm.unwrap_keys(&wanted));
+        assert!(tokio::time::timeout(short, &mut patient).await.is_err());
+        let passing = dm.unwrap_keys(&wanted[..1]);
+        assert!(tokio::time::timeout(short, passing).await.is_err());
+        assert_eq!(dm.keys().pending.len(), 2);
+        drop(patient);
+        assert!(dm.keys().pending.is_empty());
     }
 
     #[test]
