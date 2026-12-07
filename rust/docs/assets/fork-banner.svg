@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="96" viewBox="0 0 880 96" role="img" aria-labelledby="t d">
+  <title id="t">Rust fork of Theta</title>
+  <desc id="d">This fork ports Theta's backend to Rust and its frontend to egui, piece by piece, with parity proven by replay. Modified from osogdata/theta under the AGPL-3.0; not affiliated with Os &amp; Data.</desc>
+  <defs>
+    <linearGradient id="iron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4e55"/>
+      <stop offset="1" stop-color="#2c2f34"/>
+    </linearGradient>
+    <linearGradient id="rust" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b7410e"/>
+      <stop offset="0.5" stop-color="#d2691e"/>
+      <stop offset="1" stop-color="#8b3a0f"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="876" height="92" rx="12" fill="url(#iron)" stroke="url(#rust)" stroke-width="4"/>
+  <rect x="2" y="2" width="14" height="92" rx="6" fill="url(#rust)"/>
+  <text x="40" y="58" font-size="38" font-family="'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif">🦀</text>
+  <text x="96" y="36" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" font-weight="700" fill="#f3e9e2">Rust fork of Theta</text>
+  <text x="96" y="58" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#e8a87c">Backend → Rust, frontend → egui, piece by piece, with parity proven by replay.</text>
+  <text x="96" y="79" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#b9bcc2">Modified from osogdata/theta (AGPL-3.0) · Work in progress · Not affiliated with Os &amp; Data</text>
+</svg>
