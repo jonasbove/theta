@@ -27,8 +27,8 @@
   },
   "http:locale": {
     "backend": "rust-wired",
-    "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): account, then `theta_locale` cookie, then Danish; one message ported; the rest: [#17](https://github.com/jonasbove/theta/issues/17)"
+    "gate": "done (verified by cargo test the_locale_rule_is_the_originals)",
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): account, then `theta_locale` cookie, then Danish; [#17](https://github.com/jonasbove/theta/issues/17): `theta-server/src/locale.rs` (the rule over the request's own `Cookie` header, `Localized`: a sentence takes its locale when the response is written, `klCase`, `klNum`, the Intl tags) and `theta-server/src/messages/` (`shared.ts` and `http.ts`); proven in `tests/problem_catalogue.rs` against vectors the original computes (`rust/scripts/parity/problem-vectors.mts`): the rule for an account's locale, a cookie, both, neither and unknown or malformed values, and every message in da, en and kl; found on the way: `cookie` 2.0.2 keeps the quotes of a quoted value, and so does Rust now; replayed for one route only, and the areas' own message tables come with their slices"
   },
   "http:envelope": {
     "backend": "rust-wired",
@@ -37,8 +37,8 @@
   },
   "http:problem-catalogue": {
     "backend": "rust-wired",
-    "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `notFound` only; the rest: [#17](https://github.com/jonasbove/theta/issues/17)"
+    "gate": "done (verified by cargo test every_problem_is_answered_byte_for_byte)",
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `notFound`; [#17](https://github.com/jonasbove/theta/issues/17): the whole catalogue in `theta-server/src/problem.rs` (61 codes, status, `fields`, `retryAfter`, `provider`, `takeover`, `callId`, the `WWW-Authenticate` and `Retry-After` headers), the mapping of what is not a problem when it is raised (a refused schema with Zod's field messages in `problem/validation.rs`, a legacy error and the legacy shape in `problem/legacy.rs`, SQLSTATE 42501 and 23514, a bare status); proven in `tests/problem_catalogue.rs`: every code in da, en and kl and every mapping is answered byte for byte as the original answers it (`rust/scripts/parity/problem-vectors.mts` raises each inside the original's own handlers), and the test reruns the script, so a code or sentence upstream gains fails it; a library only: one route raises one problem so far, the rest are replayed by the slices that raise them"
   },
   "http:request-ids": {
     "backend": "rust-wired",

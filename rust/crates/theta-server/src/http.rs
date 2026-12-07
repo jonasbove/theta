@@ -20,10 +20,13 @@ pub fn bearer_token(headers: &HeaderMap) -> Option<String> {
     (!token.is_empty()).then(|| token.to_owned())
 }
 
-/// One cookie by name. The FIRST pair with that name wins, a quoted value
-/// loses its quotes, and the value is percent-decoded (left as written when
-/// it does not decode), as `cookie.parse` does. A header with bytes outside
-/// ASCII is skipped here; the front door sends such a request to the original.
+/// One cookie by name. The FIRST pair with that name wins, and the value is
+/// percent-decoded (left as written when it does not decode), as
+/// `parseCookie` of `cookie` 2.0.2 does. A quoted value KEEPS its quotes:
+/// that version no longer strips them, which the original's own answer to
+/// `theta_locale="kl"` shows (`tests/problem_catalogue.rs`). A header with
+/// bytes outside ASCII is skipped here; the front door sends such a request
+/// to the original.
 pub fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
     for header in headers.get_all(header::COOKIE) {
         let Ok(raw) = header.to_str() else { continue };
@@ -31,14 +34,11 @@ pub fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
             let Some((key, value)) = pair.split_once('=') else {
                 continue;
             };
-            if key.trim() != name {
+            if key.trim_matches([' ', '\t']) != name {
                 continue;
             }
-            let value = value.trim();
-            let value = value
-                .strip_prefix('"')
-                .and_then(|v| v.strip_suffix('"'))
-                .unwrap_or(value);
+            // `valueSlice`: spaces and tabs, nothing else.
+            let value = value.trim_matches([' ', '\t']);
             // `decodeURIComponent` in a try/catch: one bad escape, or bytes
             // that are not UTF-8, and the value is kept exactly as written.
             let escapes_ok = value.split('%').skip(1).all(|rest| {
@@ -90,7 +90,8 @@ mod tests {
         assert_eq!(get("_t=k1.abc").as_deref(), Some("k1.abc"));
         assert_eq!(get("a=1; _t=k1.abc; b=2").as_deref(), Some("k1.abc"));
         assert_eq!(get("_t=first; _t=second").as_deref(), Some("first"));
-        assert_eq!(get("_t=\"quoted\"").as_deref(), Some("quoted"));
+        assert_eq!(get("_t=\"quoted\"").as_deref(), Some("\"quoted\""));
+        assert_eq!(get(" _t\t= \tk1.abc\t ").as_deref(), Some("k1.abc"));
         assert_eq!(get("_t=a%2Eb").as_deref(), Some("a.b"));
         assert_eq!(get("_t=bad%ZZ").as_deref(), Some("bad%ZZ"));
         assert_eq!(
