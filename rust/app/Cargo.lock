@@ -1999,6 +1999,7 @@ dependencies = [
  "sqlx",
  "thiserror",
  "tokio",
+ "unicode-normalization",
  "zeroize",
 ]
 

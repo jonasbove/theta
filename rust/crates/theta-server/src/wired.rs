@@ -36,7 +36,7 @@ use axum::response::Response;
 use crate::openapi::{Document, Operation, Param};
 use crate::request::{self, Caller, Incoming};
 use crate::session::Freshness;
-use crate::{AppState, Error, documents, group_rules};
+use crate::{AppState, Error, documents, group_rules, me, meta};
 use std::net::IpAddr;
 
 /// One wired route, as its author writes it.
@@ -85,6 +85,19 @@ pub static WIRED: &[Wired] = &[
                 call.query("cursor"),
             ))
         },
+    },
+    Wired {
+        method: Method::GET,
+        path: "/me",
+        // `freshSession`: verification shows the moment MitID is done.
+        freshness: Freshness::Fresh,
+        handler: |state, call, caller| Box::pin(me::get_me(state, caller, call.query("ifChanged"))),
+    },
+    Wired {
+        method: Method::GET,
+        path: "/meta",
+        freshness: Freshness::MayBeCached,
+        handler: |state, _call, caller| Box::pin(meta::get_meta(state, caller)),
     },
 ];
 

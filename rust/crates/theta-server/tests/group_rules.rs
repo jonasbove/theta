@@ -114,6 +114,10 @@ impl World {
                 pool,
                 keys,
                 shared: theta_server::shared_state::SharedState::off(),
+                platform: std::sync::Arc::new(theta_server::platform::Settings::from_lookup(
+                    |_| None,
+                    None,
+                )),
             },
             admin,
             table: Table::committed().unwrap(),
