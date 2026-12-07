@@ -60,7 +60,10 @@ fn admin_url(database: &str) -> String {
     )
 }
 
-/// A private clone of the snapshot, dropped when the test ends. `pool` is
+/// A private clone of the snapshot, dropped when the test ends. The same
+/// harness as `tests/slice0.rs` has; kept apart from it on purpose, so this
+/// file and that one can change in parallel (each `tests/*.rs` is its own
+/// crate, and a shared module would be a third file both depend on). `pool` is
 /// the unprivileged app role; `admin` sees every row and is only ever used to
 /// arrange a test or to check what was stored.
 struct World {
@@ -402,6 +405,21 @@ async fn every_sealed_field_in_the_snapshot_opens_to_what_the_original_opens_it_
         "a table holds sealed values this test does not read: add its column to `sealed_fields`"
     );
 
+    // The kinds the seed makes: a message's text three ways, the excerpt of
+    // its notification, and the response kept for a retry.
+    for kind in [
+        ":body_raw:",
+        ":body_html:",
+        ":body_blocks:",
+        "notifications:",
+        "idempotency_keys:",
+    ] {
+        assert!(
+            fields.iter().any(|f| f.field.aad().contains(kind)),
+            "the snapshot holds no sealed `{kind}` field any more"
+        );
+    }
+
     // Rust: the key as a participant of the conversation, then the field.
     let participants = a_participant_of_each(&w.admin).await;
     let mut keys: HashMap<i64, DataKey> = HashMap::new();
@@ -445,52 +463,117 @@ async fn every_sealed_field_in_the_snapshot_opens_to_what_the_original_opens_it_
     w.drop().await;
 }
 
+/// Every kind of sealed field, as Rust names the row and as the original's
+/// own builders in sealed.ts are asked for it.
+fn every_kind_of_field() -> Vec<(FieldRef, Value)> {
+    vec![
+        (
+            FieldRef::message(4711, 12, MessageField::BodyRaw),
+            json!({ "kind": "message", "id": 4711, "conversationId": 12, "field": "body_raw" }),
+        ),
+        (
+            FieldRef::message(4711, 12, MessageField::BodyHtml),
+            json!({ "kind": "message", "id": 4711, "conversationId": 12, "field": "body_html" }),
+        ),
+        (
+            FieldRef::message(4711, 12, MessageField::BodyBlocks),
+            json!({ "kind": "message", "id": 4711, "conversationId": 12, "field": "body_blocks" }),
+        ),
+        (
+            FieldRef::message(4711, 12, MessageField::ActionText),
+            json!({ "kind": "message", "id": 4711, "conversationId": 12, "field": "action_text" }),
+        ),
+        (
+            FieldRef::name(12),
+            json!({ "kind": "name", "conversationId": 12 }),
+        ),
+        (
+            FieldRef::excerpt(9, 12),
+            json!({ "kind": "excerpt", "id": 9, "conversationId": 12 }),
+        ),
+        (
+            FieldRef::snapshot(5, 2, 12),
+            json!({ "kind": "snapshot", "id": 5, "n": 2, "conversationId": 12 }),
+        ),
+        (
+            FieldRef::snapshot_picture(5, 2, 1, 12),
+            json!({ "kind": "snapshotPicture", "id": 5, "n": 2, "k": 1, "conversationId": 12 }),
+        ),
+        (
+            FieldRef::transcript(7, 12),
+            json!({ "kind": "transcript", "id": 7, "conversationId": 12 }),
+        ),
+        (
+            FieldRef::attachment_alt(4711, 33, 12),
+            json!({ "kind": "attachmentAlt", "messageId": 4711, "uploadId": 33, "conversationId": 12 }),
+        ),
+        (
+            FieldRef::import_item(3, 14, 12),
+            json!({ "kind": "importItem", "importId": 3, "idx": 14, "conversationId": 12 }),
+        ),
+        (
+            FieldRef::stored_response(42, "nøgle 1/2 (a)*'~!", 12),
+            json!({ "kind": "storedResponse", "userId": 42, "key": "nøgle 1/2 (a)*'~!", "conversationId": 12 }),
+        ),
+    ]
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn the_original_opens_what_rust_seals_and_rust_what_the_original_seals() {
     let dm = snapshot_crypto();
     let long = "x".repeat(10_000);
     let texts = ["", "Hej Bo", "Blåbærgrød 🫐 — ÆØÅ", long.as_str()];
-    let fields = [
-        FieldRef::message(4711, 12, MessageField::BodyRaw),
-        FieldRef::name(12),
-        FieldRef::stored_response(42, "nøgle 1/2", 12),
-        FieldRef::snapshot_picture(5, 2, 1, 12),
-    ];
+    let kinds = every_kind_of_field();
 
     // Rust mints and wraps a key and seals; the original unwraps and opens.
     let (key, wrapped) = dm.new_conversation_key().await.unwrap();
-    let ops: Vec<Value> = texts
+    let cases: Vec<(&FieldRef, &str)> = kinds
         .iter()
-        .zip(&fields)
-        .map(|(text, field)| {
+        .flat_map(|(field, _)| texts.iter().map(move |text| (field, *text)))
+        .collect();
+    let ops: Vec<Value> = cases
+        .iter()
+        .map(|(field, text)| {
             json!({ "op": "open", "wrapped": wrapped, "aad": field.aad(),
                     "value": seal_field(&key, field, text) })
         })
         .collect();
-    for (answer, text) in original(&ops).iter().zip(texts) {
-        assert_eq!(answer["text"].as_str(), Some(text), "{answer}");
+    for (answer, (field, text)) in original(&ops).iter().zip(&cases) {
+        assert_eq!(answer["text"].as_str(), Some(*text), "{}", field.aad());
     }
 
-    // The original mints, wraps and seals; Rust unwraps and opens.
-    let ops: Vec<Value> = texts
+    // The original mints, wraps and seals, naming the row with ITS OWN
+    // builders; Rust unwraps and opens as the row its `FieldRef` names. A
+    // field of a kind the snapshot does not hold is compared here.
+    let ops: Vec<Value> = kinds
         .iter()
-        .zip(&fields)
-        .map(|(text, field)| json!({ "op": "seal", "aad": field.aad(), "text": text }))
+        .flat_map(|(_, their_ref)| {
+            texts
+                .iter()
+                .map(move |text| json!({ "op": "seal", "ref": their_ref, "text": text }))
+        })
         .collect();
     dm.forget_keys();
-    for ((answer, text), field) in original(&ops).iter().zip(texts).zip(&fields) {
+    for (answer, (field, text)) in original(&ops).iter().zip(&cases) {
         let wrapped = answer["wrapped"].as_str().unwrap().to_owned();
         let keys = dm
             .unwrap_keys(std::slice::from_ref(&wrapped))
             .await
             .unwrap();
-        let value = answer["value"].as_str().unwrap();
-        assert_eq!(open_field(&keys[&wrapped], field, value).unwrap(), text);
+        let opened = open_field(&keys[&wrapped], field, answer["value"].as_str().unwrap())
+            .unwrap_or_else(|e| panic!("{}: {e}", field.aad()));
+        // `sealStoredResponseWith` seals the JSON of what it is given.
+        let expected = if field.aad().starts_with("idempotency_keys:") {
+            serde_json::to_string(text).unwrap()
+        } else {
+            (*text).to_owned()
+        };
+        assert_eq!(opened, expected, "{}", field.aad());
     }
 
     // And the original refuses a Rust-sealed value moved to another row.
-    let moved = json!({ "op": "open", "wrapped": wrapped, "aad": fields[1].aad(),
-                        "value": seal_field(&key, &fields[0], "hemmelig") });
+    let moved = json!({ "op": "open", "wrapped": wrapped, "aad": kinds[4].0.aad(),
+                        "value": seal_field(&key, &kinds[0].0, "hemmelig") });
     assert!(original(&[moved])[0]["error"].is_string());
 }
 
@@ -889,6 +972,7 @@ struct Bao {
     datakey: Mutex<Datakey>,
     decrypt: Mutex<Decrypt>,
     login_without_auth: AtomicBool,
+    login_refused: AtomicBool,
     /// Sealed: every request is answered 503.
     sealed: AtomicBool,
     /// Rewrap answers 200 with a per-item error instead of a 400.
@@ -908,6 +992,7 @@ impl Bao {
             datakey: Mutex::new(Datakey::Ok),
             decrypt: Mutex::new(Decrypt::Ok),
             login_without_auth: AtomicBool::new(false),
+            login_refused: AtomicBool::new(false),
             sealed: AtomicBool::new(false),
             rewrap_error_in_200: AtomicBool::new(false),
             slow_ms: AtomicU64::new(0),
@@ -999,6 +1084,9 @@ async fn answer(
             let n = bao.logins.fetch_add(1, Ordering::SeqCst) + 1;
             // A slow login, so concurrent callers really do overlap.
             tokio::time::sleep(Duration::from_millis(40)).await;
+            if bao.login_refused.load(Ordering::SeqCst) {
+                return reply(403, json!({ "errors": ["permission denied"] }));
+            }
             if bao.login_without_auth.load(Ordering::SeqCst) {
                 return reply(200, json!({ "warnings": ["no auth here"] }));
             }
@@ -1249,6 +1337,18 @@ async fn concurrent_calls_that_find_no_token_share_one_login() {
     assert_eq!(bao.requests_to(DATAKEY), 0);
     assert_eq!(dm.metrics().openbao_up(), Some(false));
 
+    // A login OpenBao refuses is the same outage to a request, and names
+    // the path it refused.
+    let bao = Bao::start().await;
+    bao.login_refused.store(true, Ordering::SeqCst);
+    let dm = DmCrypto::new(bao.config(file.kubernetes())).unwrap();
+    assert_eq!(
+        dm.new_conversation_key().await.unwrap_err().to_string(),
+        "DM keys unavailable: datakey: OpenBao refused auth/k8s-backend/login (403)"
+    );
+    assert_eq!(bao.requests_to(DATAKEY), 0);
+    assert_eq!(dm.metrics().openbao_up(), Some(false));
+
     // A token file that cannot be read asks OpenBao nothing.
     let gone = OpenBaoAuth::Kubernetes {
         mount: "k8s-backend".into(),
@@ -1315,6 +1415,10 @@ async fn unwraps_a_batch_in_one_call_and_fails_only_the_entry_that_is_bad() {
 async fn an_answer_that_is_not_what_the_api_promises_is_unavailable_and_never_quoted() {
     let bao = Bao::start().await;
     let dm = DmCrypto::new(bao.token_auth()).unwrap();
+    // An empty batch asks nothing, so the gauge must not claim an answer.
+    assert!(dm.unwrap_keys(&[]).await.unwrap().is_empty());
+    assert!(dm.rewrap(&[]).await.unwrap().is_empty());
+    assert!(bao.seen().is_empty());
     assert_eq!(dm.metrics().openbao_up(), None, "nothing asked yet");
     let (_, w1) = dm.new_conversation_key().await.unwrap();
     let (_, w2) = dm.new_conversation_key().await.unwrap();
@@ -1545,7 +1649,8 @@ async fn nobody_home() -> String {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn with_openbao_down_a_warm_cache_serves_and_a_cold_one_is_unavailable_never_ciphertext() {
+async fn with_openbao_down_a_warm_cache_serves_and_a_cold_one_is_unavailable_never_a_stored_value()
+{
     let w = World::new("down").await;
     let bao = Bao::start().await;
     let dm = DmCrypto::new(bao.token_auth()).unwrap();
@@ -1594,6 +1699,25 @@ async fn with_openbao_down_a_warm_cache_serves_and_a_cold_one_is_unavailable_nev
     );
     assert_eq!(dm.metrics().openbao_up(), Some(false));
     assert_eq!(dm.metrics().openbao_errors(), 3);
+
+    // An answer that takes longer than the timeout is no answer.
+    bao.sealed.store(false, Ordering::SeqCst);
+    bao.slow_ms.store(600, Ordering::SeqCst);
+    let DmConfig::OpenBao(mut options) = bao.token_auth() else {
+        unreachable!()
+    };
+    options.timeout = Duration::from_millis(100);
+    let impatient = DmCrypto::new(DmConfig::OpenBao(options)).unwrap();
+    let mut tx = w.viewer(Some(mette)).await;
+    let err = impatient
+        .conversation_keys(&mut tx, &[pair])
+        .await
+        .unwrap_err();
+    assert_eq!(
+        err.to_string(),
+        "DM keys unavailable: OpenBao did not answer transit-dm/decrypt/theta-dm"
+    );
+    assert_eq!(impatient.metrics().openbao_up(), Some(false));
 
     // No answer at all is the same outage.
     let DmConfig::OpenBao(mut options) = bao.token_auth() else {
@@ -1672,6 +1796,10 @@ async fn the_probe_counts_an_openbao_that_does_not_answer_and_is_nothing_for_the
     };
     options.addr = nobody_home().await;
     let dm = Arc::new(DmCrypto::new(DmConfig::OpenBao(options)).unwrap());
+    assert_eq!(
+        theta_server::dm_crypto::PROBE_INTERVAL,
+        Duration::from_secs(60)
+    );
     let probe = dm.start_probe(Duration::from_millis(25));
     eventually("two failed probes", || dm.metrics().openbao_errors() >= 2).await;
     assert_eq!(dm.metrics().openbao_up(), Some(false));

@@ -65,6 +65,7 @@ paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
 | `rust/writes/` | The WRITES recording (paced, with mail and push effects) |
 | `rust/scripts/replay/` | Snapshot, reset, dump, record and launch scripts |
 | `rust/scripts/parity/` | The generator and inventories behind `PARITY.md` |
+| `rust/scripts/dm/` | The original's DM cipher as a filter (`original-cipher.mts`): the DM crypto tests run it to compare Rust with the TypeScript it was ported from |
 | `rust/docs/` | This file, the decision records (`adr/`) and the run handoffs (`handoffs/`) |
 | `rust/analysis/` | `rust-anything analyze --whole-app` output for `backend/` |
 

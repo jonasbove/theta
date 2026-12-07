@@ -127,13 +127,19 @@
     "notes": "planned: [#19](https://github.com/jonasbove/theta/issues/19)"
   },
   "http:dm-encryption": {
-    "notes": "planned: [#20](https://github.com/jonasbove/theta/issues/20)"
+    "backend": "rust-wired",
+    "gate": "done (verified by cargo test every_sealed_field_in_the_snapshot_opens_to_what_the_original_opens_it_to)",
+    "notes": "[#20](https://github.com/jonasbove/theta/issues/20): `theta-server/src/dm_crypto.rs` (the `dm1.` cipher, the associated data per row, the data keys as the viewer, the 5-minute key cache); proven in `tests/dm_crypto.rs`: every sealed field of the snapshot opens to what the original's own cipher opens it to and each side opens what the other seals (`rust/scripts/dm/original-cipher.mts`), a field moved to another row or conversation does not open, and the database refuses a key to a viewer who is not in the conversation; a library only: no route uses it yet, so nothing is replayed (the Conversation slices do that)"
   },
   "effect:http-openbao": {
-    "notes": "planned: [#20](https://github.com/jonasbove/theta/issues/20)"
+    "backend": "rust-wired",
+    "gate": "done (mock-tested)",
+    "notes": "[#20](https://github.com/jonasbove/theta/issues/20): `theta-server/src/dm_crypto/openbao.rs`; login, datakey, decrypt, rewrap and lookup-self compared byte for byte (method, path, token, body) against a recording mock in `tests/dm_crypto.rs`, with the original's failure cases; TLS against the private CA (`NODE_EXTRA_CA_CERTS`) is wired but no test exercises it, and no real OpenBao was asked"
   },
   "cmd:kek-probe": {
-    "notes": "planned: [#20](https://github.com/jonasbove/theta/issues/20)"
+    "backend": "rust-wired",
+    "gate": "done (mock-tested)",
+    "notes": "[#20](https://github.com/jonasbove/theta/issues/20): `DmCrypto::start_probe` (at once, then every interval; the gauge and the error count when OpenBao is down; nothing for the local provider), tested against the mock; nothing starts it yet: the original, running behind the front door, still runs its own, and the `/metrics` listener that serves the gauge is not ported"
   },
   "effect:notification-catalogue": {
     "notes": "planned: [#21](https://github.com/jonasbove/theta/issues/21)"

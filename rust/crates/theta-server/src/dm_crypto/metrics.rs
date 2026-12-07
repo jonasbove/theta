@@ -149,4 +149,36 @@ mod tests {
         metrics.openbao_answered();
         assert!(metrics.render().ends_with("theta_dm_openbao_up 1\n"));
     }
+
+    /// The whole text, as `renderDmMetrics` writes it for the same numbers.
+    #[test]
+    fn the_exposition_is_the_originals_line_for_line() {
+        let metrics = DmMetrics::default();
+        metrics.count_unwrap();
+        metrics.count_cache_hit();
+        metrics.count_cache_hit();
+        metrics.count_cache_miss();
+        metrics.openbao_failed();
+        assert_eq!(
+            metrics.render(),
+            "# HELP theta_dm_unwraps_total Conversation data keys unwrapped by the key provider.\n\
+             # TYPE theta_dm_unwraps_total counter\n\
+             theta_dm_unwraps_total 1\n\
+             # HELP theta_dm_key_cache_hits_total Conversation key lookups answered from the cache.\n\
+             # TYPE theta_dm_key_cache_hits_total counter\n\
+             theta_dm_key_cache_hits_total 2\n\
+             # HELP theta_dm_key_cache_misses_total Conversation key lookups that needed an unwrap.\n\
+             # TYPE theta_dm_key_cache_misses_total counter\n\
+             theta_dm_key_cache_misses_total 1\n\
+             # HELP theta_dm_openbao_errors_total OpenBao calls that failed or were refused.\n\
+             # TYPE theta_dm_openbao_errors_total counter\n\
+             theta_dm_openbao_errors_total 1\n\
+             # HELP theta_dm_open_failures_total DM fields that would not open (tamper, AAD mismatch, missing key).\n\
+             # TYPE theta_dm_open_failures_total counter\n\
+             theta_dm_open_failures_total 0\n\
+             # HELP theta_dm_openbao_up Whether the last OpenBao call from this process succeeded.\n\
+             # TYPE theta_dm_openbao_up gauge\n\
+             theta_dm_openbao_up 0\n"
+        );
+    }
 }

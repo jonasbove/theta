@@ -163,7 +163,7 @@ mod tests {
     }
 
     #[test]
-    fn tells_ciphertext_from_plaintext_by_its_shape_not_the_prefix_alone() {
+    fn tells_a_sealed_value_from_plain_words_by_its_shape_not_the_prefix_alone() {
         let sealed = seal(&key(), AAD, "");
         assert!(is_sealed(&sealed), "the shortest a seal can be");
         assert_eq!(sealed.len() - FIELD_PREFIX.len(), 38);

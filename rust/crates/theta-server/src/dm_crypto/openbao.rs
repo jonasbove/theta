@@ -107,14 +107,14 @@ struct RewrapBody<'a> {
     batch_input: Vec<BatchItem<'a>>,
 }
 
-fn unreachable(reason: String) -> ProviderError {
+fn unavailable(reason: String) -> ProviderError {
     ProviderError::Unavailable(KeysUnavailable::new(reason))
 }
 
 /// An answer that does not have the shape the API promises. The body is
 /// never quoted.
 fn unusable(path: &str) -> ProviderError {
-    unreachable(format!("OpenBao's answer to {path} was not usable"))
+    unavailable(format!("OpenBao's answer to {path} was not usable"))
 }
 
 fn refused(status: u16, path: impl Into<String>) -> ProviderError {
@@ -237,7 +237,8 @@ impl OpenBaoClient {
             .http
             .request(method, format!("{}/v1/{path}", self.base))
             .header("content-type", "application/json");
-        if let Some(token) = bearer {
+        // `bearer ? {...} : {}`: an empty token sends no header at all.
+        if let Some(token) = bearer.filter(|t| !t.is_empty()) {
             request = request.header("X-Vault-Token", token);
         }
         if let Some(body) = body {
@@ -246,10 +247,10 @@ impl OpenBaoClient {
         let response = request
             .send()
             .await
-            .map_err(|_| unreachable(format!("OpenBao did not answer {path}")))?;
+            .map_err(|_| unavailable(format!("OpenBao did not answer {path}")))?;
         let status = response.status().as_u16();
         if status >= 500 {
-            return Err(unreachable(format!("OpenBao answered {status} to {path}")));
+            return Err(unavailable(format!("OpenBao answered {status} to {path}")));
         }
         // BEST EFFORT: the text may hold a data key in base64. It is wiped
         // when it goes; what serde_json copied out of it is not.
@@ -257,7 +258,7 @@ impl OpenBaoClient {
             response
                 .text()
                 .await
-                .map_err(|_| unreachable(format!("OpenBao's answer to {path} was cut off")))?,
+                .map_err(|_| unavailable(format!("OpenBao's answer to {path} was cut off")))?,
         );
         if text.is_empty() {
             return Ok(Answer {
@@ -281,7 +282,7 @@ impl OpenBaoClient {
         let path = format!("auth/{mount}/login");
         let jwt = tokio::fs::read_to_string(token_file)
             .await
-            .map_err(|_| unreachable("cannot read the ServiceAccount token file".into()))?;
+            .map_err(|_| unavailable("cannot read the ServiceAccount token file".into()))?;
         let body = to_json(&LoginBody {
             role,
             jwt: jwt.trim(),
@@ -434,7 +435,7 @@ impl OpenBaoClient {
                     // original reports the throw by its name only.
                     let plaintext = plaintext
                         .and_then(Value::as_str)
-                        .ok_or_else(|| unreachable("decrypt: TypeError".into()))?;
+                        .ok_or_else(|| unavailable("decrypt: TypeError".into()))?;
                     Ok(DataKey::from_slice(&Zeroizing::new(node_base64(plaintext))))
                 })
                 .collect()

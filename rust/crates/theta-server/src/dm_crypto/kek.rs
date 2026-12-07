@@ -61,15 +61,19 @@ impl DmConfig {
         Self::from_lookup(|name| std::env::var(name).ok())
     }
 
-    /// The same names, defaults and refusals as config.ts. An empty variable
-    /// counts as unset, as everywhere in this crate's settings.
+    /// The same names, defaults and refusals as the DM part of config.ts. As
+    /// there, a default stands in for a variable that is UNSET; one that is
+    /// set but empty is taken as it is, and refused where the original's
+    /// schema refuses it.
     pub fn from_lookup(env: impl Fn(&str) -> Option<String>) -> Result<Self, Error> {
-        let set = |name: &str| env(name).filter(|v| !v.is_empty());
-        let or = |name: &str, default: &str| set(name).unwrap_or_else(|| default.to_owned());
+        let or = |name: &str, default: &str| env(name).unwrap_or_else(|| default.to_owned());
         let refuse = |why: &str| Err(Error::Config(why.to_owned()));
 
-        let node_env = set("NODE_ENV");
-        let production = node_env.as_deref() == Some("production");
+        let production = match or("NODE_ENV", "development").as_str() {
+            "production" => true,
+            "development" | "test" => false,
+            _ => return refuse("NODE_ENV must be `development`, `test` or `production`"),
+        };
         let openbao = match or("DM_KEY_PROVIDER", "local").as_str() {
             "local" => false,
             "openbao" => true,
@@ -80,9 +84,15 @@ impl DmConfig {
             "token" => true,
             _ => return refuse("OPENBAO_AUTH must be `kubernetes` or `token`"),
         };
+        let allow_dev_keys = match or("THETA_ALLOW_DEV_KEYS", "false").as_str() {
+            "1" | "true" => true,
+            "0" | "false" => false,
+            _ => return refuse("THETA_ALLOW_DEV_KEYS must be 0, 1, true or false"),
+        };
         // Parsed whichever provider is chosen, as the original does: a KEK
         // that is set but broken refuses the boot.
-        let kek = match set("DM_LOCAL_KEK") {
+        let kek = match env("DM_LOCAL_KEK") {
+            Some(raw) if raw.is_empty() => return refuse("DM_LOCAL_KEK must not be empty"),
             Some(raw) => parse_local_kek(&raw)?,
             None => Zeroizing::new(*DEV_DM_LOCAL_KEK),
         };
@@ -90,8 +100,9 @@ impl DmConfig {
         let addr = or("OPENBAO_ADDR", "");
 
         if production && !openbao {
-            // E7: stage runs the local provider with its own key; production never.
-            if set("SENTRY_ENVIRONMENT").as_deref() != Some("stage") {
+            // Stage runs the local provider with its own key; production never
+            // (decision E7 of the DM encryption design the original cites).
+            if env("SENTRY_ENVIRONMENT").as_deref() != Some("stage") {
                 return refuse(
                     "DM_KEY_PROVIDER=local is refused in production (only stage, SENTRY_ENVIRONMENT=stage, may use it)",
                 );
@@ -110,12 +121,13 @@ impl DmConfig {
         }
         // `assertDevKeysAllowed`: the published KEK and a static token are for
         // a process that says it is not production AND is only reachable from
-        // this machine.
+        // this machine. `config.rs` asks the same of the published master
+        // key; the two are spelled out separately because each refuses for its
+        // own material, and they share `is_loopback`.
         if !production && ((!openbao && dev_kek) || (openbao && token_auth)) {
-            let allow =
-                set("THETA_ALLOW_DEV_KEYS").is_some_and(|v| matches!(v.as_str(), "1" | "true"));
-            let local = is_loopback(&or("HOST", "0.0.0.0")) || allow;
-            if node_env.is_none() || !local {
+            let node_env_explicit = env("NODE_ENV").is_some_and(|v| !v.is_empty());
+            let local = is_loopback(&or("HOST", "127.0.0.1")) || allow_dev_keys;
+            if !node_env_explicit || !local {
                 return refuse(
                     "refusing to run on the published development DM key or a static OpenBao token: set \
                      DM_LOCAL_KEK (or use kubernetes auth), or for local development set \
@@ -144,7 +156,9 @@ impl DmConfig {
                 }
             },
             timeout: Duration::from_secs(5),
-            extra_ca_file: set("NODE_EXTRA_CA_CERTS").map(Into::into),
+            extra_ca_file: env("NODE_EXTRA_CA_CERTS")
+                .filter(|path| !path.is_empty())
+                .map(Into::into),
         }))
     }
 }
@@ -284,11 +298,13 @@ mod tests {
     #[test]
     fn the_dev_kek_needs_an_explicit_local_environment() {
         assert!(cfg(&[]).is_err(), "NODE_ENV unset");
-        assert!(
-            cfg(&[("NODE_ENV", "development")]).is_err(),
-            "HOST not loopback"
-        );
-        assert!(cfg(&[("NODE_ENV", "development"), ("THETA_ALLOW_DEV_KEYS", "1")]).is_ok());
+        // HOST defaults to 127.0.0.1 in the original, so saying it is
+        // development is enough.
+        assert!(cfg(&[("NODE_ENV", "development")]).is_ok());
+        let exposed = [("NODE_ENV", "development"), ("HOST", "0.0.0.0")];
+        assert!(cfg(&exposed).is_err(), "HOST not loopback");
+        assert!(cfg(&[exposed[0], exposed[1], ("THETA_ALLOW_DEV_KEYS", "1")]).is_ok());
+        assert!(cfg(&[exposed[0], exposed[1], ("THETA_ALLOW_DEV_KEYS", "0")]).is_err());
         // A KEK of one's own runs anywhere that is not production.
         assert!(cfg(&[("DM_LOCAL_KEK", OWN_KEK)]).is_ok());
     }
@@ -323,12 +339,14 @@ mod tests {
             ("OPENBAO_ADDR", "http://127.0.0.1:8200"),
             ("OPENBAO_AUTH", "token"),
         ];
+        assert!(cfg(&dev_token).is_err(), "NODE_ENV unset");
         assert!(
             cfg(&[
                 dev_token[0],
                 dev_token[1],
                 dev_token[2],
-                ("NODE_ENV", "development")
+                ("NODE_ENV", "test"),
+                ("HOST", "10.0.0.5")
             ])
             .is_err()
         );
@@ -386,6 +404,20 @@ mod tests {
     #[test]
     fn refuses_a_provider_it_does_not_know() {
         assert!(cfg(&[DEV[0], DEV[1], ("DM_KEY_PROVIDER", "vault")]).is_err());
+    }
+
+    /// The original's schema gives a default to an unset variable only.
+    #[test]
+    fn a_variable_set_to_nothing_is_refused_where_the_original_refuses_it() {
+        for name in [
+            "DM_KEY_PROVIDER",
+            "OPENBAO_AUTH",
+            "DM_LOCAL_KEK",
+            "THETA_ALLOW_DEV_KEYS",
+        ] {
+            assert!(cfg(&[DEV[0], DEV[1], (name, "")]).is_err(), "{name}");
+        }
+        assert!(cfg(&[("NODE_ENV", ""), DEV[1]]).is_err());
     }
 
     /// Computed by `node:crypto` the way kek.ts calls it, with the nonce

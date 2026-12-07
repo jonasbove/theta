@@ -22,11 +22,13 @@
 //!     or refusing us). The caller answers the original's `dmUnavailable`
 //!     problem (503) and writes nothing. NEVER a plaintext fallback.
 //!   - `OpenError`: one field will not open (tampered, moved to another row,
-//!     not a sealed value). The reader renders a placeholder and the thread
-//!     still loads. Nothing here ever hands a stored value back as text.
+//!     not a sealed value). The reader renders a placeholder and the
+//!     conversation still loads. Nothing here ever hands a stored value back as text.
 //!
-//! No error, log line or `Debug` output carries key material, a wrapped key
-//! or plaintext: paths, statuses and row ids only.
+//! No error or `Debug` output of this module carries key material, a wrapped
+//! key or plaintext: paths, statuses and row ids only. Nothing here logs. A
+//! database error (`DmError::Db`) is passed on as sqlx gives it; the two
+//! statements here bind a wrapped key at most, never a key or text.
 
 mod cipher;
 mod kek;
@@ -54,6 +56,9 @@ use zeroize::Zeroizing;
 pub const KEY_CACHE_TTL_MS: u64 = 5 * 60_000;
 /// At most this many keys are cached; the oldest goes first.
 pub const KEY_CACHE_CAP: usize = 10_000;
+
+/// How often the original probes the key provider: once a minute.
+pub const PROBE_INTERVAL: Duration = Duration::from_secs(60);
 
 /// Milliseconds since the epoch. A test moves it instead of waiting.
 pub type Clock = Arc<dyn Fn() -> u64 + Send + Sync>;
@@ -392,8 +397,9 @@ impl DmCrypto {
         Self::with_clock(config, system_clock())
     }
 
-    /// The same, on a clock a test can move: it times both the key cache and
-    /// the OpenBao token's lease.
+    /// The same, on a clock a test can move (`setKeyClockForTest`, and the
+    /// client's `now`): it times both the key cache and the OpenBao token's
+    /// lease. Public because the tests that need it live in `tests/`.
     pub fn with_clock(config: DmConfig, clock: Clock) -> Result<Self, Error> {
         let metrics = Arc::new(DmMetrics::default());
         let provider = match config {
@@ -427,6 +433,13 @@ impl DmCrypto {
     }
 
     /// Wait for a batch, running its unwrap if nobody else is.
+    ///
+    /// A FUTURE CAN BE DROPPED, a promise cannot: when every caller waiting
+    /// on a batch goes away before it settles, the batch stays in `pending`
+    /// unfinished, and the next caller that misses on one of its keys runs it
+    /// (with the batch's own, older, `now`, so those keys are cached for a
+    /// little less than five minutes). Nothing is lost and nothing is asked
+    /// twice at once; the original has no such case.
     async fn settled(&self, batch: Arc<Batch>, wanted: Vec<String>) -> Unwrapped {
         let result = batch
             .result
@@ -638,8 +651,8 @@ impl DmCrypto {
 
     /// THE REACHABILITY PROBE: what makes the "backend cannot reach OpenBao"
     /// alert fire even when nobody is reading a DM. At once and then every
-    /// `interval` (the original's is a minute). Nothing is started for the
-    /// local provider. Needs a tokio runtime.
+    /// `interval` (`PROBE_INTERVAL` is the original's). Nothing is started for
+    /// the local provider. Needs a tokio runtime.
     pub fn start_probe(self: &Arc<Self>, interval: Duration) -> ProbeHandle {
         if matches!(self.provider, KeyProvider::Local(_)) {
             return ProbeHandle(None);
@@ -656,7 +669,7 @@ impl DmCrypto {
     }
 
     /// Wipe and forget every cached key, and keep any unwrap under way from
-    /// refilling the cache.
+    /// refilling the cache. `forgetDmKeys`: for tests, and nothing else.
     pub fn forget_keys(&self) {
         let mut keys = self.keys();
         keys.cache.clear();
