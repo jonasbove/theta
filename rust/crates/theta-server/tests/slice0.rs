@@ -123,6 +123,10 @@ impl World {
                 // (tests/shared_state.rs); here every request asks the database.
                 shared: SharedState::off(),
                 settings: Default::default(),
+                platform: std::sync::Arc::new(theta_server::platform::Settings::from_lookup(
+                    |_| None,
+                    None,
+                )),
             },
             admin,
         }
@@ -1339,6 +1343,25 @@ async fn contract_cases(w: &World, operation: &str) -> Vec<ContractCase> {
             headers: HeaderMap::new(),
             path: vec![("token", token.to_owned())],
             expect,
+        })
+        .collect(),
+        // #6: a person's own account and what the server offers. Both are
+        // 200 for everybody, the anonymous viewer included (`/me` with
+        // `data: null`).
+        "GET /me" | "GET /meta" => [
+            ("anonymous", HeaderMap::new()),
+            ("mette", cookie("mette")),
+            (
+                "karin, by bearer",
+                headers(&[("authorization", format!("Bearer {}", token("karin")))]),
+            ),
+        ]
+        .into_iter()
+        .map(|(who, headers)| ContractCase {
+            label: format!("as {who}"),
+            headers,
+            path: Vec::new(),
+            expect: 200,
         })
         .collect(),
         _ => Vec::new(),

@@ -10,6 +10,7 @@
 //! Each module names the TypeScript it was ported from. The original is the
 //! specification; when the two disagree, `rust-anything app replay` says so.
 
+pub mod avatar;
 pub mod body;
 pub mod config;
 pub mod crypto;
@@ -22,16 +23,22 @@ pub mod groups;
 pub mod http;
 pub mod js_number;
 pub mod locale;
+pub mod me;
 pub mod media_url;
 pub mod messages;
+pub mod meta;
 pub mod notification_catalogue;
 pub mod openapi;
 pub mod paging;
 pub mod places;
+pub mod platform;
 pub mod problem;
 pub mod request;
 pub mod session;
+pub mod sessions;
 pub mod shared_state;
+pub mod state;
+pub mod users;
 pub mod wired;
 
 use sqlx::PgPool;
@@ -45,6 +52,9 @@ pub struct AppState {
     pub shared: shared_state::SharedState,
     /// The original's plain settings a handler reads.
     pub settings: config::Settings,
+    /// The settings a response shows (`platform`), or why they could not be
+    /// read; ask through [`AppState::platform`].
+    pub platform: std::sync::Arc<Result<platform::Settings, String>>,
 }
 
 /// Why a ported handler could not answer. The front door treats any of these
@@ -76,6 +86,17 @@ impl AppState {
             keys: std::sync::Arc::new(cfg.keys),
             shared,
             settings: cfg.settings,
+            platform: std::sync::Arc::new(platform::Settings::from_env()),
         })
+    }
+
+    /// The settings a response shows. `Err` when one of them is written in a
+    /// way this port does not read (`platform`): the route that asked is then
+    /// the original's to answer, and the log says which setting.
+    pub fn platform(&self) -> Result<&platform::Settings, Error> {
+        self.platform
+            .as_ref()
+            .as_ref()
+            .map_err(|why| Error::Config(why.clone()))
     }
 }

@@ -302,6 +302,10 @@ impl World {
                 pool,
                 keys,
                 settings: Settings::default(),
+                platform: std::sync::Arc::new(theta_server::platform::Settings::from_lookup(
+                    |_| None,
+                    None,
+                )),
                 shared: SharedState::off(),
             },
             admin,

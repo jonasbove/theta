@@ -162,6 +162,16 @@ _Avoid_: error (unqualified), exception, fault
 A refusal in the older shape the **Original** still answers with outside `/api/v1`, with its own codes and no 401. "Legacy" is the original's own word for that shape, and is used for nothing else.
 _Avoid_: API error, old error, root error
 
+### Reading again
+
+**Cursor**:
+Where the next page of a collection starts: an opaque value the server signs and binds to the sort and the filters the page came from. One from another collection, or one that was changed, is refused with one **Problem** (`cursorMismatch`).
+_Avoid_: offset, page number, page token
+
+**State token**:
+What a read that clients poll (`GET /me`, a feed, a thread) answers with (`meta.state`), so that a client can ask again with `?ifChanged=` and be told `unchanged` while nothing it renders has moved.
+_Avoid_: ETag, version, revision
+
 ### The port
 
 **Original**:

@@ -34,7 +34,7 @@ pub enum GroupRef {
 }
 
 /// `Number.MAX_SAFE_INTEGER`: the largest id the original can address.
-const MAX_SAFE_INTEGER: i64 = 9_007_199_254_740_991;
+pub(crate) const MAX_SAFE_INTEGER: i64 = 9_007_199_254_740_991;
 
 /// `parseGroupRef`. `None` is a 404, never a 400: a malformed ref is a guess
 /// at an address and must not answer differently from a good-looking miss.

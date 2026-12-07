@@ -20,6 +20,7 @@
  *   node rust/scripts/replay/gen-inputs.mjs        (needs setup-template.sh run)
  */
 import { execFileSync } from "node:child_process";
+import { createHmac, hkdfSync } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -209,6 +210,33 @@ for (const session of Object.keys(tokens)) {
   add(`a22-sessions-as-${session}-cookie`, "GET", "/api/v1/sessions", auth(session));
   add(`a23-sessions-as-${session}-bearer`, "GET", "/api/v1/sessions", auth(`${session}-bearer`));
 }
+// What a fixed set of sessions cannot show of those two routes and `/meta` (#6): the
+// conditional read, a page smaller than the default, a cursor that cannot be
+// used, and the query strings the original refuses. `st_74234e98afe7498f` is
+// the state of `null`, the anonymous document, whatever the snapshot holds.
+const anonymousState = "st_74234e98afe7498f";
+add("a30-me-if-changed-hit-anonymous", "GET", `${me}?ifChanged=${anonymousState}`, {});
+add("a31-me-if-changed-miss-anonymous", "GET", `${me}?ifChanged=st_0000000000000000`, {});
+add("a32-me-if-changed-anonymous-state-signed-in", "GET", `${me}?ifChanged=${anonymousState}`, auth("mette"));
+add("a33-me-if-changed-hit-revoked-session", "GET", `${me}?ifChanged=${anonymousState}`, auth("jens-revoked"));
+add("a34-me-if-changed-deadline-far-off", "GET", `${me}?ifChanged=${anonymousState}.4102444800-a1b2c3`, {});
+add("a35-me-if-changed-deadline-passed", "GET", `${me}?ifChanged=${anonymousState}.1700000000-a1b2c3`, {});
+add("a36-me-if-changed-empty", "GET", `${me}?ifChanged=`, auth("ole"));
+add("a37-me-unknown-query", "GET", `${me}?fields=id`, auth("ole"));
+add("a38-meta-unknown-query", "GET", "/api/v1/meta?build=1", {});
+add("a40-sessions-page-of-one", "GET", "/api/v1/sessions?limit=1", auth("mette"));
+add("a41-sessions-page-of-one-bearer", "GET", "/api/v1/sessions?limit=1", auth("karin-bearer"));
+add("a42-sessions-cursor-garbage", "GET", "/api/v1/sessions?cursor=garbage", auth("mette"));
+add("a43-sessions-cursor-two-parts-of-garbage", "GET", "/api/v1/sessions?cursor=x.y&limit=5", auth("mette-bearer"));
+add("a44-sessions-cursor-garbage-anonymous", "GET", "/api/v1/sessions?cursor=garbage", {});
+add("a45-sessions-cursor-garbage-stored-english", "GET", "/api/v1/sessions?cursor=garbage", auth("emma"));
+add("a46-sessions-cursor-empty", "GET", "/api/v1/sessions?cursor=", auth("mette"));
+add("a47-sessions-limit-zero", "GET", "/api/v1/sessions?limit=0", auth("mette"));
+add("a48-sessions-limit-over-the-maximum", "GET", "/api/v1/sessions?limit=101", auth("mette"));
+add("a49-sessions-unknown-query", "GET", "/api/v1/sessions?sort=oldest", auth("mette"));
+add("a50-sessions-anonymous-english", "GET", "/api/v1/sessions", { Cookie: "theta_locale=en" });
+add("a51-sessions-anonymous-greenlandic", "GET", "/api/v1/sessions", { Cookie: "theta_locale=kl" });
+add("a52-sessions-suspended-account-english-cookie", "GET", "/api/v1/sessions", { Cookie: `theta_locale=en; _t=${token("kasper")}` });
 
 /* s: the slice-0 route, at its edges ---------------------------------------- */
 const folders = (ref) => `/api/v1/groups/${ref}/documents/folders`;
@@ -275,6 +303,29 @@ add("s51-folders-secret-slug-admin-elsewhere", "GET", folders(ids.slugs.secret),
 // A page smaller than the list, for the first cursor-paged slice (#5).
 add("s52-rules-first-page-of-two", "GET", `/api/v1/groups/${g.public}/rules?limit=2`, {});
 add("s53-rules-first-page-of-two-member", "GET", `/api/v1/groups/${ids.slugs.public}/rules?limit=2`, auth("mette"));
+// The pages after it, and cursors that cannot be used (#5, recorded with #6).
+// A cursor is what the original mints for this snapshot under the published
+// dev key ring (`encodeCursor` in backend/src/http/cursor.ts): the position
+// and id of a page's last rule, signed. If this copy of the recipe were
+// wrong the recording would hold a 400 where a page belongs; record.sh's
+// canary and the 200s of s60 and s61 are what hold it.
+const cursorKey = Buffer.from(hkdfSync("sha256", Buffer.from("dev-insecure-master-key-00000000"), Buffer.alloc(0), "theta:cursor:v1", 32));
+const cursorMac = (text) => createHmac("sha256", cursorKey).update(text).digest("base64url");
+const rulesCursor = (groupId, rule) => {
+  const fingerprint = cursorMac(["groupRules", groupId].join("\u0000")).slice(0, 12);
+  const body = Buffer.from(JSON.stringify({ f: fingerprint, u: true, k: String(rule.position), i: Number(rule.id) })).toString("base64url");
+  return `${body}.${cursorMac(body).slice(0, 22)}`;
+};
+const publicRules = sql(`select position, id from group_rules where group_id = ${g.public} order by position, id`)
+  .split("\n").map((row) => { const [position, id] = row.split("|"); return { position, id }; });
+if (publicRules.length < 5) throw new Error("gen-inputs: the public group needs five rules for three pages of two");
+const rules = (ref, query) => `/api/v1/groups/${ref}/rules?${query}`;
+const afterTwo = rulesCursor(g.public, publicRules[1]);
+add("s60-rules-second-page-of-two", "GET", rules(g.public, `limit=2&cursor=${afterTwo}`), {});
+add("s61-rules-third-page-of-two", "GET", rules(g.public, `limit=2&cursor=${rulesCursor(g.public, publicRules[3])}`), {});
+add("s62-rules-cursor-of-another-group", "GET", rules(g.private, `limit=2&cursor=${afterTwo}`), {});
+add("s63-rules-cursor-garbage", "GET", rules(g.public, "cursor=x"), {});
+add("s64-rules-cursor-garbage-members-only-subgroup-anonymous", "GET", rules(g.membersonly, "cursor=x"), {});
 // A document by its id, for platform staff outside its group (#8).
 add("s54-document-private-staff-outside", "GET", `/api/v1/documents/${resources.documents[1]}`, auth("stig"));
 add("s55-document-secret-staff-outside", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("stig"));
