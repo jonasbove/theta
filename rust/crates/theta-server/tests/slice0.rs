@@ -31,7 +31,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use axum::body::to_bytes;
-use axum::http::{HeaderMap, HeaderValue, StatusCode};
+use axum::http::{HeaderMap, HeaderValue, Method, StatusCode};
 use base64::Engine;
 use sha2::{Digest, Sha256};
 use sqlx::postgres::PgPoolOptions;
@@ -40,7 +40,9 @@ use theta_server::AppState;
 use theta_server::crypto::KeyRing;
 use theta_server::db::{self, ViewerTx};
 use theta_server::documents::get_folders;
-use theta_server::session::{self, Carrier};
+use theta_server::request::{self, Incoming};
+use theta_server::session::{self, Carrier, Freshness};
+use theta_server::shared_state::SharedState;
 
 fn env(name: &str, default: &str) -> String {
     std::env::var(name).unwrap_or_else(|_| default.to_owned())
@@ -114,7 +116,13 @@ impl World {
         let keys = std::sync::Arc::new(KeyRing::dev(b"dev-insecure-master-key-00000000"));
         Self {
             name,
-            state: AppState { pool, keys },
+            state: AppState {
+                pool,
+                keys,
+                // The limiter and the session cache have tests of their own
+                // (tests/shared_state.rs); here every request asks the database.
+                shared: SharedState::off(),
+            },
             admin,
         }
     }
@@ -128,7 +136,17 @@ impl World {
     }
 
     async fn folders(&self, headers: &HeaderMap, group_ref: &str) -> (StatusCode, String) {
-        let response = get_folders(&self.state, headers, group_ref).await.unwrap();
+        let incoming = Incoming {
+            method: &Method::GET,
+            path: "/api/v1/groups/x/documents/folders",
+            headers,
+            peer: std::net::Ipv4Addr::LOCALHOST.into(),
+        };
+        let response = request::answer(&self.state, &incoming, Freshness::MayBeCached, |caller| {
+            get_folders(&self.state, caller, group_ref)
+        })
+        .await
+        .unwrap();
         let status = response.status();
         let body = to_bytes(response.into_body(), 1 << 20).await.unwrap();
         (status, String::from_utf8(body.to_vec()).unwrap())
@@ -817,7 +835,11 @@ async fn which_credential_is_the_session() {
     let (mette, ole) = (id("mette@theta.test").await, id("ole@theta.test").await);
     let resolve = |h: HeaderMap| {
         let state = w.state.clone();
-        async move { session::resolve(&state, &h).await.unwrap() }
+        async move {
+            session::resolve(&state, &Method::GET, &h, Freshness::MayBeCached)
+                .await
+                .unwrap()
+        }
     };
 
     let s = resolve(cookie("mette")).await.unwrap();
@@ -942,20 +964,30 @@ async fn resolving_a_session_stamps_last_seen_on_the_originals_schedule() {
         }
     };
     let updated_before = updated().await;
-    session::resolve(&w.state, &cookie("anne"))
-        .await
-        .unwrap()
-        .unwrap();
+    session::resolve(
+        &w.state,
+        &Method::GET,
+        &cookie("anne"),
+        Freshness::MayBeCached,
+    )
+    .await
+    .unwrap()
+    .unwrap();
     let (s1, u1) = (session_seen().await.unwrap(), user_seen().await.unwrap());
     // The original's UPDATE stamps `updated_at` with it (Drizzle `$onUpdate`).
     assert_eq!(updated().await, u1);
     assert!(updated().await > updated_before);
 
     // Again at once: inside both intervals, nothing is written.
-    session::resolve(&w.state, &cookie("anne"))
-        .await
-        .unwrap()
-        .unwrap();
+    session::resolve(
+        &w.state,
+        &Method::GET,
+        &cookie("anne"),
+        Freshness::MayBeCached,
+    )
+    .await
+    .unwrap()
+    .unwrap();
     assert_eq!(
         (session_seen().await.unwrap(), user_seen().await.unwrap()),
         (s1, u1)
@@ -965,10 +997,15 @@ async fn resolving_a_session_stamps_last_seen_on_the_originals_schedule() {
     back("sessions", "user_agent", "replay / anne", "2 minutes").await;
     back("users", "email", "anne@theta.test", "2 minutes").await;
     let (s2, u2) = (session_seen().await.unwrap(), user_seen().await.unwrap());
-    session::resolve(&w.state, &cookie("anne"))
-        .await
-        .unwrap()
-        .unwrap();
+    session::resolve(
+        &w.state,
+        &Method::GET,
+        &cookie("anne"),
+        Freshness::MayBeCached,
+    )
+    .await
+    .unwrap()
+    .unwrap();
     assert_eq!(session_seen().await.unwrap(), s2);
     assert!(user_seen().await.unwrap() > u2);
 
@@ -981,17 +1018,25 @@ async fn resolving_a_session_stamps_last_seen_on_the_originals_schedule() {
         "x-theta-client",
         HeaderValue::from_static("theta-web-sw/1.0"),
     );
-    session::resolve(&w.state, &sw).await.unwrap().unwrap();
+    session::resolve(&w.state, &Method::GET, &sw, Freshness::MayBeCached)
+        .await
+        .unwrap()
+        .unwrap();
     assert!(session_seen().await.unwrap() > s3);
     assert_eq!(user_seen().await.unwrap(), u3);
 
     // A session that does not authenticate stamps nothing.
     let before = seen("sessions", "user_agent", "replay / jens-revoked".into()).await;
     assert!(
-        session::resolve(&w.state, &cookie("jens-revoked"))
-            .await
-            .unwrap()
-            .is_none()
+        session::resolve(
+            &w.state,
+            &Method::GET,
+            &cookie("jens-revoked"),
+            Freshness::MayBeCached
+        )
+        .await
+        .unwrap()
+        .is_none()
     );
     assert_eq!(
         seen("sessions", "user_agent", "replay / jens-revoked".into()).await,
@@ -1054,7 +1099,10 @@ async fn responses_match_the_openapi_contract() {
             let call = route
                 .accept(&target.parse().unwrap(), &path, &case.headers)
                 .unwrap_or_else(|why| panic!("{label}: goes to the original: {why}"));
-            let response = route.answer(&w.state, &call).await.unwrap();
+            let response = route
+                .answer(&w.state, &call, std::net::Ipv4Addr::LOCALHOST.into())
+                .await
+                .unwrap();
             let status = response.status().as_u16();
             let body = to_bytes(response.into_body(), 1 << 20).await.unwrap();
             // A case says what it is there to prove: a 404 that was meant

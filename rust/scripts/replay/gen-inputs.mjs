@@ -314,6 +314,62 @@ add("w31-login-legacy-password-hash", "POST", "/api/v1/sessions", client, login(
 add("w32-create-folder-plain-member", "POST", folders(g.public), as("ole"), { name: "Fra et medlem" });
 add("w33-create-folder-staff-outside", "POST", folders(g.private), as("stig"), { name: "Fra en platformsmoderator" });
 
+/* w4x, w50: what the two processes share (ADR 0006) ------------------------- */
+// The session cache. Karin reads a private group's folders (answered by Rust
+// through the front door, which caches her session for a minute), signs out
+// (answered by the original) and reads again with the dead cookie: a 404, the
+// anonymous answer, only if the sign-out reached the other process's cache.
+// KARIN, because these are her first requests in the writes: her last-seen
+// stamp is made by w40, so w42 is seconds inside the minute after which a
+// cached session goes back to the database anyway (USER_TOUCH_INTERVAL_MS)
+// and the case would pass without any invalidation.
+add("w40-folders-private-before-logout", "GET", folders(g.private), auth("karin"));
+add("w41-logout-karin", "DELETE", "/api/v1/sessions/current", as("karin"));
+add("w42-folders-private-after-logout", "GET", folders(g.private), auth("karin"));
+if (cases.some((c) => c.name.startsWith("w") && c.name < "w40" && c.headers?.Cookie?.includes(tokens.karin))) {
+  throw new Error("w40 must be Karin's first request in the writes (see the note above it)");
+}
+// The request limiter. One anonymous client (an address of its own, behind
+// the trusted loopback hop) asks WRITES_RATE_LIMIT_MAX times, alternately a
+// route Rust answers and one the original answers: `x-ratelimit-remaining`
+// counts down across both. The four after that are refused, two by each, in
+// Danish and then in English.
+// RATE_LIMIT_MAX for the writes: env.sh is the one place it is set.
+const WRITES_RATE_LIMIT_MAX = Number(
+  execFileSync("bash", ["-c", '. "$0" && replay_shared_settings writes && echo "$RATE_LIMIT_MAX"', join(here, "env.sh")], { encoding: "utf8" }),
+);
+if (!(WRITES_RATE_LIMIT_MAX >= 8)) throw new Error("RATE_LIMIT_MAX for the writes (env.sh) is too small for the w cases");
+const elsewhere = { "X-Forwarded-For": "203.0.113.9" };
+for (let i = 1; i <= WRITES_RATE_LIMIT_MAX + 4; i += 1) {
+  const refusedInEnglish = i > WRITES_RATE_LIMIT_MAX + 2;
+  add(
+    `w50-limit-${String(i).padStart(2, "0")}-${i % 2 ? "rust" : "original"}${i > WRITES_RATE_LIMIT_MAX ? "-refused" : ""}`,
+    "GET",
+    i % 2 ? folders(g.public) : me,
+    refusedInEnglish ? { ...elsewhere, Cookie: "theta_locale=en" } : elsewhere,
+  );
+}
+// No other caller of the writes may come near the allowance, or one of the
+// cases above it records a 429 instead of what it is there for. A caller is
+// its credential, or the address; a sign-out moves what follows to the
+// address, so count those there too.
+{
+  const spent = new Map();
+  const signedOut = new Set();
+  for (const c of cases.filter((c) => c.name.startsWith("w")).sort((x, y) => (x.name < y.name ? -1 : 1))) {
+    const h = c.headers ?? {};
+    const credential = h.Cookie?.match(/_t=[^;]+/)?.[0] ?? h.Authorization;
+    const who = h["X-Forwarded-For"] ?? (credential && !signedOut.has(credential) ? credential : "anonymous");
+    spent.set(who, (spent.get(who) ?? 0) + 1);
+    if (c.method === "DELETE" && c.path === "/api/v1/sessions/current") signedOut.add(credential);
+  }
+  for (const [who, n] of spent) {
+    if (who !== elsewhere["X-Forwarded-For"] && n > WRITES_RATE_LIMIT_MAX - 1) {
+      throw new Error(`the writes send ${n} requests as ${who.slice(0, 12)}…: RATE_LIMIT_MAX is ${WRITES_RATE_LIMIT_MAX} (env.sh)`);
+    }
+  }
+}
+
 cases.sort((x, y) => (x.name < y.name ? -1 : 1));
 const names = new Set(cases.map((c) => c.name));
 if (names.size !== cases.length) throw new Error("duplicate case names");

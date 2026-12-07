@@ -161,6 +161,7 @@ in-process	test/feedback-closed-at.test.ts	never calls buildServer()
 in-process	test/feed-comment-previews.test.ts	never calls buildServer()
 in-process	test/feed-plan.test.ts	never calls buildServer()
 in-process	test/find-session-user.test.ts	never calls buildServer()
+fails	test/fork-shared-state.test.ts	the fork's own test of the shared limiter and session cache: it builds apps with the limiter on and THETA_SHARED_STATE unset (the Rust side refuses to start, exit 78) and calls app.createRateLimit. 4 of 13 tests fail over HTTP.
 in-process	test/glued-mentions.test.ts	never calls buildServer()
 in-process	test/group-fanout.test.ts	never calls buildServer()
 http	test/groupless-events.test.ts	not proven over HTTP: what it checks through environment set in the test process; calls into src/ in the test process (resetConfig)

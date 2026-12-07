@@ -2,6 +2,8 @@ import { config } from "../config.ts";
 import { afterCommit } from "../db/after-commit.ts";
 import type { VerificationMethod } from "../db/verified.ts";
 import type { AuthUser } from "./session.ts";
+// FORK-ONLY (rust-port, ADR 0006): see `forgetShared` at the end of this file.
+import { announceSessionsForgotten, sessionCacheMayStore } from "../db/shared-state.ts";
 
 /**
  * SESSIONS THIS POD RESOLVED A MOMENT AGO, FOR THE NEXT GET.
@@ -106,6 +108,7 @@ export function rememberSession(
 ): void {
   const ttl = sessionCacheTtlMs();
   if (ttl <= 0) return;
+  if (!sessionCacheMayStore(forgetShared)) return; // FORK-ONLY; always true unless THETA_SHARED_STATE=postgres
   const userId = entry.user.id;
   if (since < floor || (forgotten.get(userId) ?? -1) > since) return;
   const servedUntil = Math.min(now + ttl, expiresAt.getTime());
@@ -139,6 +142,7 @@ export function rememberSession(
 export function forgetSessionsOf(tx: object, userId: number): void {
   forgetNow(userId);
   afterCommit(tx, async () => forgetNow(userId));
+  announceSessionsForgotten(tx, userId); // FORK-ONLY; a no-op unless THETA_SHARED_STATE=postgres
 }
 
 function forgetNow(userId: number): void {
@@ -168,4 +172,19 @@ export function clearSessionCache(): void {
   hashesByUser.clear();
   forgotten.clear();
   floor = epoch;
+}
+
+/**
+ * FORK-ONLY (jonasbove/theta, branch rust-port; ADR 0006). With
+ * THETA_SHARED_STATE=postgres the Rust front door and this process tell each
+ * other which accounts to forget (src/db/shared-state.ts). This is what an
+ * announcement does here: one account, or everything (null) when the
+ * connection that carries the announcements was away and some may have been
+ * missed. Never called with the variable unset.
+ */
+function forgetShared(userId: number | null): void {
+  if (userId !== null) return forgetNow(userId);
+  // A lookup in flight must not store what it read before this either.
+  epoch += 1;
+  clearSessionCache();
 }

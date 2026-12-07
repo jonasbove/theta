@@ -24,7 +24,29 @@ common=(--http --no-traps --ready "GET /health" --timeout 60
   --normalize 'request_id="requestId":"req_[A-Za-z0-9_-]+"'
   --normalize 'signed_url=exp=[0-9]+&sig=k[0-9]+\.[A-Za-z0-9_-]+'
   --normalize 'last_seen="lastSeenAt":"[0-9T:.Z-]+"'
+  # The request limiter's clock: how many seconds are left of the window, in
+  # the 429's sentence (three languages) and its `retryAfter`. The same number
+  # in the HEADERS is beyond a normalizer; see `forget_the_limiters_clock`.
+  --normalize 'retry_after="retryAfter":[0-9]+'
+  --normalize 'retry_sentence=(igen om|again in|Sekundit) [0-9.]+'
   --name theta)
+
+# `x-ratelimit-reset` and `retry-after` are the seconds left of the limiter's
+# window when the request arrived. The recorder wildcards a header only when
+# its two runs differ, and here they usually agree to the second, which froze
+# one run's clock into the case (the canary then failed whenever a replay ran
+# a second slower). `--normalize` rewrites bodies, not headers, so this writes
+# the recorder's own wildcard for those two headers in every case: replay
+# still requires the header, with any value. The values are pinned by tests
+# instead (backend/test/fork-shared-state.test.ts and the `shared_state`
+# tests of theta-server).
+forget_the_limiters_clock() { # $1 = a recording's http/ folder
+  find "$1" -name '*.toml' -exec \
+    sed -i -E 's/^(x-ratelimit-reset|retry-after) = "[^"]*"$/\1 = "[..]"/' {} +
+  # What the recording is for: without these it proves nothing about #9.
+  grep -q '^x-ratelimit-remaining = ' "$1"/*.toml \
+    || { echo "record.sh: no case in $1 carries the limiter's headers (is it on? env.sh)" >&2; exit 1; }
+}
 
 what="${1:-all}"
 
@@ -36,6 +58,7 @@ rust-anything app record . "${common[@]}" \
   --db-reset "bash rust/scripts/replay/db-reset.sh" \
   --db-dump "bash rust/scripts/replay/db-dump.sh" \
   -- bash rust/scripts/replay/original.sh reads
+forget_the_limiters_clock rust/app-cases/http
 fi
 [ "$what" = reads ] && exit 0
 
@@ -59,3 +82,6 @@ rust-anything app record rust/writes "${common[@]}" --pace 3000 --normalize time
   --effects http,smtp --effect-env THETA_EXPO_PUSH_URL=http-url \
   --db-reset "bash db-reset.sh" --db-dump "bash db-dump.sh" \
   -- bash original.sh
+forget_the_limiters_clock rust/writes/rust/app-cases/http
+grep -q '^status = 429$' rust/writes/rust/app-cases/http/w50-limit-*-refused.toml \
+  || { echo "record.sh: the w50 cases did not reach the limit (RATE_LIMIT_MAX for the writes, env.sh)" >&2; exit 1; }

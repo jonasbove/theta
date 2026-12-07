@@ -57,6 +57,16 @@ pub fn wired() -> &'static Table {
     &port().wired
 }
 
+/// The socket's peer, which an anonymous request's rate-limit key starts
+/// from. `None` when it is not known, which `main` rules out
+/// (`into_make_service_with_connect_info`); the glue then leaves the request
+/// to the original.
+pub fn peer(req: &Request) -> Option<std::net::IpAddr> {
+    req.extensions()
+        .get::<axum::extract::ConnectInfo<std::net::SocketAddr>>()
+        .map(|peer| peer.0.ip())
+}
+
 /// Hand a request a wired route could not answer to the original. Counted as
 /// a fallback like any unwired route, so the replay report shows it.
 pub async fn to_original(why: &str, req: Request) -> Response {

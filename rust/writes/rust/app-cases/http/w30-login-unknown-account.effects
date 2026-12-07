@@ -20,3 +20,5 @@ public.signup_requests md5 [..]
 public.user_profiles rows=1
 public.user_profiles md5 d91a97ea569a7876800de4826b950ee7
 public.users md5 bf2224fa71c267bc5080a8fb7d34668f
+shared_state.rate_limit_counters rows=8
+shared_state.rate_limit_counters md5 5223cc197c5913a76a800c34e2925833

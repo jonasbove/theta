@@ -3,7 +3,9 @@
 //! `backend/src/data/documents.ts`.
 //!
 //! The steps are the original's, each in its own transaction as there:
-//!   1. resolve the session (as the anonymous viewer);
+//!   1. resolve the session (as the anonymous viewer) and count the request
+//!      against the caller's allowance: `request::answer`, before this
+//!      handler, for every wired route (`wired::Route::answer`);
 //!   2. the group-scope guard: resolve `{ref}` and apply the CONTENT rule,
 //!      as the viewer; a miss and a denial are the same 404;
 //!   3. the list, as the viewer, carrying the content predicate in its own
@@ -13,12 +15,9 @@
 
 use crate::db::ViewerTx;
 use crate::groups::{group_visible, load_access, parse_group_ref};
-use crate::http::cookie;
-use crate::locale::{LOCALE_COOKIE, request_locale};
-use crate::problem::{Problem, new_request_id, ok};
-use crate::session;
+use crate::problem::{Problem, ok};
+use crate::request::Caller;
 use crate::{AppState, Error};
-use axum::http::HeaderMap;
 use axum::response::Response;
 use serde::Serialize;
 
@@ -63,20 +62,15 @@ pub async fn list_folders(tx: &mut ViewerTx, group_id: i64) -> Result<Vec<Docume
         .await?)
 }
 
-/// The whole operation. `raw_ref` is the DECODED `{ref}` path segment.
+/// The handler. `raw_ref` is the DECODED `{ref}` path segment; `caller` is
+/// who `request::answer` let in.
 pub async fn get_folders(
     state: &AppState,
-    headers: &HeaderMap,
+    caller: Caller,
     raw_ref: &str,
 ) -> Result<Response, Error> {
-    let request_id = new_request_id();
-    let session = session::resolve(state, headers).await?;
-    let viewer = session.as_ref().map(|s| s.user_id);
-    let locale = request_locale(
-        session.as_ref().and_then(|s| s.locale),
-        cookie(headers, LOCALE_COOKIE).as_deref(),
-    );
-    let not_found = || Problem::NotFound.into_response(locale, &request_id);
+    let viewer = caller.viewer();
+    let not_found = || Problem::NotFound.into_response(caller.locale, &caller.request_id);
 
     let Some(group) = parse_group_ref(raw_ref) else {
         return Ok(not_found());
@@ -91,5 +85,5 @@ pub async fn get_folders(
     let mut tx = ViewerTx::begin(&state.pool, viewer).await?;
     let folders = list_folders(&mut tx, access.group_id).await?;
     tx.commit().await?;
-    Ok(ok(folders, &request_id))
+    Ok(ok(folders, &caller.request_id))
 }

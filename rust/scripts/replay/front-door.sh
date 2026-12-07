@@ -15,6 +15,7 @@ here="$(cd "$(dirname "$0")" && pwd)"; repo="$(cd "$here/../../.." && pwd)"
 export THETA_REPLAY_MODE="${1:-reads}"
 export DATABASE_URL="$(replay_app_url "$REPLAY_DB")"
 export NODE_ENV=development HOST=127.0.0.1
+replay_shared_settings "$THETA_REPLAY_MODE"
 bin="$repo/rust/app/target/release/theta"
 [ -x "$bin" ] || { echo "build the front door first: (cd rust/app && cargo build --release)" >&2; exit 1; }
 exec "$bin"

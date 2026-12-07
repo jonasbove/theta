@@ -5,6 +5,8 @@ import { redactQuery } from "./redact-position.ts";
 import { rateLimited } from "./errors.ts";
 import { t } from "../lib/i18n.ts";
 import httpMessages from "../messages/http.ts";
+// FORK-ONLY (rust-port, ADR 0006): see `sharedRateLimitOptions()` below.
+import { sharedRateLimitOptions } from "../db/shared-state.ts";
 
 /**
  * The shared rate limiter.
@@ -171,6 +173,11 @@ export async function installRateLimit(app: FastifyInstance): Promise<void> {
   await app.register(rateLimit, {
     global: true,
     timeWindow: cfg.RATE_LIMIT_WINDOW_MS,
+    // FORK-ONLY (rust-port, ADR 0006): with THETA_SHARED_STATE=postgres the
+    // counters live in Postgres, so the Rust front door and this process
+    // spend one allowance. Unset, this spreads nothing and the plugin keeps
+    // its in-memory store, exactly as upstream.
+    ...sharedRateLimitOptions(),
 
     /**
      * The viewer, or the client address for anonymous traffic. `request.viewer`

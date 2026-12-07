@@ -1,8 +1,8 @@
 //! THE WIRED ROUTES, declared once.
 //!
 //! A wired route is one row of [`WIRED`]: the operation it answers, by the
-//! method and path the OpenAPI document keys it with, and its handler.
-//! Everything else is derived:
+//! method and path the OpenAPI document keys it with, whether its session may
+//! come from the session cache, and its handler. Everything else is derived:
 //!
 //!   - which requests the route leaves to the original ([`Route::accept`]):
 //!     the path and query parameters the DOCUMENT declares for the operation
@@ -34,18 +34,29 @@ use axum::http::{HeaderMap, Method, Uri, header};
 use axum::response::Response;
 
 use crate::openapi::{Document, Operation, Param};
+use crate::request::{self, Caller, Incoming};
+use crate::session::Freshness;
 use crate::{AppState, Error, documents, group_rules};
+use std::net::IpAddr;
 
 /// One wired route, as its author writes it.
 pub struct Wired {
     pub method: Method,
     /// The operation's path in `backend/openapi.json` (no `/api/v1`).
     pub path: &'static str,
+    /// May the session be answered from the session cache? `Fresh` for a
+    /// route the original declares `freshSession` (`GET /me`).
+    pub freshness: Freshness,
     pub handler: Handler,
 }
 
-pub type Handler =
-    for<'a> fn(&'a AppState, &'a Call<'a>) -> Pin<Box<dyn Future<Output = Answer> + Send + 'a>>;
+/// A handler is given the caller `request::answer` let in: the session is
+/// resolved and the request counted before it runs.
+pub type Handler = for<'a> fn(
+    &'a AppState,
+    &'a Call<'a>,
+    Caller,
+) -> Pin<Box<dyn Future<Output = Answer> + Send + 'a>>;
 
 /// A handler's `Err` is not a 500: the front door sends the request to the
 /// original (see [`crate::Error`]).
@@ -56,21 +67,19 @@ pub static WIRED: &[Wired] = &[
     Wired {
         method: Method::GET,
         path: "/groups/{ref}/documents/folders",
-        handler: |state, call| {
-            Box::pin(documents::get_folders(
-                state,
-                call.headers,
-                call.path("ref"),
-            ))
+        freshness: Freshness::MayBeCached,
+        handler: |state, call, caller| {
+            Box::pin(documents::get_folders(state, caller, call.path("ref")))
         },
     },
     Wired {
         method: Method::GET,
         path: "/groups/{ref}/rules",
-        handler: |state, call| {
+        freshness: Freshness::MayBeCached,
+        handler: |state, call, caller| {
             Box::pin(group_rules::get_rules(
                 state,
-                call.headers,
+                caller,
                 call.path("ref"),
                 call.query("limit"),
                 call.query("cursor"),
@@ -79,10 +88,20 @@ pub static WIRED: &[Wired] = &[
     },
 ];
 
+/// The routes the original declares `freshSession` (`defineRoute` in
+/// `backend/src/http/define-route.ts`; today `GET /me`,
+/// `backend/src/routes/v1/session.ts`): their answer must show a revocation
+/// or a verification at once. The document does not publish the flag, so it
+/// is kept here, and [`Table::new`] refuses such a route declared otherwise.
+const FRESH_SESSION: [(&Method, &str); 1] = [(&Method::GET, "/me")];
+
 /// A request a wired route accepted: only parameters the operation declares,
 /// with values its schemas admit.
 pub struct Call<'a> {
     pub headers: &'a HeaderMap,
+    /// The request path, without its query: what the limiter's buckets are
+    /// told apart by.
+    request_path: String,
     path: HashMap<String, String>,
     query: HashMap<String, String>,
 }
@@ -111,6 +130,7 @@ pub struct Route {
     operation: Operation,
     /// The route as the front door is wired with it: prefix and path.
     template: String,
+    freshness: Freshness,
     handler: Handler,
 }
 
@@ -132,6 +152,13 @@ impl Table {
             let name = operation.name();
             if routes.iter().any(|r| r.operation.name() == name) {
                 return Err(Error::Contract(format!("{name}: declared twice")));
+            }
+            if FRESH_SESSION.contains(&(&declared.method, declared.path))
+                && declared.freshness != Freshness::Fresh
+            {
+                return Err(Error::Contract(format!(
+                    "{name}: the original never answers this route from the session cache (`freshSession`); declare it `Freshness::Fresh`"
+                )));
             }
             let mut in_path: Vec<&str> = declared
                 .path
@@ -164,6 +191,7 @@ impl Table {
             routes.push(Route {
                 template: format!("{prefix}{}", declared.path),
                 operation,
+                freshness: declared.freshness,
                 handler: declared.handler,
             });
         }
@@ -225,13 +253,27 @@ impl Route {
         )?;
         Ok(Call {
             headers,
+            request_path: uri.path().to_owned(),
             path: accepted,
             query,
         })
     }
 
-    pub async fn answer(&self, state: &AppState, call: &Call<'_>) -> Answer {
-        (self.handler)(state, call).await
+    /// Resolve the session, count the request against the caller's
+    /// allowance, and run the handler if it is inside it (`request::answer`).
+    /// `peer` is the socket's peer: an anonymous caller is counted under the
+    /// client address, which starts there.
+    pub async fn answer(&self, state: &AppState, call: &Call<'_>, peer: IpAddr) -> Answer {
+        let incoming = Incoming {
+            method: &self.operation.method,
+            path: &call.request_path,
+            headers: call.headers,
+            peer,
+        };
+        request::answer(state, &incoming, self.freshness, |caller| {
+            (self.handler)(state, call, caller)
+        })
+        .await
     }
 }
 
@@ -371,6 +413,7 @@ mod tests {
             vec![Wired {
                 method,
                 path,
+                freshness: Freshness::MayBeCached,
                 handler,
             }]
         };
@@ -379,6 +422,10 @@ mod tests {
         assert!(
             refused(declare(Method::PUT, "/groups/{ref}/documents/folders"))
                 .contains("not an operation")
+        );
+        assert!(
+            refused(declare(Method::GET, "/me")).contains("freshSession"),
+            "a route the original never caches the session for"
         );
         let mut twice = declare(Method::GET, "/groups/{ref}/documents/folders");
         twice.extend(declare(Method::GET, "/groups/{ref}/documents/folders"));

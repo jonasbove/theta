@@ -186,5 +186,7 @@ public.verification_providers rows=0
 public.verification_providers md5 d41d8cd98f00b204e9800998ecf8427e
 public.verification_requests rows=0
 public.verification_requests md5 d41d8cd98f00b204e9800998ecf8427e
+shared_state.rate_limit_counters rows=0
+shared_state.rate_limit_counters md5 d41d8cd98f00b204e9800998ecf8427e
 stats.daily_stats rows=0
 stats.daily_stats md5 d41d8cd98f00b204e9800998ecf8427e

@@ -2,7 +2,7 @@
 # `app record/replay --db-dump`: the database's state after a request, small
 # enough to store per case and stable enough to compare.
 #
-# Per table of the `public` and `stats` schemas: the row count and an md5 (written `md5 <hex>` with no `=`, so a secret scanner does not read `…_keys` as a key assignment) over
+# Per table of the `public`, `stats` and `shared_state` schemas: the row count and an md5 (written `md5 <hex>` with no `=`, so a secret scanner does not read `…_keys` as a key assignment) over
 # its rows in a fixed order; then only the lines that DIFFER from the
 # snapshot's own (fixtures/snapshot-dump.txt) are printed, so a case's file
 # reads as "what this run of requests has changed so far", and a read that

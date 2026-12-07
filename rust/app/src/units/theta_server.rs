@@ -25,8 +25,11 @@ pub async fn handle(route: &str, params: HashMap<String, String>, req: Request) 
     let Some(declared) = port::wired().route(req.method(), route) else {
         return port::to_original("no wired operation for this method", req).await;
     };
+    let Some(peer) = port::peer(&req) else {
+        return port::to_original("no peer address", req).await;
+    };
     let answer = match declared.accept(req.uri(), &params, req.headers()) {
-        Ok(call) => declared.answer(port::state(), &call).await,
+        Ok(call) => declared.answer(port::state(), &call, peer).await,
         Err(why) => return port::to_original(why, req).await,
     };
     match answer {

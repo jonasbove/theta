@@ -9,5 +9,5 @@ Nothing in the port counts as done because somebody says so. `PARITY.md` has one
 ## Consequences
 
 - A slice starts by making sure the recording exercises it; code that no case reaches cannot be marked done.
-- Behaviour the recording deliberately switches off (rate limiting, the session cache) or cannot see (third-party calls) stays not-done until it has a gate of its own.
+- Behaviour the recording cannot compare (the seconds on the rate limiter's clock) or cannot see (third-party calls) stays not-done until it has a gate of its own.
 - The canary (the original replayed against its own recording) runs first in CI. When it fails, the recording is stale and nothing else is trusted.

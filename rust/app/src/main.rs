@@ -30,6 +30,9 @@ async fn main() {
     let listener = listener.tap_io(|tcp| {
         let _ = tcp.set_nodelay(true);
     });
+    // With the peer's address: an anonymous request is rate-limited under the
+    // client address, which starts from the socket (`port::peer`).
+    let app = app.into_make_service_with_connect_info::<SocketAddr>();
     let serving = axum::serve(listener, app).with_graceful_shutdown(shutdown_signal());
     tokio::select! {
         served = std::future::IntoFuture::into_future(serving) => served.expect("serving"),

@@ -10,10 +10,18 @@ Baseline: upstream `v2026.12.01` (`1baff45`). `main` on the fork stays a clean
 mirror of upstream; everything here lives on `rust-port`, in new top-level
 paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
 `rust/docs/` (this file, `adr/`, `handoffs/`), `docs/agents/`,
-`.github/workflows/rust-port.yml`, `backend/test/fork-over-http/`). One upstream
-file is edited: `backend/vitest.config.ts` gets one more `setupFiles` entry,
-and only when `THETA_SUITE_OVER_HTTP` is set
-([ADR 0007](adr/0007-the-originals-test-suite-runs-over-http.md)).
+`.github/workflows/rust-port.yml`, `backend/test/fork-over-http/`). Upstream
+files are edited in two places. `backend/vitest.config.ts` gets one more
+`setupFiles` entry, and only when `THETA_SUITE_OVER_HTTP` is set
+([ADR 0007](adr/0007-the-originals-test-suite-runs-over-http.md)). And for the
+state the two processes share
+([ADR 0006](adr/0006-shared-state-lives-in-postgres.md)): a migration
+(`backend/drizzle/0183_shared_state.sql` with its journal entry and snapshot),
+`backend/src/db/shared-state.ts` and its test, and marked fork-only hunks in
+`backend/src/http/rate-limit.ts` (an import and one option) and
+`backend/src/auth/session-cache.ts` (an import, two calls and one private
+function), all behind `THETA_SHARED_STATE=postgres`; unset, the original is
+upstream's.
 
 ## Architecture
 
@@ -32,11 +40,21 @@ and only when `THETA_SUITE_OVER_HTTP` is set
   (`app front-door`) and routes are moved over one at a time (`app wire`). A
   route that is not wired, and any request a wired handler cannot answer (it
   returns an error instead of a response), goes to the original.
+- **Shared state lives in Postgres.** The request limiter's counters are rows
+  both processes count through one SQL function, and a session forgotten in
+  one process is announced to the other on a Postgres channel, so a request
+  answered by Rust and one answered by the original spend the same allowance
+  and a sign-out reaches both caches
+  ([ADR 0006](adr/0006-shared-state-lives-in-postgres.md)). The front door
+  reaches a wired route's handler through `theta_server::request::answer`
+  (`wired::Route::answer`), which resolves the session and counts the request
+  before the handler runs.
 - **`rust/crates/theta-server`** is the port itself: a library with no socket
   of its own. Each module names the TypeScript it was ported from.
 - **A wired route is declared once**, as a row of `WIRED` in
   `theta-server/src/wired.rs`: the operation it answers (method and path as
-  `backend/openapi.json` keys them) and its handler. The front door reads the
+  `backend/openapi.json` keys them), whether its session may come from the
+  session cache, and its handler. The front door reads the
   operation's path and query parameters from the document (`openapi.rs`, the
   document is compiled in) and derives the fallback rules from them: a query
   key the operation does not declare, or a value its schema refuses, goes to
@@ -103,6 +121,7 @@ and only when `THETA_SUITE_OVER_HTTP` is set
 | Replay | `bash rust/scripts/replay/replay.sh reads` and `… replay.sh writes` (each is `rust-anything app replay <recording> --build "bash …/front-door.sh <mode>"` plus the routes file) | The front door answers every recorded request with the same status, headers, body, outbound mail/HTTP and database state. `replay-report.md` has the fallback rate, the share still answered by Fastify; `replay-routes.md` beside it names the routes: which were answered by Rust, which fell back, and which cases of a wired route fell back. |
 | Suite over HTTP | `bash rust/scripts/suite/over-http.sh wired` while porting, `… over-http.sh all` before a pull request and in CI | The original's own backend tests pass with every `app.inject()` sent to a front door, each test file on the suite's usual throwaway database. `files.tsv` has a row per test file and says what each is (`http` files are the gate; see [The suite over HTTP](#the-suite-over-http)). The run refuses to start when the list and `backend/test` disagree, and fails when a wired route got no answer from Rust; it prints, per wired route, how many of the suite's requests Rust answered and how many fell back. `wired` runs the `http` files that ask for a wired route. |
 | Slice tests | `cd rust && cargo test --workspace` | The problem catalogue, every message in three languages and the locale rule against vectors the original computes (needs `node` and `backend/node_modules`); cursors, fingerprints and the `page` object against the original's `cursor.ts` in both directions; who reads a group's rules, `can`, and cursor chaining; session carriers and edge cases, the RLS viewer not outliving its transaction, the visibility matrix (who gets 404), RLS as a backstop without the handler's predicate, the wired routes' fallback rules, and the contract test below. `cd rust/app && cargo test` checks that the paths the front door routes to Rust are the declared ones. |
+| Shared state | `cargo test -p theta-server --test shared_state`, and `pnpm vitest run test/fork-shared-state.test.ts` in `backend/` | Requests split between the two processes reach the limit where one process would; the 429 is the original's and the contract's; a session forgotten in one process is dropped from the other's cache; with `THETA_SHARED_STATE` unset the original touches none of it. The vitest half runs in upstream's `CI Backend` workflow, which runs on every pull request that touches `backend/`. |
 | Contract (responses) | part of `cargo test -p theta-server` (`responses_match_the_openapi_contract`) | Walks the wired routes: each handler's real responses validate against its operation's response schemas in `backend/openapi.json`. It fails for a wired operation whose cases (`contract_cases`) do not answer every status it has to prove: each success the operation documents, and each status its rule of visibility denies with (`x-theta-visibility`: 404 for a group rule, 401 for `authenticated`, 401 and 403 for `staff`). The document lists the same eleven error statuses on every operation, so "every documented status" is not a usable bar. |
 | Contract (document) | `pnpm contract:check` | The repository's own four gates. They compare documents generated from the Zod schemas, so they guard the contract the Rust side is held to; they do not exercise Rust. |
 | Lint | `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` (and the same in `rust/app`) | |
@@ -184,11 +203,24 @@ The egui client: `cd rust && cargo run -p theta-egui`, or
   request, because mail and push leave through pg-boss, which polls every 2 s.
 - **Re-record** with `rust/scripts/replay/record.sh` and nothing else.
 
+- **The limiter and the session cache are on**, shared through Postgres, with
+  the settings in `env.sh` (`replay_shared_settings`): a window longer than
+  any recording, so `x-ratelimit-remaining` depends on the order of the
+  requests alone, and an allowance of 20 for the writes, whose `w50` cases run
+  one caller out of it across both processes. The limiter's clock
+  (`x-ratelimit-reset`, `retry-after`, the seconds in a 429) is a wildcard in
+  every case; `record.sh` says why.
+- **A migration that only adds tables** changes `snapshot-dump.txt` by the new
+  tables' lines and nothing else: `setup-template.sh --refresh-dump` accepts
+  exactly that, and then record again. Anything else is a new snapshot
+  (`make-snapshot.sh`).
+
 What the recording does not cover is listed where it is decided
-(`original.sh`, `gen-inputs.mjs`, `db-dump.sh`): rate limiting and the session
-cache are switched off (both are per-process memory), routes that call third
-parties are not requested, and the `pgboss` schema is not dumped. Those have
-their own rows in `PARITY.md`.
+(`original.sh`, `gen-inputs.mjs`, `db-dump.sh`): the sign-in limits, the bound
+on password work and the adaptive poll floor are the original's own memory
+still ([#80](https://github.com/jonasbove/theta/issues/80)), routes that call
+third parties are not requested, and the `pgboss` schema is not dumped. Those
+have their own rows in `PARITY.md`.
 
 ## The suite over HTTP
 

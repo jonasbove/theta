@@ -20,3 +20,5 @@ part text/html
 db
 public.signup_requests rows=1
 public.signup_requests md5 [..]
+shared_state.rate_limit_counters rows=1
+shared_state.rate_limit_counters md5 1c7c46e38076cb007973ddf540feeb12
