@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/api/v1/groups/760154783278244/documents/folders"
+body = '{"name":"Nye referater"}'
+
+[request.headers]
+Content-Type = "application/json"
+Cookie = "_t=k1.v6HTl2Tc1MDGFvrcWCcFbVY4yMe4CzHruRVRQdjeEu0"
+X-Theta-Client = "theta-replay/1.0"
+
+[response]
+status = 201
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

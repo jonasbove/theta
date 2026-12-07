@@ -1,0 +1,22 @@
+smtp from <hej@theta.dk> to <anne@theta.test>
+From: Theta <hej@theta.dk>
+To: anne@theta.test
+Reply-To: hej@theta.dk
+Subject: Log ind på Theta
+part text/plain
+Log ind på Theta
+
+Skriv koden på siden, hvor du logger ind:
+
+[..]
+
+Koden virker i 15 minutter og kan kun bruges én gang.
+
+Har du ikke bedt om at logge ind, kan du roligt ignorere denne e-mail. Ingen kommer ind uden koden.
+part text/html
+<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"></head><body class="x-page" style="margin:0;padding:0;background-color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><table class="x-page" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;padding:32px 16px 48px;"><tr><td align="center"><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;"><tr><td><a href="https://app.theta.dk" style="text-decoration:none;"><img src="https://app.theta.dk/email-header-2.png" width="156" height="40" alt="Theta" style="display:block;width:156px;height:40px;border:0;outline:none;font-size:32px;font-weight:300;letter-spacing:-0.5px;line-height:40px;color:#6e31ff;text-decoration:none;"></a></td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="520" style="max-width:520px;width:100%;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;"><tr><td style="height:4px;line-height:4px;font-size:0;background-color:#6e31ff;background-image:linear-gradient(to right, #6e31ff, #66cbad);border-radius:16px 16px 0 0;">&nbsp;</td></tr><tr><td style="padding:32px 32px 24px;"><h2 class="x-text" style="margin:0 0 16px;font-size:22px;font-weight:600;line-height:1.3;color:#111827;">Log ind på Theta</h2><p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#374151;">Skriv koden på siden, hvor du logger ind:</p><p style="margin:0 0 16px;font-size:32px;letter-spacing:6px;font-weight:600;font-family:ui-monospace,Menlo,Consolas,monospace;color:#111827;">[..]</p><p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#374151;">Koden virker i 15 minutter og kan kun bruges én gang.</p><p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#4b5563;">Har du ikke bedt om at logge ind, kan du roligt ignorere denne e-mail. Ingen kommer ind uden koden.</p></td></tr></table><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;"><tr><td align="center"><p class="x-fine" style="margin:0;font-size:13px;line-height:1.6;color:#4b5563;">Denne e-mail blev sendt fra Theta</p></td></tr></table></td></tr></table></body></html>
+db
+public.email_tokens rows=2
+public.email_tokens md5 [..]
+public.signup_requests rows=1
+public.signup_requests md5 [..]

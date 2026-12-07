@@ -1,0 +1,1 @@
+{"error":{"code":"validationFailed","message":"Ugyldige felter.","fields":[{"path":"","code":"validationFailed","message":"Ugyldigt input: matcher ingen af de tilladte typer"}],"retryAfter":null},"meta":{[..]}}

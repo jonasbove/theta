@@ -1,0 +1,1 @@
+{"error":{"code":"badRequest","message":"Ugyldig forespørgsel.","fields":[{"path":"ref","code":"validationFailed","message":"For lille: forventede streng havde >= 1 tegn"}],"retryAfter":null},"meta":{[..]}}

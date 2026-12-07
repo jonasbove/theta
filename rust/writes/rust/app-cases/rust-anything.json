@@ -1,0 +1,53 @@
+{
+  "schema": "rust-anything/app-cases@1",
+  "name": "theta",
+  "run": [
+    "bash",
+    "original.sh"
+  ],
+  "normalizers": {
+    "last_seen": "\"lastSeenAt\":\"[0-9T:.Z-]+\"",
+    "latency": "\"database_latency_ms\":[0-9.e-]+",
+    "request_id": "\"requestId\":\"req_[A-Za-z0-9_-]+\"",
+    "signed_url": "exp=[0-9]+&sig=k[0-9]+\\.[A-Za-z0-9_-]+",
+    "uptime": "\"uptime_s\":[0-9]+"
+  },
+  "timeout_secs": 60,
+  "http": {
+    "pace_ms": 3000,
+    "ready_request": "GET /health"
+  },
+  "effects": {
+    "http": true,
+    "smtp": true,
+    "smtp_parts": true,
+    "env": {
+      "THETA_EXPO_PUSH_URL": "http-url"
+    },
+    "db_reset": "bash db-reset.sh",
+    "db_dump": "bash db-dump.sh"
+  },
+  "recorded": [
+    "w01-login-wrong-password",
+    "w02-login-no-client-header",
+    "w03-login-browser-origin",
+    "w04-signup-request",
+    "w05-password-reset",
+    "w06-login-code",
+    "w07-create-folder-member",
+    "w08-create-folder-stranger",
+    "w09-folders-after-create",
+    "w10-post-in-group",
+    "w11-post-as-stranger",
+    "w12-comment",
+    "w13-rsvp",
+    "w14-message",
+    "w15-notifications-read",
+    "w16-patch-me",
+    "w17-me-after-patch",
+    "w18-rule-as-admin",
+    "w19-rule-as-member",
+    "w20-logout",
+    "w21-me-after-logout"
+  ]
+}

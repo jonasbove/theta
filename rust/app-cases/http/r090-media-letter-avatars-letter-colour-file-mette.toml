@@ -1,0 +1,17 @@
+[request]
+method = "GET"
+path = "/api/v1/media/letter-avatars/M/4/48.png"
+
+[request.headers]
+Cookie = "_t=k1.v6HTl2Tc1MDGFvrcWCcFbVY4yMe4CzHruRVRQdjeEu0"
+
+[response]
+status = 200
+binary = true
+optional_headers = []
+
+[response.headers]
+cache-control = "public, max-age=31536000, immutable"
+content-security-policy = "sandbox; default-src 'none'"
+content-type = "image/png"
+x-content-type-options = "nosniff"

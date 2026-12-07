@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/api/v1/posts/191121151915137/comments"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

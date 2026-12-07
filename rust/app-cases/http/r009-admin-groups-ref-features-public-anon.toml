@@ -1,0 +1,11 @@
+[request]
+method = "GET"
+path = "/api/v1/admin/groups/760154783278244/features"
+
+[response]
+status = 401
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"
+www-authenticate = "Bearer"

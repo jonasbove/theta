@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/760154783278244/documents/folders"
+
+[request.headers]
+X-Request-Id = "abc-123"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

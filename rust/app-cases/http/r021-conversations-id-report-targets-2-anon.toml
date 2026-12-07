@@ -1,0 +1,11 @@
+[request]
+method = "GET"
+path = "/api/v1/conversations/803339480614104/report-targets"
+
+[response]
+status = 401
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"
+www-authenticate = "Bearer"

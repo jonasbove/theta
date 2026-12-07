@@ -1,0 +1,16 @@
+[request]
+method = "PATCH"
+path = "/api/v1/me"
+body = '{"locale":"en"}'
+
+[request.headers]
+Content-Type = "application/json"
+Cookie = "_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"
+X-Theta-Client = "theta-replay/1.0"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

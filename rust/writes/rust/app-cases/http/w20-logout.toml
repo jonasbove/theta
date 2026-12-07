@@ -1,0 +1,14 @@
+[request]
+method = "DELETE"
+path = "/api/v1/sessions/current"
+
+[request.headers]
+Cookie = "_t=k1.1rUFoey7j94k9H0WGl2GXU7Im2aEeUG4o2UnoB9_B08"
+X-Theta-Client = "theta-replay/1.0"
+
+[response]
+status = 204
+optional_headers = []
+
+[response.headers]
+set-cookie = "_t=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax"

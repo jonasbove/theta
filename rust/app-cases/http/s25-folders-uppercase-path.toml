@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/API/V1/groups/760154783278244/documents/folders"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

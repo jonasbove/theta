@@ -1,0 +1,4 @@
+target/
+dist/
+# The recorder's staging area while a recording runs.
+.app-record/

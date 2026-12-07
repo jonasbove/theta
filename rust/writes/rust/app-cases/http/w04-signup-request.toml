@@ -1,0 +1,15 @@
+[request]
+method = "POST"
+path = "/api/v1/signup-requests"
+body = '{"email":"ny@theta.test","firstName":"Ny","lastName":"Person","password":"theta-test-5678"}'
+
+[request.headers]
+Content-Type = "application/json"
+X-Theta-Client = "theta-replay/1.0"
+
+[response]
+status = 202
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

@@ -1,0 +1,17 @@
+[request]
+method = "POST"
+path = "/api/v1/posts/191121151915137/comments"
+body = '{"bodyMarkdown":"En kommentar"}'
+
+[request.headers]
+Content-Type = "application/json"
+Cookie = "_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"
+X-Theta-Client = "theta-replay/1.0"
+
+[response]
+status = 201
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"
+location = "/api/v1/posts/[..]"

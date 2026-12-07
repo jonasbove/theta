@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/760154783278244/invite-link"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

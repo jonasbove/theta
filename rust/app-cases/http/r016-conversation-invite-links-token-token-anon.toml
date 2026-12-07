@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/api/v1/conversation-invite-links/token/replay-not-a-token"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

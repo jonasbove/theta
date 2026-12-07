@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/api/v1/media/deleted-person-avatars/48.png"
+
+[response]
+status = 200
+binary = true
+optional_headers = []
+
+[response.headers]
+cache-control = "public, max-age=31536000, immutable"
+content-security-policy = "sandbox; default-src 'none'"
+content-type = "image/png"
+x-content-type-options = "nosniff"
