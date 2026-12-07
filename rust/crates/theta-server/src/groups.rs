@@ -54,9 +54,10 @@ pub fn parse_group_ref(raw: &str) -> Option<GroupRef> {
     Some(GroupRef::Slug(r.to_owned()))
 }
 
-/// `String.prototype.trim`: Unicode White_Space plus U+FEFF.
+/// `String.prototype.trim`: Unicode White_Space plus U+FEFF, minus U+0085
+/// (which Rust counts as whitespace and JavaScript does not).
 fn js_trim(s: &str) -> &str {
-    s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
+    s.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}')
 }
 
 /// The columns of `GroupAccessRow` the ported rules read.
@@ -131,9 +132,9 @@ const BY_SLUG: &str = r#"
 /// `loadGroupAccessByRef`.
 pub async fn load_access(
     tx: &mut ViewerTx,
-    viewer: Option<i64>,
     group: &GroupRef,
 ) -> Result<Option<GroupAccess>, Error> {
+    let viewer = tx.viewer();
     let row = match group {
         GroupRef::Id(id) => {
             sqlx::query_as(&format!(

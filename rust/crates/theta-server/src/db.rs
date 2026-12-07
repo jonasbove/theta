@@ -6,9 +6,10 @@
 //! semantics inside a transaction (`set_config(.., true)`), so it ends with
 //! the transaction and cannot leak to whoever gets the connection next.
 //!
-//! `ViewerTx` is the only way this crate hands out a connection, which is the
-//! Rust form of the original's rule that a handler touches the database only
-//! inside `request.data()`.
+//! Handlers reach the database through `ViewerTx` and nothing else, which is
+//! the Rust form of the original's rule that a handler touches it only inside
+//! `request.data()`. It carries the viewer it was opened for, so the id a
+//! query's own predicate binds cannot differ from the one RLS sees.
 
 use crate::{Error, config::Config};
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
@@ -47,6 +48,7 @@ pub async fn refuse_privileged_role(pool: &PgPool) -> Result<(), Error> {
 /// A transaction with the RLS viewer pinned. Dropping it rolls back.
 pub struct ViewerTx {
     tx: Transaction<'static, Postgres>,
+    viewer: Option<i64>,
 }
 
 impl ViewerTx {
@@ -57,7 +59,12 @@ impl ViewerTx {
             .bind(viewer.map(|id| id.to_string()).unwrap_or_default())
             .execute(&mut *tx)
             .await?;
-        Ok(Self { tx })
+        Ok(Self { tx, viewer })
+    }
+
+    /// Who this transaction reads as; `None` is the anonymous viewer.
+    pub fn viewer(&self) -> Option<i64> {
+        self.viewer
     }
 
     pub fn conn(&mut self) -> &mut sqlx::PgConnection {

@@ -41,11 +41,6 @@ pub struct Session {
     pub locale: Option<Locale>,
 }
 
-/// `{ id, isStaff }` in the original; `None` is the anonymous viewer.
-pub fn viewer_id(session: Option<&Session>) -> Option<i64> {
-    session.map(|s| s.user_id)
-}
-
 #[derive(sqlx::FromRow)]
 struct Row {
     session_id: i64,

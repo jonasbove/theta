@@ -46,7 +46,7 @@ sections 1-4 is information only.
 
 |  | Done / counted | Parity |
 | --- | --- | --- |
-| **Backend** (sections 1-4) | 3 / 695 | 0.4% |
+| **Backend** (sections 1-4) | 2 / 695 | 0.3% |
 | **Frontend** (section 5) | 0 / 143 | 0.0% |
 
 | Section | Side | Rows | n/a | Done / counted | Parity |
@@ -56,7 +56,7 @@ sections 1-4 is information only.
 | 2.1 pg-boss queues | backend | 30 | 1 | 0 / 29 | 0.0% |
 | 2.2 Operator commands and other processes | backend | 10 | 4 | 0 / 6 | 0.0% |
 | 3 Side effects | backend | 71 | 0 | 0 / 71 | 0.0% |
-| 4.1 Postgres RLS policies | backend | 148 | 0 | 1 / 148 | 0.7% |
+| 4.1 Postgres RLS policies | backend | 148 | 0 | 0 / 148 | 0.0% |
 | 4.2 Visibility predicates | backend | 31 | 0 | 0 / 31 | 0.0% |
 | 4.3 Route visibility declarations | backend | 9 | 0 | 0 / 9 | 0.0% |
 | 4.4 Cross-cutting HTTP behaviours | backend | 33 | 0 | 1 / 33 | 3.0% |
@@ -938,7 +938,7 @@ outside `public`).
 | `conversations.conversations_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
 | `custom_emojis.custom_emojis_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
 | `data_exports.data_exports_own` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `document_folders.document_folders_all` | rust-replay-100% | done (verified by cargo test the_database_itself_refuses_without_the_predicate) | n/a (enforced by Postgres) | ALL; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): read as the Rust viewer; the policy's staff arm is NOT the app rule, see `groups.rs` |
+| `document_folders.document_folders_all` | rust-wired | in progress | n/a (enforced by Postgres) | ALL; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): the READ arm as the Rust viewer, proven by `the_database_itself_refuses_without_the_predicate`; the write arm comes with [#12](https://github.com/jonasbove/theta/issues/12). The policy's staff arm is NOT the app rule, see `groups.rs` |
 | `documents.documents_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
 | `effective_memberships.effective_memberships_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
 | `event_editors.event_editors_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
@@ -1137,7 +1137,7 @@ Behaviour that applies across routes and has to exist once in the Rust server. R
 | `http:locale` Request language: the account's `locale`, else the `theta_locale` cookie, else Danish (da, en, kl) | rust-wired | in progress | todo | No Accept-Language negotiation; read lazily when a message is rendered; source: `backend/src/http/locale.ts`, `backend/src/lib/i18n.ts`, `backend/src/messages/shared.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): account, then `theta_locale` cookie, then Danish; one message ported |
 | `http:request-ids` Request ids `req_<base64url of 9 random bytes>`, echoed in `meta.requestId` and logs | rust-wired | in progress | n/a (server-side behaviour) | source: `backend/src/server.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): generated per request; not yet written to a request log |
 | `http:read-replica-fallback` GET and HEAD handler bodies run on the read replica when one is configured, and rerun on the primary if they turn out to write or the replica fails | fastify | todo | n/a (server-side behaviour) | source: `backend/src/data/context.ts`, `backend/src/auth/plugin.ts`, `backend/src/db/client.ts` |
-| `http:rls-viewer-guc` RLS contract: every request transaction sets `app.user_id` with SET LOCAL semantics (safe under transaction pooling) | rust-replay-100% | done (verified by cargo test the_viewer_does_not_outlive_its_transaction) | n/a (server-side behaviour) | source: `backend/src/db/rls.ts`, `backend/src/data/context.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `theta-server/src/db.rs` (`ViewerTx`); refuses a role that bypasses RLS |
+| `http:rls-viewer-guc` RLS contract: every request transaction sets `app.user_id` with SET LOCAL semantics (safe under transaction pooling) | rust-replay-100% | done (verified by cargo test the_viewer_does_not_outlive_its_transaction) | n/a (server-side behaviour) | source: `backend/src/db/rls.ts`, `backend/src/data/context.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `theta-server/src/db.rs` (`ViewerTx`); refuses a role that bypasses RLS; exercised by every Rust-answered replay case |
 | `http:route-guard` Route guard: every /api/v1 route must carry a visibility declaration, checked at boot | rust-wired | in progress | n/a (server-side behaviour) | source: `backend/src/http/define-route.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): the `group:content` guard for one route |
 | `http:verification-write-gate` Mandatory-verification write gate: writes by an unverified signed-in account are refused once the date is reached, unless the route allows unverified | fastify | todo | todo | THETA_VERIFICATION_REQUIRED_FROM; published as x-theta-unverified; source: `backend/src/http/define-route.ts`, `backend/src/modules/verification/policy.ts` |
 | `http:group-ref` `{ref}` path parameter: a group addressed by id or by slug | rust-wired | in progress | todo | source: `backend/src/modules/groups/ref.ts`, `backend/src/http/group-scope.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `parse_group_ref` and the access row's columns the content rule reads |

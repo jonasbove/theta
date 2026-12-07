@@ -17,7 +17,14 @@ async fn main() {
         .ok()
         .and_then(|p| p.parse().ok())
         .unwrap_or(8080);
-    let listener = tokio::net::TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], port)))
+    // The original's own setting and default (`HOST`, 127.0.0.1): the port's
+    // dev-key guard takes a loopback HOST to mean "not reachable from the
+    // network", which is only true if this socket honours it too.
+    let host: std::net::IpAddr = match std::env::var("HOST").ok().as_deref() {
+        None | Some("") | Some("localhost") => std::net::Ipv4Addr::LOCALHOST.into(),
+        Some(host) => host.parse().expect("HOST is an IP address or localhost"),
+    };
+    let listener = tokio::net::TcpListener::bind(SocketAddr::from((host, port)))
         .await
         .expect("binding the port");
     let listener = listener.tap_io(|tcp| {

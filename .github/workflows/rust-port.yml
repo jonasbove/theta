@@ -112,7 +112,7 @@ jobs:
 
       - name: cargo test (session, RLS, visibility, contract)
         working-directory: rust
-        run: cargo test --workspace
+        run: cargo test --workspace && (cd app && cargo test)
 
       - name: egui, desktop
         working-directory: rust

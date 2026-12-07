@@ -31,11 +31,13 @@ pub async fn init(original: Original) {
     let _ = PORT.set((state, original));
 }
 
-pub fn state() -> &'static AppState {
-    &PORT
-        .get()
+fn port() -> &'static (AppState, Original) {
+    PORT.get()
         .expect("port::init runs before the listener is bound")
-        .0
+}
+
+pub fn state() -> &'static AppState {
+    &port().0
 }
 
 /// Hand a request a wired route could not answer to the original. Counted as
@@ -46,10 +48,6 @@ pub async fn to_original(why: &str, req: Request) -> Response {
         req.method(),
         req.uri().path()
     );
-    let original = PORT
-        .get()
-        .expect("port::init runs before the listener is bound")
-        .1
-        .clone();
+    let original = port().1.clone();
     original::proxy(State(original), req).await
 }

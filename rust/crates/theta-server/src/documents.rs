@@ -16,7 +16,7 @@ use crate::groups::{load_access, parse_group_ref};
 use crate::http::cookie;
 use crate::locale::{LOCALE_COOKIE, request_locale};
 use crate::problem::{Problem, new_request_id, ok};
-use crate::session::{self, viewer_id};
+use crate::session;
 use crate::{AppState, Error};
 use axum::http::HeaderMap;
 use axum::response::Response;
@@ -59,11 +59,8 @@ const LIST_FOLDERS: &str = r#"
      ORDER BY lower(btrim(document_folders.name))
      LIMIT $3"#;
 
-pub async fn list_folders(
-    tx: &mut ViewerTx,
-    viewer: Option<i64>,
-    group_id: i64,
-) -> Result<Vec<DocumentFolder>, Error> {
+pub async fn list_folders(tx: &mut ViewerTx, group_id: i64) -> Result<Vec<DocumentFolder>, Error> {
+    let viewer = tx.viewer();
     Ok(sqlx::query_as(LIST_FOLDERS)
         .bind(viewer)
         .bind(group_id)
@@ -80,7 +77,7 @@ pub async fn get_folders(
 ) -> Result<Response, Error> {
     let request_id = new_request_id();
     let session = session::resolve(state, headers).await?;
-    let viewer = viewer_id(session.as_ref());
+    let viewer = session.as_ref().map(|s| s.user_id);
     let locale = request_locale(
         session.as_ref().and_then(|s| s.locale),
         cookie(headers, LOCALE_COOKIE).as_deref(),
@@ -91,14 +88,14 @@ pub async fn get_folders(
         return Ok(not_found());
     };
     let mut tx = ViewerTx::begin(&state.pool, viewer).await?;
-    let access = load_access(&mut tx, viewer, &group).await?;
+    let access = load_access(&mut tx, &group).await?;
     tx.commit().await?;
     let Some(access) = access.filter(|a| a.content_rule_allows()) else {
         return Ok(not_found());
     };
 
     let mut tx = ViewerTx::begin(&state.pool, viewer).await?;
-    let folders = list_folders(&mut tx, viewer, access.group_id).await?;
+    let folders = list_folders(&mut tx, access.group_id).await?;
     tx.commit().await?;
     Ok(ok(folders, &request_id))
 }

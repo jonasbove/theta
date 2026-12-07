@@ -8,7 +8,7 @@ Theta is a platform where communities gather in groups around posts, events, doc
 
 **Viewer**:
 The person a request is answered for: a signed-in account, or the **Anonymous viewer**. Every read is decided for a viewer, never for "the user" in general.
-_Avoid_: current user, caller, principal
+_Avoid_: current user, principal
 
 **Anonymous viewer**:
 The **Viewer** of a request that carries no valid **Session**. It sees what a stranger on the internet may see.
@@ -134,7 +134,7 @@ _Avoid_: legacy, old backend, TS server
 
 **Front door**:
 The Rust process that owns the listening port, answers the **Wired routes** itself and passes every other request to the **Original**.
-_Avoid_: proxy, gateway, router
+_Avoid_: gateway, router, reverse proxy (it proxies, but that is not all it is)
 
 **Wired route**:
 A route the **Front door** answers with Rust code instead of passing on.
@@ -150,7 +150,7 @@ _Avoid_: milestone, phase, batch
 
 **Recording**:
 What the **Original** answered, sent and stored for a fixed list of requests against the **Snapshot**.
-_Avoid_: fixtures, golden files, traces
+_Avoid_: golden files, traces
 
 **Case**:
 One request in a **Recording**, with the answer, the outbound mail and the database change that belong to it.
@@ -166,7 +166,7 @@ _Avoid_: baseline run, self-test
 
 **Snapshot**:
 The fixed database a **Recording** was made against: the seed's made-up people and groups plus the **Personas**' sessions.
-_Avoid_: seed, dump, test database
+_Avoid_: test database, dump (the seed and the fixtures are what it is built from)
 
 **Persona**:
 A made-up person in the **Snapshot**, chosen for where they stand: a member, a stranger, a parent group's member, **Platform staff**.

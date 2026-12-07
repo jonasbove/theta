@@ -22,7 +22,8 @@ pub fn bearer_token(headers: &HeaderMap) -> Option<String> {
 
 /// One cookie by name. The FIRST pair with that name wins, a quoted value
 /// loses its quotes, and the value is percent-decoded (left as written when
-/// it does not decode), as `cookie.parse` does.
+/// it does not decode), as `cookie.parse` does. A header with bytes outside
+/// ASCII is skipped here; the front door sends such a request to the original.
 pub fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
     for header in headers.get_all(header::COOKIE) {
         let Ok(raw) = header.to_str() else { continue };
@@ -38,8 +39,13 @@ pub fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
                 .strip_prefix('"')
                 .and_then(|v| v.strip_suffix('"'))
                 .unwrap_or(value);
+            // `decodeURIComponent` in a try/catch: one bad escape, or bytes
+            // that are not UTF-8, and the value is kept exactly as written.
+            let escapes_ok = value.split('%').skip(1).all(|rest| {
+                rest.len() >= 2 && rest.as_bytes()[..2].iter().all(u8::is_ascii_hexdigit)
+            });
             return Some(match percent_decode_str(value).decode_utf8() {
-                Ok(decoded) if value.contains('%') => decoded.into_owned(),
+                Ok(decoded) if escapes_ok => decoded.into_owned(),
                 _ => value.to_owned(),
             });
         }
@@ -87,6 +93,12 @@ mod tests {
         assert_eq!(get("_t=\"quoted\"").as_deref(), Some("quoted"));
         assert_eq!(get("_t=a%2Eb").as_deref(), Some("a.b"));
         assert_eq!(get("_t=bad%ZZ").as_deref(), Some("bad%ZZ"));
+        assert_eq!(
+            get("_t=a%2Eb%ZZ").as_deref(),
+            Some("a%2Eb%ZZ"),
+            "one bad escape keeps it all"
+        );
+        assert_eq!(get("_t=a%FFb").as_deref(), Some("a%FFb"), "not UTF-8");
         assert_eq!(get("x_t=1"), None);
         assert_eq!(get("_t"), None);
     }

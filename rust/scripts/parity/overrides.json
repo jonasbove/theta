@@ -6,14 +6,14 @@
     "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)); `theta-server/src/documents.rs`; replay cases `r*-groups-ref-documents-folders-*`, `s*`; negative visibility tests in `tests/slice0.rs`"
   },
   "rls:document_folders.document_folders_all": {
-    "backend": "rust-replay-100%",
-    "gate": "done (verified by cargo test the_database_itself_refuses_without_the_predicate)",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): read as the Rust viewer; the policy's staff arm is NOT the app rule, see `groups.rs`"
+    "backend": "rust-wired",
+    "gate": "in progress",
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): the READ arm as the Rust viewer, proven by `the_database_itself_refuses_without_the_predicate`; the write arm comes with [#12](https://github.com/jonasbove/theta/issues/12). The policy's staff arm is NOT the app rule, see `groups.rs`"
   },
   "http:rls-viewer-guc": {
     "backend": "rust-replay-100%",
     "gate": "done (verified by cargo test the_viewer_does_not_outlive_its_transaction)",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `theta-server/src/db.rs` (`ViewerTx`); refuses a role that bypasses RLS"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `theta-server/src/db.rs` (`ViewerTx`); refuses a role that bypasses RLS; exercised by every Rust-answered replay case"
   },
   "http:session-resolution": {
     "backend": "rust-wired",

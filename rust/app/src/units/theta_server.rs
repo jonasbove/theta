@@ -47,7 +47,33 @@ pub async fn handle(route: &str, params: HashMap<String, String>, req: Request) 
 
 /// For a route whose schema declares NO query parameters (Zod `strictObject`:
 /// any key is a 400) and string path parameters with `min(1)`.
+///
+/// Two of these were found by review, not by replay, because the snapshot has
+/// no row that exercises them: the legacy-id shim (a `preValidation` hook that
+/// rewrites a path id of 1 to 14 digits to the id it had before the
+/// migration, `backend/src/http/legacy-ids.ts`), and credential headers with
+/// bytes outside ASCII, which Node reads as latin1 and this side cannot read
+/// as a string at all.
 fn left_to_the_original(req: &Request, params: &[&str]) -> Option<&'static str> {
+    for name in [
+        axum::http::header::AUTHORIZATION,
+        axum::http::header::COOKIE,
+    ] {
+        if req
+            .headers()
+            .get_all(name)
+            .iter()
+            .any(|value| value.to_str().is_err())
+        {
+            return Some("credential header with non-ASCII bytes");
+        }
+    }
+    if params
+        .iter()
+        .any(|p| (1..=14).contains(&p.len()) && p.bytes().all(|b| b.is_ascii_digit()))
+    {
+        return Some("a short numeric id may be a legacy id");
+    }
     if req.uri().path().contains('%') {
         return Some("percent-escape in the path");
     }
@@ -61,4 +87,50 @@ fn left_to_the_original(req: &Request, params: &[&str]) -> Option<&'static str> 
         return Some("path parameter over maxParamLength");
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::Body;
+
+    fn declined(uri: &str, params: &[&str]) -> Option<&'static str> {
+        let req = Request::builder()
+            .uri(uri)
+            .body(Body::empty())
+            .expect("a request");
+        left_to_the_original(&req, params)
+    }
+
+    #[test]
+    fn the_handlers_own_territory() {
+        let id = "760154783278244";
+        assert_eq!(
+            declined("/api/v1/groups/760154783278244/documents/folders", &[id]),
+            None
+        );
+        assert_eq!(
+            declined("/api/v1/groups/a-slug/documents/folders?", &["a-slug"]),
+            None
+        );
+        assert_eq!(declined("/x", &[&"a".repeat(MAX_PARAM_LENGTH)]), None);
+    }
+
+    #[test]
+    fn what_the_original_answers_before_its_handler() {
+        assert!(declined("/api/v1/groups/%C3%B8/documents/folders", &["ø"]).is_some());
+        assert!(declined("/api/v1/groups/a/documents/folders?limit=1", &["a"]).is_some());
+        assert!(declined("/api/v1/groups//documents/folders", &[""]).is_some());
+        assert!(declined("/x", &[&"a".repeat(MAX_PARAM_LENGTH + 1)]).is_some());
+        // 1 to 14 digits: the legacy-id shim's range.
+        assert!(declined("/x", &["42"]).is_some());
+        assert!(declined("/x", &["12345678901234"]).is_some());
+        let latin1 = axum::http::HeaderValue::from_bytes(b"a=\xe9; _t=k1.x").expect("a header");
+        let req = Request::builder()
+            .uri("/x")
+            .header("cookie", latin1)
+            .body(Body::empty())
+            .expect("a request");
+        assert!(left_to_the_original(&req, &["a-slug"]).is_some());
+    }
 }

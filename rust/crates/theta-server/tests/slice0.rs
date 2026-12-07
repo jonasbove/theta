@@ -11,7 +11,7 @@
 //!   Haveklubben Østerbro          public    mette (admin), anne, ole
 //!   Digitale frivillige           private   mette, karin (admin)
 //!   Planlægning af sommerfesten   secret    mette, karin (admin)
-//!   Bestyrelsen                   private, members-only child of Haveklubben; mette (admin)
+//!   Bestyrelsen                   private, members-only sub-group of Haveklubben; mette (admin)
 //!   karin is platform staff (site admin) and is in neither Haveklubben nor Bestyrelsen.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
@@ -262,6 +262,37 @@ async fn a_denied_read_is_the_same_document_as_a_missing_group() {
         assert_eq!(status, denied_status, "{missing:?}");
         assert_eq!(stable(&body), stable(&denied), "{missing:?}");
     }
+    // Platform staff who are NOT in the group get the same 404: the content
+    // rule has no staff arm, although the RLS policy would let them through.
+    sqlx::query("update users set admin = true where email = 'ole@theta.test'")
+        .execute(&w.admin)
+        .await
+        .unwrap();
+    let (status, body) = w.folders(&cookie("ole"), &private).await;
+    assert_eq!(
+        (status, stable(&body)),
+        (denied_status, stable(&denied)),
+        "staff outside the group"
+    );
+    // A member's token under a key that is not in the ring is nobody's.
+    let wrong_key = headers(&[("cookie", format!("_t=k9.{}", &token("mette")[3..]))]);
+    let (status, body) = w.folders(&wrong_key, &private).await;
+    assert_eq!(
+        (status, stable(&body)),
+        (denied_status, stable(&denied)),
+        "wrong key id"
+    );
+    // A deleted ACCOUNT's session is anonymous, also for a group it was in.
+    sqlx::query("update users set deleted_at = now() where email = 'karin@theta.test'")
+        .execute(&w.admin)
+        .await
+        .unwrap();
+    let (status, body) = w.folders(&cookie("karin"), &private).await;
+    assert_eq!(
+        (status, stable(&body)),
+        (denied_status, stable(&denied)),
+        "deleted account"
+    );
     // A deleted group is gone for its own members too.
     sqlx::query("update groups set deleted_at = now() where id = $1::bigint")
         .bind(&private)
@@ -660,5 +691,7 @@ async fn responses_match_the_openapi_contract() {
     let wrong =
         serde_json::json!({"data": [{"id": "1", "name": "x"}], "meta": {"requestId": "req_x"}});
     assert!(!ok.is_valid(&wrong));
+    let wrong = serde_json::json!({"error": {"code": "notFound"}, "meta": {"requestId": "req_x"}});
+    assert!(!not_found.is_valid(&wrong));
     w.drop().await;
 }

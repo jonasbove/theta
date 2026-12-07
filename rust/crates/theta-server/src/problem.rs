@@ -51,7 +51,7 @@ struct ErrorBody<'a> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Problem {
     /// A missing resource AND a denied read: byte-identical on purpose (D7),
-    /// so a caller cannot tell "not there" from "not for you".
+    /// so a viewer cannot tell "not there" from "not for you".
     NotFound,
 }
 

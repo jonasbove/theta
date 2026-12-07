@@ -101,8 +101,10 @@ impl KeyRing {
     /// for a token no row can match (no key id, or one not in the ring).
     ///
     /// The original answers a random `unmatchable.<hex>` there and still runs
-    /// the query; skipping the query is the one deliberate difference, and it
-    /// is not observable: no row matches, so nothing is read or stamped.
+    /// the query. Skipping the query is the one deliberate difference: no row
+    /// matches, so nothing is read or stamped, but the answer does come back
+    /// one round trip sooner, which tells a caller only what the token's own
+    /// first characters already say (whether its key id is in the ring).
     pub fn hash_token(&self, token: &str) -> Option<String> {
         let (kid, _) = token.split_once('.')?;
         if !is_key_id(kid) {
