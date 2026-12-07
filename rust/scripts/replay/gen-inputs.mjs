@@ -12,9 +12,10 @@
  * with their side effects (`w…`).
  *
  * Cases run in NAME order against one server, so the names are the schedule:
- * `a` auth, `r` reads, `s` slice edges, `t` place outlines. The `w` writes go to a recording of
- * their own (rust/writes), where a write cannot change what a read recorded
- * and the recorder can wait for the job queue after each one.
+ * `a` auth, `r` reads, `s` slice edges, `t` place outlines. The `w` writes go
+ * to a recording of their own (rust/writes), where a write cannot change
+ * what a read recorded and the recorder can wait for the job queue after
+ * each one.
  *
  *   node rust/scripts/replay/gen-inputs.mjs        (needs setup-template.sh run)
  */

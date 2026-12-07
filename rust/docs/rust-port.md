@@ -197,9 +197,9 @@ The egui client: `cd rust && cargo run -p theta-egui`, or
   read (`/groups/{ref}/…`) also as each persona where they stand, once by the
   bearer carrier, over the six live groups by id and four of them by slug
   (the matrix is `scoped` in `gen-inputs.mjs`); `/me` and `/sessions` as every
-  persona by both carriers; session edge cases; the wired routes' edge cases; a place's outline (one
-  area token per tier, tokens without a shape, and the requests the original
-  answers before its handler).
+  persona by both carriers; session edge cases; the wired routes' edge cases;
+  a place's outline (one area token per tier, tokens without a shape, and the
+  requests the original answers before its handler).
 - **Writes** (`rust/writes`, 33 requests): sign-in (also as a suspended, a
   deleted and an unactivated account), sign-up, password reset, posting,
   commenting, RSVP, messaging, folders; recorded with a pause after each
