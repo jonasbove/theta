@@ -53,17 +53,22 @@ pub enum Problem {
     /// A missing resource AND a denied read: byte-identical on purpose (D7),
     /// so a viewer cannot tell "not there" from "not for you".
     NotFound,
+    /// A body with no words (and, where the route allows them, no
+    /// attachments). See [`crate::body::is_empty`].
+    BodyEmpty,
 }
 
 impl Problem {
     fn status(self) -> StatusCode {
         match self {
             Self::NotFound => StatusCode::NOT_FOUND,
+            Self::BodyEmpty => StatusCode::UNPROCESSABLE_ENTITY,
         }
     }
     fn code(self) -> &'static str {
         match self {
             Self::NotFound => "notFound",
+            Self::BodyEmpty => "bodyEmpty",
         }
     }
     /// `backend/src/messages/problems.ts`.
@@ -72,6 +77,9 @@ impl Problem {
             (Self::NotFound, Locale::Da) => "Blev ikke fundet.",
             (Self::NotFound, Locale::En) => "Not found.",
             (Self::NotFound, Locale::Kl) => "Nassaarineqanngilaq.",
+            (Self::BodyEmpty, Locale::Da) => "Indholdet er tomt.",
+            (Self::BodyEmpty, Locale::En) => "The content is empty.",
+            (Self::BodyEmpty, Locale::Kl) => "Imaqanngilaq.",
         }
     }
 

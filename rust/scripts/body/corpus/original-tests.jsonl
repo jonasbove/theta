@@ -1,0 +1,292 @@
+{"fn":"applyMentionLabels","args":["@[42] @[7]",{"$map":[[42,"Anna Nielsen"],[7,"Bo"]]}]}
+{"fn":"applyMentionLabels","args":["@[42]",{"$map":[]}]}
+{"fn":"applyMentionLabels","args":["@[42]@[7]",{"$map":[[42,"Anna Nielsen"],[7,"Bo"]]}]}
+{"fn":"applyMentionLabels","args":["@[42]@[7]@[42]",{"$map":[[42,"Anna Nielsen"],[7,"Bo"]]}]}
+{"fn":"applyMentionLabels","args":["@[42]@[alle]",{"$map":[[42,"Anna Nielsen"],[7,"Bo"]]}]}
+{"fn":"applyMentionLabels","args":["@[99]",{"$map":[[42,"Anna Nielsen"],[7,"Bo"]]}]}
+{"fn":"applyMentionLabels","args":["@[99|Anna]",{"$map":[[42,"Anna Marie Nielsen"]]}]}
+{"fn":"applyMentionLabels","args":["@[alle]@[42]",{"$map":[[42,"Anna Nielsen"],[7,"Bo"]]}]}
+{"fn":"applyMentionLabels","args":["Enig, @[42] — og @[7]?",{"$map":[[42,"Anna Nielsen"],[7,"Bo"]]}]}
+{"fn":"applyMentionLabels","args":["Hej @[42|Anna]@[42|Bo] @[alle]",{"$map":[[42,"Anna Marie Nielsen"]]}]}
+{"fn":"applyMentionLabels","args":["Hej@[alle]!",{"$map":[]}]}
+{"fn":"applyMentionLabels","args":["Kære @[alle]!",{"$map":[]}]}
+{"fn":"applyMentionLabels","args":["Kære @[alle], se @[42]",{"$map":[[42,"Anna Nielsen"],[7,"Bo"]]}]}
+{"fn":"applyMentionLabels","args":["mail@[42]",{"$map":[[42,"Anna Nielsen"],[7,"Bo"]]}]}
+{"fn":"blocksToHtml","args":[[]]}
+{"fn":"blocksToHtml","args":[[{"type":"code","lang":"sh","text":"$ echo \"<x>\" && ls"}]]}
+{"fn":"blocksToHtml","args":[[{"type":"code","lang":null,"text":"a b"}]]}
+{"fn":"blocksToHtml","args":[[{"type":"code","lang":null,"text":"a"}]]}
+{"fn":"blocksToHtml","args":[[{"type":"heading","level":1,"content":[{"type":"text","text":"Et"}]},{"type":"heading","level":2,"content":[{"type":"text","text":"To"}]},{"type":"blockquote","blocks":[{"type":"paragraph","content":[{"type":"text","text":"citat"},{"type":"break"},{"type":"text","text":"linje"}]}]},{"type":"rule"},{"type":"paragraph","content":[{"type":"code","text":"kode"},{"type":"text","text":" "},{"type":"link","href":"https://theta.dk","content":[{"type":"text","text":"link"}]},{"type":"text","text":" "},{"type":"link","href":"mailto:a@b.dk","content":[{"type":"text","text":"mailto:a@b.dk"}]}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"image","src":"https://x.dk/a.png","alt":"a"}]]}
+{"fn":"blocksToHtml","args":[[{"type":"image","src":"https://x.dk/a.png","alt":"foto","href":"https://theta.dk"},{"type":"paragraph","content":[{"type":"text","text":"a b "},{"type":"link","href":"/grupper/x","content":[{"type":"text","text":"c"}]}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"image","src":"https://x.dk/a.png","alt":"foto"},{"type":"paragraph","content":[{"type":"text","text":"ring"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"image","src":"https://x.dk/i.png","alt":"i","href":"https://x.dk"},{"type":"paragraph","content":[{"type":"link","href":"https://x.dk","content":[{"type":"text","text":"Klik her"}]}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"list","items":[[{"type":"paragraph","content":[{"text":"et","type":"text"}]}],[{"type":"paragraph","content":[{"text":"to","type":"text"}]}]],"ordered":false}]]}
+{"fn":"blocksToHtml","args":[[{"type":"list","ordered":false,"items":[[{"type":"paragraph","content":[{"type":"text","text":"a"}]}],[{"type":"paragraph","content":[{"type":"text","text":"b"}]},{"type":"paragraph","content":[{"type":"text","text":"løs"}]}],[{"type":"paragraph","content":[{"type":"text","text":"c"}]}]]},{"type":"list","ordered":true,"start":5,"items":[[{"type":"paragraph","content":[{"type":"text","text":"fem"}]}],[{"type":"paragraph","content":[{"type":"text","text":"seks"}]},{"type":"list","ordered":true,"items":[[{"type":"paragraph","content":[{"type":"text","text":"indre"}]}]]}]]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"list","ordered":true,"items":[[{"type":"paragraph","content":[{"type":"text","text":"tre"}]}],[{"type":"paragraph","content":[{"type":"text","text":"fire"}]}]]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"text":"Hej @terjak","type":"text"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"text":"Nye ord","type":"text"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"text":"Tak ","type":"text"},{"name":"Det gamle navn","type":"mention","userId":802937406010490},{"text":" — se ","type":"text"},{"href":"https://theta.dk","type":"link","content":[{"text":"https://theta.dk","type":"text"}]}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"text":"\"x\"","type":"text"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"text":"gamle ord","type":"text"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"em","content":[{"type":"text","text":"a  c"}]}]},{"type":"image","src":"https://x.dk/b.png","alt":"b"}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"em","content":[{"type":"text","text":"a"}]}]},{"type":"image","src":"https://x.dk/b.png","alt":"b"},{"type":"paragraph","content":[{"type":"em","content":[{"type":"text","text":"c"}]}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"link","href":"https://x.dk","content":[{"type":"text","text":"x"}]}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"link","href":"https://x.dk","content":[{"type":"text","text":"y"}]}]},{"type":"image","src":"https://x.dk/i.png","alt":"i","href":"https://x.dk"},{"type":"paragraph","content":[{"type":"link","href":"https://x.dk","content":[{"type":"text","text":"z"}]}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"strong","content":[{"text":"Rettet","type":"text"}]}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"strong","content":[{"type":"text","text":"fed"}]},{"type":"text","text":" og "},{"type":"em","content":[{"type":"text","text":"kursiv"}]},{"type":"text","text":" og "},{"type":"strike","content":[{"type":"text","text":"slet"}]},{"type":"text","text":" og "},{"type":"underline","content":[{"type":"text","text":"under"}]},{"type":"break"},{"type":"text","text":"linje to"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"@alle møde"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"Hej "},{"type":"mention","userId":42,"name":"Anna & Bo"},{"type":"text","text":", "},{"type":"mention","userId":null,"name":"alle"},{"type":"text","text":" og "},{"type":"emoji","shortcode":"sol","url":"/theta/media/9"},{"type":"text","text":" ‘citat’ “x” & <b>ikke html</b>"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"Hej @terjak"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"Kære Robot, hvad "},{"type":"em","content":[{"type":"text","text":"mener"}]},{"type":"text","text":" du?"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"Titel"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"\"x\""}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"a og b"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"ab"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"citat"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"et"},{"type":"break"},{"type":"text","text":"to"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"fed og mere"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"før "}]},{"type":"image","src":"https://x.dk/b.png","alt":"b"},{"type":"paragraph","content":[{"type":"text","text":" efter"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"før efter"}]},{"type":"image","src":"https://x.dk/b.png","alt":"b"}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"her"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"kode"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"kursiv"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"se kortet her"}]}]]}
+{"fn":"blocksToHtml","args":[[{"type":"paragraph","content":[{"type":"text","text":"tekst"}]}]]}
+{"fn":"excerpt","args":["*Hej*",100]}
+{"fn":"excerpt","args":["- et\n- to",100]}
+{"fn":"excerpt","args":["@[42|AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",40]}
+{"fn":"excerpt","args":["Hej @[802937406010490] og @[alle]",100]}
+{"fn":"excerpt","args":["`kode`",100]}
+{"fn":"excerpt","args":["hej @[42]",100]}
+{"fn":"excerpt","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx @[42] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",100]}
+{"fn":"excerpt","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx @[42|Anna Kirstine Nielsen] skrev noget langt nok til at blive klippet",100]}
+{"fn":"excerpt","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx hej @[123456789012345] og mere tekst bagefter",100]}
+{"fn":"excerpt","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀😀😀😀😀😀😀😀😀😀 mere tekst",100]}
+{"fn":"excerpt","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀yyyyyyyyyyyyyyyyyyyy",100]}
+{"fn":"excerpt","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀😀😀😀😀😀😀😀😀😀 mere tekst",100]}
+{"fn":"excerpt","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀😀😀😀😀😀😀😀😀😀 mere tekst",100]}
+{"fn":"excerpt","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀😀😀😀😀😀😀😀😀😀 mere tekst",100]}
+{"fn":"excerpt","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀😀😀😀😀😀😀😀😀😀 mere tekst",100]}
+{"fn":"excerpt","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀😀😀😀😀😀😀😀😀😀 mere tekst",100]}
+{"fn":"excerptCutAnywhere","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx @[42] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",100]}
+{"fn":"excerptCutAnywhere","args":["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx hej @[123456789012345] og mere tekst bagefter",100]}
+{"fn":"excerptFromHtml","args":["<p><strong>Rettet</strong></p>"]}
+{"fn":"excerptFromHtml","args":["<p>Fortrudt</p>"]}
+{"fn":"excerptFromHtml","args":["<p>Hej <a href=\"/profil/802937406010490\" class=\"mention\" data-user-id=\"802937406010490\">@Bo Berg</a> og <span class=\"mention mention-all\" data-mention-all=\"true\">@alle</span></p>"]}
+{"fn":"excerptFromHtml","args":["<p>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀😀😀😀😀😀😀😀😀😀</p>"]}
+{"fn":"excerptFromHtml","args":["<p>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀😀😀😀😀😀😀😀😀😀</p>"]}
+{"fn":"excerptFromHtml","args":["<p>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀😀😀😀😀😀😀😀😀😀</p>"]}
+{"fn":"excerptFromHtml","args":["<p>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx😀😀😀😀😀😀😀😀😀😀</p>"]}
+{"fn":"extractMentionRefs","args":["**Rettet**"]}
+{"fn":"extractMentionRefs","args":["- et\n- to"]}
+{"fn":"extractMentionRefs","args":["Fortrudt"]}
+{"fn":"extractMentionRefs","args":["Hej @[802937406010490] og @[alle]"]}
+{"fn":"extractMentionRefs","args":["Hej@[alle]!"]}
+{"fn":"extractMentionRefs","args":["`@[alle]`"]}
+{"fn":"extractMentionRefs","args":["```\n@[alle]\n```"]}
+{"fn":"extractMentionRefs","args":["hej @[alle] og @[42] og @niels"]}
+{"fn":"extractMentionRefs","args":["hej @niels og @[42]"]}
+{"fn":"extractMentionRefs","args":["ingen her"]}
+{"fn":"extractMentionUserIds","args":["*Hej*"]}
+{"fn":"extractMentionUserIds","args":["@@[42]"]}
+{"fn":"extractMentionUserIds","args":["@[0]"]}
+{"fn":"extractMentionUserIds","args":["@[42|] @[42|a|b]"]}
+{"fn":"extractMentionUserIds","args":["@[42|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]"]}
+{"fn":"extractMentionUserIds","args":["@[7]@[42]"]}
+{"fn":"extractMentionUserIds","args":["@[99999999999999999999]"]}
+{"fn":"extractMentionUserIds","args":["@[] @[abc] @[-1] @[4 2] @[42"]}
+{"fn":"extractMentionUserIds","args":["Hej @[260388469314750] og **tak**"]}
+{"fn":"extractMentionUserIds","args":["Hej @[42] og @[7]!"]}
+{"fn":"extractMentionUserIds","args":["Hej @[42|Anna] og @[7]"]}
+{"fn":"extractMentionUserIds","args":["Hej @[802937406010490] og @[alle]"]}
+{"fn":"extractMentionUserIds","args":["Hej@[42]"]}
+{"fn":"extractMentionUserIds","args":["`@[42]`"]}
+{"fn":"extractMentionUserIds","args":["```\n@[42]\n```"]}
+{"fn":"extractMentionUserIds","args":["`kode`"]}
+{"fn":"extractMentionUserIds","args":["hej @[42]"]}
+{"fn":"extractMentionUserIds","args":["mail@[42]"]}
+{"fn":"extractMentionUserIds","args":["rettet"]}
+{"fn":"extractMentionUserIds","args":["| a | b |\n|---|---|\n| @[42|Anna] | x |"]}
+{"fn":"extractMentions","args":["Hej @[42]!"]}
+{"fn":"extractMentions","args":["```\n@niels\n```"]}
+{"fn":"extractMentions","args":["hej @niels og @Anna, ikke `@kode` og ikke mig@niels.dk"]}
+{"fn":"extractMentions","args":["tak, @niels."]}
+{"fn":"mentionIdsInText","args":[["@@[42]"]]}
+{"fn":"mentionIdsInText","args":[["@[42] @[7]"]]}
+{"fn":"mentionIdsInText","args":[["@[42]@[7]"]]}
+{"fn":"mentionIdsInText","args":[["@[7]@[42]"]]}
+{"fn":"mentionIdsInText","args":[["@[99999999999999999999]"]]}
+{"fn":"mentionIdsInText","args":[["@[] @[abc] @[-1] @[4 2] @[42"]]}
+{"fn":"mentionIdsInText","args":[["@[alle]"]]}
+{"fn":"mentionIdsInText","args":[["@[alle]@[42]"]]}
+{"fn":"mentionIdsInText","args":[["Hej@[42]"]]}
+{"fn":"mentionIdsInText","args":[["`@[42]`"]]}
+{"fn":"mentionIdsInText","args":[["hej @[42]",null,"@[7] og @[42] igen",null]]}
+{"fn":"mentionIdsInText","args":[["hej @[42]"]]}
+{"fn":"mentionIdsInText","args":[["hej @[42|Anna]"]]}
+{"fn":"mentionIdsInText","args":[["mail@[42]"]]}
+{"fn":"renderBody","args":["![*kursiv* tekst](https://x.dk/c.png)",{}]}
+{"fn":"renderBody","args":["![a](https://x.dk/a.png \"En titel\")",{"mentions":[]}]}
+{"fn":"renderBody","args":["![a](https://x.dk/a.png \"En titel\")"]}
+{"fn":"renderBody","args":["![a](upload://abc.png) ![b](data:image/png;base64,AAAA)",{}]}
+{"fn":"renderBody","args":["![a](upload://abc.png)",{}]}
+{"fn":"renderBody","args":["![foto](https://x.dk/a.png)\n\n[ring](tel:1234)",{"mentions":[]}]}
+{"fn":"renderBody","args":["![foto](https://x.dk/a.png)\n\n[ring](tel:1234)",{}]}
+{"fn":"renderBody","args":["",{"mentions":[]}]}
+{"fn":"renderBody","args":["",{}]}
+{"fn":"renderBody","args":["# Et\n## To\n\n> citat\n> linje\n\n---\n\n`kode` [link](https://theta.dk) mailto:a@b.dk",{"mentions":[]}]}
+{"fn":"renderBody","args":["# Et\n## To\n\n> citat\n> linje\n\n---\n\n`kode` [link](https://theta.dk) mailto:a@b.dk",{}]}
+{"fn":"renderBody","args":["## Overskrift\n\n---\n\n> citat\n\n```js\nlet x;\n```\n\n    indrykket",{}]}
+{"fn":"renderBody","args":["## Titel",null]}
+{"fn":"renderBody","args":["## Titel",{"mentions":[]}]}
+{"fn":"renderBody","args":["#\n\ntekst",{"mentions":[]}]}
+{"fn":"renderBody","args":["#\n\ntekst"]}
+{"fn":"renderBody","args":["&nbsp;\n\ntekst",{"mentions":[]}]}
+{"fn":"renderBody","args":["&nbsp;\n\ntekst"]}
+{"fn":"renderBody","args":["***<ins>alt</ins>***",{}]}
+{"fn":"renderBody","args":["**Rettet**",{"mentions":[]}]}
+{"fn":"renderBody","args":["**fed** *kursiv* ~~slet~~ <ins>under</ins> `kode`\nny linje\n\nto",{}]}
+{"fn":"renderBody","args":["**fed** og *kursiv* og ~~slet~~ og <ins>under</ins>\nlinje to",{"mentions":[]}]}
+{"fn":"renderBody","args":["**fed** og *kursiv* og ~~slet~~ og <ins>under</ins>\nlinje to",{}]}
+{"fn":"renderBody","args":["**fed** og mere",null]}
+{"fn":"renderBody","args":["**fed** og mere",{"mentions":[]}]}
+{"fn":"renderBody","args":["*Hej*",{"mentions":[]}]}
+{"fn":"renderBody","args":["*a ![b](https://x.dk/b.png) c*",null]}
+{"fn":"renderBody","args":["*a ![b](https://x.dk/b.png) c*",{"mentions":[]}]}
+{"fn":"renderBody","args":["*a ![b](https://x.dk/b.png) c*",{}]}
+{"fn":"renderBody","args":["*a ![b](https://x.dk/b.png) c*"]}
+{"fn":"renderBody","args":["*a\n![b](https://x.dk/b.png)\nc*",{"mentions":[]}]}
+{"fn":"renderBody","args":["*a\n![b](https://x.dk/b.png)\nc*",{}]}
+{"fn":"renderBody","args":["*a\n![b](https://x.dk/b.png)\nc*"]}
+{"fn":"renderBody","args":["*kursiv*",null]}
+{"fn":"renderBody","args":["*kursiv*",{"mentions":[]}]}
+{"fn":"renderBody","args":["*se ![b](https://x.dk/b.png)*",{}]}
+{"fn":"renderBody","args":["- a\n- b\n\n  løs\n- c\n\n5. fem\n6. seks\n   1. indre",{"mentions":[]}]}
+{"fn":"renderBody","args":["- a\n- b\n\n  løs\n- c\n\n5. fem\n6. seks\n   1. indre",{}]}
+{"fn":"renderBody","args":["- et\n- to",null]}
+{"fn":"renderBody","args":["- et\n- to",{"mentions":[]}]}
+{"fn":"renderBody","args":["1. a",{}]}
+{"fn":"renderBody","args":["3. a\n   - b\n   - c\n4. d",{}]}
+{"fn":"renderBody","args":["3. tre\n4. fire",null]}
+{"fn":"renderBody","args":["3. tre\n4. fire",{"mentions":[]}]}
+{"fn":"renderBody","args":["<div class=\"lazyYT\" data-youtube-id=\"x\">video</div>\n<aside class=\"onebox\">kort</aside>",{}]}
+{"fn":"renderBody","args":["> citat",null]}
+{"fn":"renderBody","args":["> citat",{"mentions":[]}]}
+{"fn":"renderBody","args":["@[7]",{"mentions":[{"id":7,"name":null}]}]}
+{"fn":"renderBody","args":["@[alle] møde",{"mentions":[],"mentionsEveryone":true}]}
+{"fn":"renderBody","args":["@[alle] møde",{"mentionsEveryone":true}]}
+{"fn":"renderBody","args":["@[alle] møde",{}]}
+{"fn":"renderBody","args":["Fortrudt",{"mentions":[]}]}
+{"fn":"renderBody","args":["God :sol: dag 🌞 :ukendt: kl. 10:00",{"customEmoji":{"$map":[["sol","/theta/media/9"]]}}]}
+{"fn":"renderBody","args":["Hej @[260388469314750] og **tak**",{"mentions":[{"id":260388469314750,"name":"Lotte"}]}]}
+{"fn":"renderBody","args":["Hej @[260388469314750]",{"mentions":[{"id":260388469314750,"name":"Lotte"}]}]}
+{"fn":"renderBody","args":["Hej @[42] og @[43] og @niels",{"mentions":[{"id":42,"name":"Anna Holm"}]}]}
+{"fn":"renderBody","args":["Hej @[42], @[alle] og :sol: 'citat' \"x\" & <b>ikke html</b>",{"mentions":[{"id":42,"name":"Anna & Bo"}],"customEmoji":{"$map":[["sol","/theta/media/9"]]},"mentionsEveryone":true}]}
+{"fn":"renderBody","args":["Hej @[42], @[alle] og :sol: 'citat' \"x\" & <b>ikke html</b>",{"mentions":[{"id":42,"name":"Anna & Bo"}],"mentionsEveryone":true,"customEmoji":{"$map":[["sol","/theta/media/9"]]}}]}
+{"fn":"renderBody","args":["Hej @[802937406010490] og @[alle]",{"mentions":[{"id":802937406010490,"name":"Bo Berg"}],"mentionsEveryone":true}]}
+{"fn":"renderBody","args":["Hej @terjak",{"mentions":[]}]}
+{"fn":"renderBody","args":["Hej @terjak",{"mentions":[{"id":199,"name":"terjak"}]}]}
+{"fn":"renderBody","args":["Hej@[260388469314750] og **tak**",{"mentions":[]}]}
+{"fn":"renderBody","args":["Hej@[260388469314750] og **tak**",{"mentions":[{"id":260388469314750,"name":"Lotte"}]}]}
+{"fn":"renderBody","args":["Hej@[260388469314750]",{"mentions":[]}]}
+{"fn":"renderBody","args":["Kære Robot, hvad *mener* du?",{"botAddressLength":10}]}
+{"fn":"renderBody","args":["Kære Robot, hvad *mener* du?",{"mentions":[],"botAddressLength":10}]}
+{"fn":"renderBody","args":["Nye ord",{"mentions":[]}]}
+{"fn":"renderBody","args":["Tak @[802937406010490] — se https://theta.dk",{"mentions":[{"id":802937406010490,"name":"Det gamle navn"}]}]}
+{"fn":"renderBody","args":["Tak på@[260388469314750]",{"mentions":[{"id":260388469314750,"name":"Lotte"}]}]}
+{"fn":"renderBody","args":["[![foto](https://x.dk/a.png)](https://theta.dk)\n\n[a](www.x.dk) [b](#top) [c](/grupper/x)",{"mentions":[]}]}
+{"fn":"renderBody","args":["[![foto](https://x.dk/a.png)](https://theta.dk)\n\n[a](www.x.dk) [b](#top) [c](/grupper/x)",{}]}
+{"fn":"renderBody","args":["[![i](https://x.dk/i.png) Klik her](https://x.dk)",{"mentions":[]}]}
+{"fn":"renderBody","args":["[![i](https://x.dk/i.png) Klik her](https://x.dk)",{}]}
+{"fn":"renderBody","args":["[![i](https://x.dk/i.png) Klik her](https://x.dk)"]}
+{"fn":"renderBody","args":["[![i](https://x.dk/i.png) ](https://x.dk)",{}]}
+{"fn":"renderBody","args":["[![i](https://x.dk/i.png) b ](https://u.dk)c",{}]}
+{"fn":"renderBody","args":["[a](www.x.dk) [b](#top) [c](?q=1) [d](/grupper/x) [e](//evil.dk)",{}]}
+{"fn":"renderBody","args":["[a](www.x.dk) og [b](#top)",{"mentions":[]}]}
+{"fn":"renderBody","args":["[a](www.x.dk) og [b](#top)"]}
+{"fn":"renderBody","args":["[her](https://x.dk)",null]}
+{"fn":"renderBody","args":["[her](https://x.dk)",{"mentions":[]}]}
+{"fn":"renderBody","args":["[ring](tel:12345678) [x](javascript:alert(1))",{}]}
+{"fn":"renderBody","args":["[x](https://x.dk \"En titel\")",{"mentions":[]}]}
+{"fn":"renderBody","args":["[x](https://x.dk \"En titel\")"]}
+{"fn":"renderBody","args":["[y ![i](https://x.dk/i.png) z](https://x.dk)",{"mentions":[]}]}
+{"fn":"renderBody","args":["[y ![i](https://x.dk/i.png) z](https://x.dk)"]}
+{"fn":"renderBody","args":["\"x\"",{"mentions":[]}]}
+{"fn":"renderBody","args":["```\n  a\n```",null]}
+{"fn":"renderBody","args":["```\n  a\n```",{"mentions":[]}]}
+{"fn":"renderBody","args":["```\na\nb\n```",null]}
+{"fn":"renderBody","args":["```\na\nb\n```",{"mentions":[]}]}
+{"fn":"renderBody","args":["```c\\+\\+\nx\n```",{}]}
+{"fn":"renderBody","args":["```sh\n$ echo \"<x>\" && ls\n```",{"mentions":[]}]}
+{"fn":"renderBody","args":["```sh\n$ echo \"<x>\" && ls\n```",{}]}
+{"fn":"renderBody","args":["`kode`",null]}
+{"fn":"renderBody","args":["`kode`",{"mentions":[]}]}
+{"fn":"renderBody","args":["a b",null]}
+{"fn":"renderBody","args":["a b",{"mentions":[]}]}
+{"fn":"renderBody","args":["før ![b](https://x.dk/b.png) efter",null]}
+{"fn":"renderBody","args":["før ![b](https://x.dk/b.png) efter",{"mentions":[]}]}
+{"fn":"renderBody","args":["før ![b](https://x.dk/b.png) efter"]}
+{"fn":"renderBody","args":["før\n![foto](https://x.dk/a.png)\nefter\n\n[![alt](https://x.dk/b.png)](https://x.dk)",{}]}
+{"fn":"renderBody","args":["rettet",{"mentions":[]}]}
+{"fn":"renderBody","args":["se ![kortet](kort.png) her",{"mentions":[]}]}
+{"fn":"renderBody","args":["se ![kortet](kort.png) her"]}
+{"fn":"renderBody","args":["se [her](https://theta.dk)\n\nhttps://youtu.be/abc",{}]}
+{"fn":"renderBody","args":["| a | b |\n|---|---|\n| 1 | 2 |",{}]}
+{"fn":"renderBody","args":["| a |\n|---|\n| 1 |",{"mentions":[]}]}
+{"fn":"renderMarkdown","args":["  \nKære Hjælperen",{"botAddressLength":14}]}
+{"fn":"renderMarkdown","args":["***<ins>SYGT</ins>***"]}
+{"fn":"renderMarkdown","args":["**fed** og *kursiv*\n\n- et\n- to\n\n> citat\n\n`kode` og [link](https://theta.dk)"]}
+{"fn":"renderMarkdown","args":["+---+---+"]}
+{"fn":"renderMarkdown","args":["-- Carsten"]}
+{"fn":"renderMarkdown","args":["15. Februar\n16. Marts"]}
+{"fn":"renderMarkdown","args":[":brosten:"]}
+{"fn":"renderMarkdown","args":["<ins>**fed** streg</ins>"]}
+{"fn":"renderMarkdown","args":["<ins>aldrig lukket"]}
+{"fn":"renderMarkdown","args":["<ins>understreget</ins>"]}
+{"fn":"renderMarkdown","args":["<script>alert(1)</script><img src=x onerror=alert(1)>"]}
+{"fn":"renderMarkdown","args":["<span class=\"theta-bot-address\">x</span>"]}
+{"fn":"renderMarkdown","args":["@@[42]",{"mentions":[{"id":42,"name":"Anna Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["@[42]",{"mentions":[{"id":42,"name":null}]}]}
+{"fn":"renderMarkdown","args":["@[42|Ann]",{"mentions":[{"id":42,"name":"Anna Marie Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["@[42|Anna Marie]",{"mentions":[{"id":42,"name":"Anna Marie Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["@[42|Anna Nielsen]",{"mentions":[{"id":42,"name":"Anna Marie Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["@[42|Nielsen]",{"mentions":[{"id":42,"name":"Anna Marie Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["@[42|Statsministeren]",{"mentions":[{"id":42,"name":"Anna Marie Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["@[7]@[42]",{"mentions":[{"id":42,"name":"Anna Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["Hej @[42]!",{"mentions":[{"id":42,"name":"Anna Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["Hej @[42|Anna]!",{"mentions":[{"id":42,"name":"Anna Marie Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["Hej @[999]!",{"mentions":[{"id":42,"name":"Anna Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["Hej@[42]",{"mentions":[{"id":42,"name":"Anna Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["Hej@[alle]!",{"mentionsEveryone":true}]}
+{"fn":"renderMarkdown","args":["Kære *Stjerne* her",{"botAddressLength":14}]}
+{"fn":"renderMarkdown","args":["Kære @[alle], husk mødet!",{"mentionsEveryone":true}]}
+{"fn":"renderMarkdown","args":["Kære @[alle], husk mødet!"]}
+{"fn":"renderMarkdown","args":["Kære Hjælperen, hej"]}
+{"fn":"renderMarkdown","args":["Kære Hjælperen, hvornår er der møde?",{"botAddressLength":14}]}
+{"fn":"renderMarkdown","args":["Kære Hjælperen\n\nKære Hjælperen",{"botAddressLength":14}]}
+{"fn":"renderMarkdown","args":["Tak @[802937406010490] — se https://theta.dk",{"mentions":[{"id":802937406010490,"name":"Det gamle navn"}]}]}
+{"fn":"renderMarkdown","args":["[ind](/grupper/min-gruppe)"]}
+{"fn":"renderMarkdown","args":["[klik](javascript:alert(1)) og ![x](data:image/svg+xml,<svg/>)"]}
+{"fn":"renderMarkdown","args":["[mail](mailto:a@theta.dk)"]}
+{"fn":"renderMarkdown","args":["[ud](https://example.com)"]}
+{"fn":"renderMarkdown","args":["[x](https://theta.dk)"]}
+{"fn":"renderMarkdown","args":["`<ins>x</ins>`"]}
+{"fn":"renderMarkdown","args":["`@[42]`",{"mentions":[{"id":42,"name":"Anna Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["`@[alle]`",{"mentionsEveryone":true}]}
+{"fn":"renderMarkdown","args":["```\n:brosten:\n```",{"customEmoji":{"$map":[["brosten","https://theta.dk/uploads/brosten.png"]]}}]}
+{"fn":"renderMarkdown","args":["```\n@[42]\n```",{"mentions":[{"id":42,"name":"Anna Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["aldrig åbnet</ins>"]}
+{"fn":"renderMarkdown","args":["data-mention-all=\"true\""]}
+{"fn":"renderMarkdown","args":["filen hedder rapport.pdf"]}
+{"fn":"renderMarkdown","args":["god :brosten: — vi åbner 10:00-21:00 :ukendt:",{"customEmoji":{"$map":[["brosten","https://theta.dk/uploads/brosten.png"]]}}]}
+{"fn":"renderMarkdown","args":["han sagde \"hej\""]}
+{"fn":"renderMarkdown","args":["hej @[42]",{"mentions":[{"id":42,"name":"Anna Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["hej @niels",{"mentions":[{"id":7,"name":"Niels"}]}]}
+{"fn":"renderMarkdown","args":["kl. 10 osv. og sådan"]}
+{"fn":"renderMarkdown","args":["linje et\nlinje to"]}
+{"fn":"renderMarkdown","args":["mail@[42]",{"mentions":[{"id":42,"name":"Anna Nielsen"}]}]}
+{"fn":"renderMarkdown","args":["se dofbasen.dk for mere"]}
+{"fn":"renderMarkdown","args":["se her\n![foto.jpg|800x600](upload://abc123.jpeg)"]}
+{"fn":"renderMarkdown","args":["skriv til kontakt@theta.dk"]}
+{"fn":"renderMarkdown","args":["vent..."]}

@@ -10,6 +10,7 @@
 //! Each module names the TypeScript it was ported from. The original is the
 //! specification; when the two disagree, `rust-anything app replay` says so.
 
+pub mod body;
 pub mod config;
 pub mod crypto;
 pub mod db;
