@@ -54,9 +54,15 @@ mapfile -t files <<< "$selected"
 
 out="$(mktemp -d)"
 pids=()
-# Interrupted or cancelled: stop the shards (each stops its front doors as it
-# exits, backend/test/fork-over-http/app.ts) before the logs go.
-trap 'kill "${pids[@]}" 2>/dev/null || true; wait 2>/dev/null || true; rm -rf "$out"' EXIT
+# Interrupted or cancelled: stop the shards before the logs go. Each shard is
+# a process group of its own (setsid below), so the signal reaches vitest, its
+# worker and the front doors; a front door told to stop stops its original.
+stop_shards() {
+  local pid
+  for pid in "${pids[@]}"; do kill -TERM -- "-$pid" 2>/dev/null || true; done
+  wait 2>/dev/null || true
+}
+trap 'stop_shards; rm -rf "$out"' EXIT
 trap 'exit 130' INT TERM
 export TEST_PG_HOST="$REPLAY_PGHOST" TEST_PG_PORT="$REPLAY_PGPORT"
 export TEST_PG_ADMIN_USER="$REPLAY_ADMIN_USER" TEST_PG_ADMIN_PASSWORD="$REPLAY_ADMIN_PASSWORD"
@@ -103,7 +109,7 @@ for ((s = 0; s < shards; s++)); do
   if [ "$s" -eq 0 ]; then log=/dev/stdout; else log="$out/shard$s.log"; fi
   # What the tests sent and what the front doors passed on, per shard.
   THETA_SUITE_REQUEST_LOG="$out/requests$s.log" RUST_ANYTHING_FALLBACK_LOG="$out/fallbacks$s.log" \
-  pnpm exec vitest run --reporter=default --reporter=json --outputFile.json="$out/shard$s.json" \
+  setsid pnpm exec vitest run --reporter=default --reporter=json --outputFile.json="$out/shard$s.json" \
     "${shard[@]}" > "$log" 2>&1 &
   pids+=("$!")
 done

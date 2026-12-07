@@ -194,7 +194,7 @@ Set `THETA_SUITE_OVER_HTTP` and the original's backend tests send every
 - **That Rust answered is measured, not assumed**: the harness logs every request it sends and the front door logs every request it passes to the original; the difference is what Rust answered, reported per wired route. The gate fails when a wired route got no answer from Rust.
 - **The statuses of `files.tsv`**: `http` (calls `buildServer()` and passes over HTTP: the gate), `fails` (sends requests but does not pass; the note names the test-process seams found in the file and its first failure), `cannot` (needs the Fastify instance itself: `listen`, `register`, the server's log; it never reaches a front door) and `in-process` (never calls `buildServer()`). An `http` row with a note also checks something through a seam of the test process; that part proves nothing about the server.
 - **A new upstream test file** stops the gate until it has a row: run it (`THETA_SUITE_OVER_HTTP=1 TEST_PG_PORT=… pnpm exec vitest run test/<file>` in `backend/`, or add it as `fails` and run `over-http.sh fails`) and list it as what it turned out to be.
-- **What it costs**: the `http` list (68 files, about 1650 tests) takes 3 to 4 minutes in three shards on a developer machine, against about 5 s more per file than in-process. CI runs it as its own job.
+- **What it costs**: the whole `http` list takes 2 to 4 minutes in three shards on a developer machine, against about 5 s more per file than in-process. CI runs it as its own job.
 
 ## Working method
 
