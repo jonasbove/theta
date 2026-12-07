@@ -1,0 +1,29 @@
+[package]
+name = "theta-server"
+description = "The Rust port of Theta's backend: the pieces the front door serves instead of Fastify."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["json"] }
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+hkdf = "0.12"
+hmac = "0.12"
+percent-encoding = "2"
+rand = "0.9"
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = "0.10"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "derive"] }
+thiserror = "2"
+
+[dev-dependencies]
+jsonschema = { version = "0.33", default-features = false }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+
+[lints]
+workspace = true
