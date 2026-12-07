@@ -55,6 +55,15 @@ and only when `THETA_SUITE_OVER_HTTP` is set
   module; the ones every area shares are in `theta-server/src/messages/`.
   When upstream adds a code or changes a sentence, the catalogue test fails
   and says how to regenerate the vectors.
+- **A collection is cursor-paged, one way.** `theta-server/src/paging.rs` is
+  the original's `cursor.ts`: a handler names its collection and everything
+  that decides its rows and order (`Cursors::of`), reads `?cursor=` with
+  `decode` (every bad cursor is the one `400 cursorMismatch`), asks the
+  database for one row more than the page, and answers with `ok_page`. The
+  sort key travels as text and the handler casts it in its own query. A
+  cursor is signed under the `cursor` key of the active key id
+  (`THETA_ACTIVE_KEY_ID`), so either process reads the other's; the paging
+  test runs the original to prove it, in both directions.
 - **The privacy model is the first constraint.** A Rust handler accepts the
   session Fastify issued (the `_t` cookie or `Authorization: Bearer`, hashed
   with the same HKDF/HMAC key ring, looked up in the same `sessions` table,
@@ -79,7 +88,7 @@ and only when `THETA_SUITE_OVER_HTTP` is set
 | `rust/scripts/replay/` | Snapshot, reset, dump, record and launch scripts |
 | `rust/scripts/suite/` | The original's test suite over HTTP: the gate (`over-http.sh`), the list of test files and what each is (`files.tsv`), the original's launcher for it |
 | `backend/test/fork-over-http/` | Fork-only: what `buildServer()` is in a test when `THETA_SUITE_OVER_HTTP` is set (a front door, and `inject()` over a socket) |
-| `rust/scripts/parity/` | The generator and inventories behind `PARITY.md`, and `problem-vectors.mts`: the original's problem catalogue, messages and locale rule as vectors (`theta-server/tests/vectors/problem-catalogue.json`), which the catalogue test runs to hold Rust to them |
+| `rust/scripts/parity/` | The generator and inventories behind `PARITY.md`, and `problem-vectors.mts`: the original's problem catalogue, messages and locale rule as vectors (`theta-server/tests/vectors/problem-catalogue.json`), which the catalogue test runs to hold Rust to them; and `cursor-vectors.mts`, the same for the original's cursors (`theta-server/tests/vectors/cursor.json`, `tests/paging.rs`), with a `--decode` mode that reads cursors Rust minted |
 | `rust/scripts/dm/` | The original's DM cipher as a filter (`original-cipher.mts`): the DM crypto tests run it to compare Rust with the TypeScript it was ported from |
 | `rust/scripts/body/` | The scripts that have the original compute the body renderer's vectors (`rust/crates/theta-server/tests/body/`) and data tables |
 | `rust/scripts/notifications/` | The scripts that have the original compute the notification catalogue's registry and vectors (`rust/crates/theta-server/tests/notification_catalogue/`) |
@@ -93,7 +102,7 @@ and only when `THETA_SUITE_OVER_HTTP` is set
 | Canary | `rust-anything app replay .` and `… replay rust/writes` | The original still answers its own recording. If this fails, the recording is stale; fix that before reading anything else. |
 | Replay | `bash rust/scripts/replay/replay.sh reads` and `… replay.sh writes` (each is `rust-anything app replay <recording> --build "bash …/front-door.sh <mode>"` plus the routes file) | The front door answers every recorded request with the same status, headers, body, outbound mail/HTTP and database state. `replay-report.md` has the fallback rate, the share still answered by Fastify; `replay-routes.md` beside it names the routes: which were answered by Rust, which fell back, and which cases of a wired route fell back. |
 | Suite over HTTP | `bash rust/scripts/suite/over-http.sh wired` while porting, `… over-http.sh all` before a pull request and in CI | The original's own backend tests pass with every `app.inject()` sent to a front door, each test file on the suite's usual throwaway database. `files.tsv` has a row per test file and says what each is (`http` files are the gate; see [The suite over HTTP](#the-suite-over-http)). The run refuses to start when the list and `backend/test` disagree, and fails when a wired route got no answer from Rust; it prints, per wired route, how many of the suite's requests Rust answered and how many fell back. `wired` runs the `http` files that ask for a wired route. |
-| Slice tests | `cd rust && cargo test --workspace` | The problem catalogue, every message in three languages and the locale rule against vectors the original computes (needs `node` and `backend/node_modules`); session carriers and edge cases, the RLS viewer not outliving its transaction, the visibility matrix (who gets 404), RLS as a backstop without the handler's predicate, the wired routes' fallback rules, and the contract test below. `cd rust/app && cargo test` checks that the paths the front door routes to Rust are the declared ones. |
+| Slice tests | `cd rust && cargo test --workspace` | The problem catalogue, every message in three languages and the locale rule against vectors the original computes (needs `node` and `backend/node_modules`); cursors, fingerprints and the `page` object against the original's `cursor.ts` in both directions; who reads a group's rules, `can`, and cursor chaining; session carriers and edge cases, the RLS viewer not outliving its transaction, the visibility matrix (who gets 404), RLS as a backstop without the handler's predicate, the wired routes' fallback rules, and the contract test below. `cd rust/app && cargo test` checks that the paths the front door routes to Rust are the declared ones. |
 | Contract (responses) | part of `cargo test -p theta-server` (`responses_match_the_openapi_contract`) | Walks the wired routes: each handler's real responses validate against its operation's response schemas in `backend/openapi.json`. It fails for a wired operation whose cases (`contract_cases`) do not answer every status it has to prove: each success the operation documents, and each status its rule of visibility denies with (`x-theta-visibility`: 404 for a group rule, 401 for `authenticated`, 401 and 403 for `staff`). The document lists the same eleven error statuses on every operation, so "every documented status" is not a usable bar. |
 | Contract (document) | `pnpm contract:check` | The repository's own four gates. They compare documents generated from the Zod schemas, so they guard the contract the Rust side is held to; they do not exercise Rust. |
 | Lint | `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` (and the same in `rust/app`) | |

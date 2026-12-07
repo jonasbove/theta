@@ -1147,6 +1147,45 @@ async fn contract_cases(w: &World, operation: &str) -> Vec<ContractCase> {
             }
             cases
         }
+        "GET /groups/{ref}/rules" => {
+            // The PAGE rule: a stranger reads a private and a secret group's
+            // rules by id. Every 404 is a DENIAL of a group that exists: the
+            // members-only sub-group from outside its parent (karin is
+            // platform staff, which opens its page by id), and the secret
+            // group by its slug for whoever is not in it.
+            let everyone = &["anonymous", "mette", "ole", "karin", "pernille"][..];
+            let mut cases = Vec::new();
+            for (group, by, readers) in [
+                ("Haveklubben Østerbro", None, everyone),
+                ("Digitale frivillige", None, everyone),
+                ("Planlægning af sommerfesten", None, everyone),
+                (
+                    "Planlægning af sommerfesten",
+                    Some("sommerfesten"),
+                    &["mette", "karin"],
+                ),
+                ("Bestyrelsen", None, &["mette", "ole", "karin"]),
+                ("Kompostholdet", None, everyone),
+            ] {
+                let id = w.group(group).await.to_string();
+                let group_ref = by.map_or(id, str::to_owned);
+                for (who, headers) in [
+                    ("anonymous", HeaderMap::new()),
+                    ("mette", cookie("mette")),
+                    ("ole", cookie("ole")),
+                    ("karin", cookie("karin")),
+                    ("pernille", cookie("pernille")),
+                ] {
+                    cases.push(ContractCase {
+                        label: format!("{group} ({group_ref}) as {who}"),
+                        headers,
+                        path: vec![("ref", group_ref.clone())],
+                        expect: if readers.contains(&who) { 200 } else { 404 },
+                    });
+                }
+            }
+            cases
+        }
         _ => Vec::new(),
     }
 }

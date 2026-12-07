@@ -15,6 +15,7 @@ methods declared in `theta-server/src/wired.rs`; any other method on the path fa
 | --- | ---: | ---: | ---: |
 | `GET /api/v1/groups/{ref}/documents/folders` | 1 | 1 | 0 |
 | `POST /api/v1/groups/{ref}/documents/folders` | 8 | 0 | 8 |
+| `POST /api/v1/groups/{ref}/rules` | 2 | 0 | 2 |
 
 A request on a wired path falls back when the original answers it before its
 handler runs, when its method is not declared, and when the Rust handler fails.
@@ -28,10 +29,12 @@ The cases:
 - `w29-create-folder-by-slug-inherited-admin` (`POST /api/v1/groups/{ref}/documents/folders`)
 - `w32-create-folder-plain-member` (`POST /api/v1/groups/{ref}/documents/folders`)
 - `w33-create-folder-staff-outside` (`POST /api/v1/groups/{ref}/documents/folders`)
+- `w18-rule-as-admin` (`POST /api/v1/groups/{ref}/rules`)
+- `w19-rule-as-member` (`POST /api/v1/groups/{ref}/rules`)
 
 ## Routes on paths that are not wired
 
-Every case fell back: 24 cases over 13 routes.
+Every case fell back: 22 cases over 12 routes.
 
 | Route | Cases |
 | --- | ---: |
@@ -40,7 +43,6 @@ Every case fell back: 24 cases over 13 routes.
 | `PATCH /api/v1/me` | 1 |
 | `POST /api/v1/conversations/{id}/messages` | 1 |
 | `POST /api/v1/groups/{ref}/posts` | 2 |
-| `POST /api/v1/groups/{ref}/rules` | 2 |
 | `POST /api/v1/login-codes` | 1 |
 | `POST /api/v1/notifications/read` | 1 |
 | `POST /api/v1/password-resets` | 1 |

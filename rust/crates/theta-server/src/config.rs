@@ -2,7 +2,8 @@
 //! `backend/src/config.ts` and `backend/src/crypto/key-ring.ts`: same names,
 //! same defaults, same refusals.
 
-use crate::{Error, crypto::KeyRing};
+use crate::Error;
+use crate::crypto::{DEFAULT_ACTIVE_KEY_ID, KeyRing};
 
 /// `DEV_MASTER_KEYS` in key-ring.ts: `k1:` + base64 of this. Published, so a
 /// process may only run on it locally.
@@ -33,10 +34,15 @@ impl Config {
                 .map_err(|_| Error::Config(format!("DATABASE_POOL_MAX={raw} is not a number")))?,
         };
 
+        // `THETA_ACTIVE_KEY_ID`: what new values are signed under. Read as
+        // written: an empty one is no key id, and is refused like any other
+        // that is not in the ring.
+        let active = env("THETA_ACTIVE_KEY_ID").unwrap_or_else(|| DEFAULT_ACTIVE_KEY_ID.into());
         let keys = match set("THETA_MASTER_KEYS") {
-            Some(raw) => KeyRing::parse(&raw).map_err(Error::Config)?,
-            None => KeyRing::dev(DEV_MASTER_KEY),
-        };
+            Some(raw) => KeyRing::parse(&raw, &active),
+            None => KeyRing::dev_under(DEV_MASTER_KEY, &active),
+        }
+        .map_err(Error::Config)?;
         if keys.contains_key(DEV_MASTER_KEY) {
             // `assertDevKeysAllowed`: the published key is for a process that
             // says it is not production AND is only reachable from this machine.
@@ -115,9 +121,36 @@ mod tests {
         let c = cfg(&[
             ("DATABASE_URL", "postgres://x/y"),
             ("THETA_MASTER_KEYS", key),
+            ("THETA_ACTIVE_KEY_ID", "k2"),
             ("NODE_ENV", "production"),
         ]);
         assert!(c.is_ok());
+    }
+
+    /// `THETA_ACTIVE_KEY_ID` must name a key of the ring, as in config.ts.
+    #[test]
+    fn the_active_key_id_must_be_in_the_ring() {
+        let base = [
+            ("DATABASE_URL", "postgres://x/y"),
+            ("NODE_ENV", "development"),
+            ("HOST", "127.0.0.1"),
+        ];
+        let with = |extra: &[(&str, &str)]| cfg(&[&base[..], extra].concat());
+        let key = (
+            "THETA_MASTER_KEYS",
+            "k2:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        );
+        assert!(with(&[key]).is_err(), "k1 by default, and the ring is k2");
+        assert!(with(&[key, ("THETA_ACTIVE_KEY_ID", "k2")]).is_ok());
+        assert!(
+            with(&[("THETA_ACTIVE_KEY_ID", "k1")]).is_ok(),
+            "the dev ring"
+        );
+        assert!(with(&[("THETA_ACTIVE_KEY_ID", "k2")]).is_err());
+        assert!(
+            with(&[("THETA_ACTIVE_KEY_ID", "")]).is_err(),
+            "empty is not a key id"
+        );
     }
 
     #[test]

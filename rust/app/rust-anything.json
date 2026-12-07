@@ -9,7 +9,8 @@
       "path": "../crates/theta-server",
       "commands": [],
       "routes": [
-        "/api/v1/groups/{ref}/documents/folders"
+        "/api/v1/groups/{ref}/documents/folders",
+        "/api/v1/groups/{ref}/rules"
       ],
       "switch": "RUST_ANYTHING_UNIT_THETA_SERVER"
     }
