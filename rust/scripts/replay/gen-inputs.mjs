@@ -7,11 +7,12 @@
  *     every group-scoped one as each persona where they stand (`scoped`);
  *   - the replay snapshot (the template database): real ids to put in the
  *     path, read by NAME, because the seed draws random ids.
- * plus three hand-written sections: the slice routes' edge cases (`s…`), the
- * session edge cases (`a…`) and a set of writes with their side effects (`w…`).
+ * plus four hand-written sections: the slice routes' edge cases (`s…`), the
+ * session edge cases (`a…`), a place's outline (`t…`) and a set of writes
+ * with their side effects (`w…`).
  *
  * Cases run in NAME order against one server, so the names are the schedule:
- * `a` auth, `r` reads, `s` slice edges. The `w` writes go to a recording of
+ * `a` auth, `r` reads, `s` slice edges, `t` place outlines. The `w` writes go to a recording of
  * their own (rust/writes), where a write cannot change what a read recorded
  * and the recorder can wait for the job queue after each one.
  *
@@ -278,6 +279,48 @@ add("s54-document-private-staff-outside", "GET", `/api/v1/documents/${resources.
 add("s55-document-secret-staff-outside", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("stig"));
 add("s56-document-secret-suspended-member", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("susanne"));
 add("s57-document-secret-banned", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("bent"));
+
+/* t: a place's outline (#26) -------------------------------------------------
+ * `/places/` is skipped above for the address search, which calls a third
+ * party; the outline is answered from a file the original ships. Named `t` to
+ * run after every other read: these are public, but a signed-in request still
+ * stamps the session, and nothing recorded before them should move. */
+const shape = (token) => `/api/v1/places/areas/${token}/shape`;
+// One token per tier; the region is the largest answer there is (~160 kB).
+add("t01-shape-region", "GET", shape("region:1083"));
+add("t02-shape-kommune", "GET", shape("kommune:0751"));
+add("t03-shape-postnummer", "GET", shape("postnummer:8000"));
+// A coordinate that rounds to a whole number: JSON writes `9`, not `9.0`.
+add("t04-shape-whole-number-coordinate", "GET", shape("postnummer:8940"));
+// The same answer whoever asks, by either carrier, and with a dead session.
+add("t05-shape-kommune-member", "GET", shape("kommune:0751"), auth("mette"));
+add("t06-shape-kommune-stranger", "GET", shape("kommune:0751"), auth("ole"));
+add("t07-shape-kommune-admin", "GET", shape("kommune:0751"), auth("karin"));
+add("t08-shape-kommune-bearer", "GET", shape("kommune:0751"), { Authorization: `Bearer ${tokens.anne}` });
+add("t09-shape-kommune-revoked", "GET", shape("kommune:0751"), { Cookie: `_t=${tokens["jens-revoked"]}` });
+add("t10-shape-kommune-expired", "GET", shape("kommune:0751"), { Cookie: `_t=${tokens["soeren-expired"]}` });
+// No shape: the country, an unknown area, a Copenhagen postnummer the dataset
+// leaves out, a key every JavaScript object has, a near miss.
+add("t11-shape-country", "GET", shape("land:dk"));
+add("t12-shape-unknown-kommune", "GET", shape("kommune:9999"));
+add("t13-shape-postnummer-without-a-shape", "GET", shape("postnummer:1050"));
+add("t14-shape-prototype-key", "GET", shape("constructor"));
+add("t15-shape-wrong-case", "GET", shape("Kommune:0751"));
+add("t16-shape-unknown-member", "GET", shape("kommune:9999"), auth("mette"));
+add("t17-shape-unknown-cookie-english", "GET", shape("kommune:9999"), { Cookie: "theta_locale=en" });
+add("t18-shape-unknown-cookie-greenlandic", "GET", shape("kommune:9999"), { Cookie: "theta_locale=kl" });
+add("t19-shape-token-40-characters", "GET", shape("k".repeat(40)));
+// What the original answers before its handler: these stay the original's.
+add("t20-shape-token-41-characters", "GET", shape("k".repeat(41)));
+add("t21-shape-token-too-long", "GET", shape("k".repeat(101)));
+add("t22-shape-token-digits", "GET", shape("0751"));
+// The colon as the web client sends it (openapi-fetch escapes path values).
+add("t23-shape-kommune-encoded-colon", "GET", shape("kommune%3A0751"));
+add("t24-shape-unknown-query", "GET", `${shape("kommune:0751")}?simplify=1`);
+add("t25-shape-empty-token", "GET", shape(""));
+add("t26-shape-trailing-slash", "GET", `${shape("kommune:0751")}/`);
+add("t27-shape-head", "HEAD", shape("kommune:0751"));
+add("t28-shape-post", "POST", shape("kommune:0751"), {}, {});
 
 /* w: writes, with what they send and store ---------------------------------- */
 const client = { "X-Theta-Client": "theta-replay/1.0" };

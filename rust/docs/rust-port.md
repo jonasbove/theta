@@ -108,6 +108,7 @@ upstream's.
 | `backend/test/fork-over-http/` | Fork-only: what `buildServer()` is in a test when `THETA_SUITE_OVER_HTTP` is set (a front door, and `inject()` over a socket) |
 | `rust/scripts/parity/` | The generator and inventories behind `PARITY.md`, and `problem-vectors.mts`: the original's problem catalogue, messages and locale rule as vectors (`theta-server/tests/vectors/problem-catalogue.json`), which the catalogue test runs to hold Rust to them; and `cursor-vectors.mts`, the same for the original's cursors (`theta-server/tests/vectors/cursor.json`, `tests/paging.rs`), with a `--decode` mode that reads cursors Rust minted |
 | `rust/scripts/dm/` | The original's DM cipher as a filter (`original-cipher.mts`): the DM crypto tests run it to compare Rust with the TypeScript it was ported from |
+| `rust/scripts/places/` | The original's `areaShape` over every area token (`original-shapes.mts`): the places test runs it to compare Rust's outlines with the original's, byte for byte |
 | `rust/scripts/body/` | The scripts that have the original compute the body renderer's vectors (`rust/crates/theta-server/tests/body/`) and data tables |
 | `rust/scripts/notifications/` | The scripts that have the original compute the notification catalogue's registry and vectors (`rust/crates/theta-server/tests/notification_catalogue/`) |
 | `rust/docs/` | This file, the decision records (`adr/`) and the run handoffs (`handoffs/`) |
@@ -120,7 +121,7 @@ upstream's.
 | Canary | `rust-anything app replay .` and `… replay rust/writes` | The original still answers its own recording. If this fails, the recording is stale; fix that before reading anything else. |
 | Replay | `bash rust/scripts/replay/replay.sh reads` and `… replay.sh writes` (each is `rust-anything app replay <recording> --build "bash …/front-door.sh <mode>"` plus the routes file) | The front door answers every recorded request with the same status, headers, body, outbound mail/HTTP and database state. `replay-report.md` has the fallback rate, the share still answered by Fastify; `replay-routes.md` beside it names the routes: which were answered by Rust, which fell back, and which cases of a wired route fell back. |
 | Suite over HTTP | `bash rust/scripts/suite/over-http.sh wired` while porting, `… over-http.sh all` before a pull request and in CI | The original's own backend tests pass with every `app.inject()` sent to a front door, each test file on the suite's usual throwaway database. `files.tsv` has a row per test file and says what each is (`http` files are the gate; see [The suite over HTTP](#the-suite-over-http)). The run refuses to start when the list and `backend/test` disagree, and fails when a wired route got no answer from Rust; it prints, per wired route, how many of the suite's requests Rust answered and how many fell back. `wired` runs the `http` files that ask for a wired route. |
-| Slice tests | `cd rust && cargo test --workspace` | The problem catalogue, every message in three languages and the locale rule against vectors the original computes (needs `node` and `backend/node_modules`); cursors, fingerprints and the `page` object against the original's `cursor.ts` in both directions; who reads a group's rules, `can`, and cursor chaining; session carriers and edge cases, the RLS viewer not outliving its transaction, the visibility matrix (who gets 404), RLS as a backstop without the handler's predicate, the wired routes' fallback rules, and the contract test below. `cd rust/app && cargo test` checks that the paths the front door routes to Rust are the declared ones. |
+| Slice tests | `cd rust && cargo test --workspace` | The problem catalogue, every message in three languages and the locale rule against vectors the original computes (needs `node` and `backend/node_modules`); cursors, fingerprints and the `page` object against the original's `cursor.ts` in both directions; who reads a group's rules, `can`, and cursor chaining; every area token's outline against the original's (needs `node`); session carriers and edge cases, the RLS viewer not outliving its transaction, the visibility matrix (who gets 404), RLS as a backstop without the handler's predicate, the wired routes' fallback rules, and the contract test below. `cd rust/app && cargo test` checks that the paths the front door routes to Rust are the declared ones. |
 | Shared state | `cargo test -p theta-server --test shared_state`, and `pnpm vitest run test/fork-shared-state.test.ts` in `backend/` | Requests split between the two processes reach the limit where one process would; the 429 is the original's and the contract's; a session forgotten in one process is dropped from the other's cache; with `THETA_SHARED_STATE` unset the original touches none of it. The vitest half runs in upstream's `CI Backend` workflow, which runs on every pull request that touches `backend/`. |
 | Contract (responses) | part of `cargo test -p theta-server` (`responses_match_the_openapi_contract`) | Walks the wired routes: each handler's real responses validate against its operation's response schemas in `backend/openapi.json`. It fails for a wired operation whose cases (`contract_cases`) do not answer every status it has to prove: each success the operation documents, and each status its rule of visibility denies with (`x-theta-visibility`: 404 for a group rule, 401 for `authenticated`, 401 and 403 for `staff`). The document lists the same eleven error statuses on every operation, so "every documented status" is not a usable bar. |
 | Contract (document) | `pnpm contract:check` | The repository's own four gates. They compare documents generated from the Zod schemas, so they guard the contract the Rust side is held to; they do not exercise Rust. |
@@ -196,7 +197,9 @@ The egui client: `cd rust && cargo run -p theta-egui`, or
   read (`/groups/{ref}/…`) also as each persona where they stand, once by the
   bearer carrier, over the six live groups by id and four of them by slug
   (the matrix is `scoped` in `gen-inputs.mjs`); `/me` and `/sessions` as every
-  persona by both carriers; session edge cases; the wired routes' edge cases.
+  persona by both carriers; session edge cases; the wired routes' edge cases; a place's outline (one
+  area token per tier, tokens without a shape, and the requests the original
+  answers before its handler).
 - **Writes** (`rust/writes`, 33 requests): sign-in (also as a suspended, a
   deleted and an unactivated account), sign-up, password reset, posting,
   commenting, RSVP, messaging, folders; recorded with a pause after each
@@ -288,7 +291,7 @@ spec whose blockers are all closed.
 3. Declare the route: one row in `WIRED` (`theta-server/src/wired.rs`). Then
    tell the front door about the path; `cd rust/app && cargo test` prints the
    command while the two disagree
-   (`rust-anything app wire . theta-server --skip-gate --no-check --route '/api/v1/…'`,
+   (`rust-anything app wire . rust/crates/theta-server --skip-gate --no-check --route '/api/v1/…'`,
    without a method). No fallback rule is written per route. Replay: 100%
    passed, lower fallback rate, and the route under "Routes on wired paths" in
    `replay-routes.md`.

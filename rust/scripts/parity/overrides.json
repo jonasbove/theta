@@ -186,7 +186,9 @@
     "notes": "planned: [#25](https://github.com/jonasbove/theta/issues/25)"
   },
   "op:GET /places/areas/{token}/shape": {
-    "notes": "planned: [#26](https://github.com/jonasbove/theta/issues/26)"
+    "backend": "rust-replay-100%",
+    "gate": "done (verified by cargo test every_area_token_answers_the_originals_shape, responses_match_the_openapi_contract)",
+    "notes": "[#26](https://github.com/jonasbove/theta/issues/26); `theta-server/src/places.rs`, which compiles in the original's `boundaries.json` (no copy); replay cases `t*-shape-*`; `tests/places.rs` has the original answer every token of the dataset and compares the bytes; requests the original answers before its handler still go to it by design: a token over 40 characters, a 1-14 digit token (legacy-id shim), any query string, a trailing slash, and a percent-escape. The last is how the web client writes the colon (`kommune%3A0751`, openapi-fetch escapes path values), so its requests fall back until the shared rule in `wired.rs` admits that escape"
   },
   "op:GET /groups/{ref}/members": {
     "notes": "planned: [#27](https://github.com/jonasbove/theta/issues/27)"
