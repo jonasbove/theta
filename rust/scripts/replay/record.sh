@@ -43,7 +43,11 @@ fi
 #    root). Mail and push leave through pg-boss, which polls every 2 s, so
 #    each request is followed by a pause long enough for its jobs to run;
 #    that pause is why the writes are not in the big recording.
-rust-anything app record rust/writes "${common[@]}" --pace 3000 \
+#    `--normalize timestamps`: a write answers with the time it happened. The
+#    recorder only wildcards what differed between its two runs, which are a
+#    minute apart, so the date and hour would be frozen into the case and the
+#    recording would stop replaying at the top of the hour (it did, in CI).
+rust-anything app record rust/writes "${common[@]}" --pace 3000 --normalize timestamps \
   --inputs rust/writes/inputs.jsonl \
   --effects http,smtp --effect-env THETA_EXPO_PUSH_URL=http-url \
   --db-reset "bash db-reset.sh" --db-dump "bash db-dump.sh" \

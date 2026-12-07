@@ -55,6 +55,11 @@ server start. Do not run two replays, or a replay and a recording, at once.
   `pkill -f` a pattern that matches your own shell.
 - pg-boss polls every 2 s, so mail only shows up in a recording that pauses
   after each request; that is why writes are a separate, paced recording.
+- A write answers with the time it happened, and the recorder wildcards only
+  what differed between its two runs, a minute apart: the date and hour were
+  frozen into the writes recording and CI went red at the top of the hour.
+  The writes are now recorded with `--normalize timestamps`. The reads keep
+  exact dates on purpose; if the canary fails on a date, that is why.
 - Values that vary between runs can coincide in the recorder's two runs and
   get frozen into a case. The normalizers in `record.sh` cover the ones found
   (request id, signed media URL, `lastSeenAt`); a new flaky case in the canary

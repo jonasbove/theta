@@ -5,6 +5,9 @@
     "bash",
     "original.sh"
   ],
+  "normalize": [
+    "timestamps"
+  ],
   "normalizers": {
     "last_seen": "\"lastSeenAt\":\"[0-9T:.Z-]+\"",
     "latency": "\"database_latency_ms\":[0-9.e-]+",
