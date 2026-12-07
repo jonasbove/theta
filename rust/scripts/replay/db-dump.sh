@@ -15,6 +15,8 @@
 # NOT COVERED: the `pgboss` schema. Its rows move on the worker's clock, not
 # on the request's, so they are compared through what the jobs DO (mail, push)
 # in the recorded effects instead.
+# Nor `group_ranks` and `news_items`, which the worker rewrites by the clock
+# (db-dump.sql says when); no request writes either.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/env.sh"

@@ -126,8 +126,6 @@ public.moderation_flags rows=0
 public.moderation_flags md5 d41d8cd98f00b204e9800998ecf8427e
 public.moderation_words rows=0
 public.moderation_words md5 d41d8cd98f00b204e9800998ecf8427e
-public.news_items rows=0
-public.news_items md5 d41d8cd98f00b204e9800998ecf8427e
 public.news_prefs rows=0
 public.news_prefs md5 d41d8cd98f00b204e9800998ecf8427e
 public.notification_email_batches rows=0
