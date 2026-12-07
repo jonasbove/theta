@@ -300,9 +300,10 @@ for (const type of typeIds) {
     }
   }
   // Every type with several actors, whether or not that changes its answer.
+  emit("render", [{ ...SHAPES[0]!.input(type, FULL), ...ACTORS[0]! }]);
   emit("render", [{ ...SHAPES[0]!.input(type, FULL), ...ACTORS[1]! }]);
   emit("render", [{ ...SHAPES[2]!.input(type, {}), ...ACTORS[4]! }]);
-  grid += 2;
+  grid += 3;
   const seen = new Set<string>();
   for (const data of all) {
     const key = JSON.stringify(answer("excerpt", [type, data], DEFAULT_NOW));

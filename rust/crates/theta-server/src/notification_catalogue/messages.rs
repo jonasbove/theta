@@ -2,6 +2,13 @@
 //! Greenlandic. Ported from `backend/src/messages/notifications.ts`. The
 //! Greenlandic case endings are `crate::locale::kl_case`.
 //!
+//! Not a type that implements `Localized`, which is how `crate::messages`
+//! ports a table whose sentences travel (a problem carries its message until
+//! the response is written). These never leave the renderer: it knows the
+//! reader's language when it picks a sentence, and one sentence feeds the
+//! next (a list of actors goes into a verb that agrees with it), so each is
+//! a private function of the locale and its parts.
+//!
 //! One function per message, named as the original names it. Danish is the
 //! source. A message on the original's `klPending` list (Greenlandic nobody
 //! has reviewed yet) goes out in DANISH to a Greenlandic reader, whatever the
