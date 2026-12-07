@@ -235,14 +235,14 @@ unverified member may call it, and whether the module is registered only with `T
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
 | `DELETE /documents/{id}` | fastify | todo | todo | `documents.ts:889`; authenticated |
-| `GET /documents/{id}` | fastify | todo | todo | `documents.ts:605`; viewerScoped |
+| `GET /documents/{id}` | fastify | todo | todo | `documents.ts:605`; viewerScoped; planned: [#8](https://github.com/jonasbove/theta/issues/8) |
 | `PATCH /documents/{id}` | fastify | todo | todo | `documents.ts:785`; authenticated |
-| `GET /groups/{ref}/documents` | fastify | todo | todo | `documents.ts:263`; group:content |
+| `GET /groups/{ref}/documents` | fastify | todo | todo | `documents.ts:263`; group:content; planned: [#8](https://github.com/jonasbove/theta/issues/8) |
 | `POST /groups/{ref}/documents` | fastify | todo | todo | `documents.ts:662`; group:exists |
-| `GET /groups/{ref}/documents/folders` | rust-replay-100% | done (verified by cargo test responses_match_the_openapi_contract) | in progress | `documents.ts:361`; group:content; slice 0; `theta-server/src/documents.rs`; replay cases `r*-groups-ref-documents-folders-*`, `s*`; negative visibility tests in `tests/slice0.rs` |
-| `POST /groups/{ref}/documents/folders` | fastify | todo | todo | `documents.ts:424`; group:exists |
-| `DELETE /groups/{ref}/documents/folders/{id}` | fastify | todo | todo | `documents.ts:557`; group:exists |
-| `PATCH /groups/{ref}/documents/folders/{id}` | fastify | todo | todo | `documents.ts:486`; group:exists |
+| `GET /groups/{ref}/documents/folders` | rust-replay-100% | done (verified by cargo test responses_match_the_openapi_contract) | in progress | `documents.ts:361`; group:content; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)); `theta-server/src/documents.rs`; replay cases `r*-groups-ref-documents-folders-*`, `s*`; negative visibility tests in `tests/slice0.rs` |
+| `POST /groups/{ref}/documents/folders` | fastify | todo | todo | `documents.ts:424`; group:exists; planned: [#12](https://github.com/jonasbove/theta/issues/12) |
+| `DELETE /groups/{ref}/documents/folders/{id}` | fastify | todo | todo | `documents.ts:557`; group:exists; planned: [#12](https://github.com/jonasbove/theta/issues/12) |
+| `PATCH /groups/{ref}/documents/folders/{id}` | fastify | todo | todo | `documents.ts:486`; group:exists; planned: [#12](https://github.com/jonasbove/theta/issues/12) |
 
 #### `backend/src/routes/v1/email-preferences.ts` (3)
 
@@ -366,7 +366,7 @@ unverified member may call it, and whether the module is registered only with `T
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /groups/{ref}/rules` | fastify | todo | todo | `group-rules.ts:61`; group:exists |
+| `GET /groups/{ref}/rules` | fastify | todo | todo | `group-rules.ts:61`; group:exists; planned: [#5](https://github.com/jonasbove/theta/issues/5) |
 | `POST /groups/{ref}/rules` | fastify | todo | todo | `group-rules.ts:100`; group:exists |
 | `DELETE /groups/{ref}/rules/{id}` | fastify | todo | todo | `group-rules.ts:202`; group:exists |
 | `PATCH /groups/{ref}/rules/{id}` | fastify | todo | todo | `group-rules.ts:151`; group:exists |
@@ -382,7 +382,7 @@ unverified member may call it, and whether the module is registered only with `T
 | `POST /groups` | fastify | todo | todo | `groups.ts:1137`; authenticated |
 | `GET /groups/near` | fastify | todo | todo | `groups.ts:921`; public |
 | `DELETE /groups/{ref}` | fastify | todo | todo | `groups.ts:1538`; group:exists |
-| `GET /groups/{ref}` | fastify | todo | todo | `groups.ts:347`; group:exists |
+| `GET /groups/{ref}` | fastify | todo | todo | `groups.ts:347`; group:exists; planned: [#7](https://github.com/jonasbove/theta/issues/7) |
 | `PATCH /groups/{ref}` | fastify | todo | todo | `groups.ts:1330`; group:exists |
 | `GET /groups/{ref}/attachments` | fastify | todo | todo | `groups.ts:1630`; group:content |
 | `GET /groups/{ref}/posts` | fastify | todo | todo | `groups.ts:380`; group:content |
@@ -498,7 +498,7 @@ unverified member may call it, and whether the module is registered only with `T
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /meta` | fastify | todo | todo | `meta.ts:31`; public |
+| `GET /meta` | fastify | todo | todo | `meta.ts:31`; public; planned: [#6](https://github.com/jonasbove/theta/issues/6) |
 
 #### `backend/src/routes/v1/moderation.ts` (8)
 
@@ -608,7 +608,7 @@ unverified member may call it, and whether the module is registered only with `T
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /me` | fastify | todo | todo | `session.ts:58`; viewerScoped |
+| `GET /me` | fastify | todo | todo | `session.ts:58`; viewerScoped; planned: [#6](https://github.com/jonasbove/theta/issues/6) |
 | `PUT /me/experiments/{feature}` | fastify | todo | todo | `session.ts:106`; authenticated; unverified allowed |
 
 #### `backend/src/routes/v1/sessions.ts` (7)
@@ -616,12 +616,12 @@ unverified member may call it, and whether the module is registered only with `T
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
 | `POST /me/password` | fastify | todo | todo | `sessions.ts:685`; authenticated; unverified allowed |
-| `POST /password-resets` | fastify | todo | todo | `sessions.ts:507`; public; unverified allowed |
+| `POST /password-resets` | fastify | todo | todo | `sessions.ts:507`; public; unverified allowed; planned: [#11](https://github.com/jonasbove/theta/issues/11) |
 | `POST /password-resets/redeem` | fastify | todo | todo | `sessions.ts:589`; public; unverified allowed |
-| `GET /sessions` | fastify | todo | todo | `sessions.ts:420`; authenticated |
-| `POST /sessions` | fastify | todo | todo | `sessions.ts:258`; public; unverified allowed |
-| `DELETE /sessions/current` | fastify | todo | todo | `sessions.ts:391`; viewerScoped; unverified allowed |
-| `DELETE /sessions/{id}` | fastify | todo | todo | `sessions.ts:461`; authenticated; unverified allowed |
+| `GET /sessions` | fastify | todo | todo | `sessions.ts:420`; authenticated; planned: [#6](https://github.com/jonasbove/theta/issues/6) |
+| `POST /sessions` | fastify | todo | todo | `sessions.ts:258`; public; unverified allowed; planned: [#10](https://github.com/jonasbove/theta/issues/10) |
+| `DELETE /sessions/current` | fastify | todo | todo | `sessions.ts:391`; viewerScoped; unverified allowed; planned: [#10](https://github.com/jonasbove/theta/issues/10) |
+| `DELETE /sessions/{id}` | fastify | todo | todo | `sessions.ts:461`; authenticated; unverified allowed; planned: [#10](https://github.com/jonasbove/theta/issues/10) |
 
 #### `backend/src/routes/v1/signup-requests.ts` (2)
 
@@ -938,7 +938,7 @@ outside `public`).
 | `conversations.conversations_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
 | `custom_emojis.custom_emojis_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
 | `data_exports.data_exports_own` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `document_folders.document_folders_all` | rust-replay-100% | done (verified by cargo test the_database_itself_refuses_without_the_predicate) | n/a (enforced by Postgres) | ALL; slice 0: read as the Rust viewer; the policy's staff arm is NOT the app rule, see `groups.rs` |
+| `document_folders.document_folders_all` | rust-replay-100% | done (verified by cargo test the_database_itself_refuses_without_the_predicate) | n/a (enforced by Postgres) | ALL; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): read as the Rust viewer; the policy's staff arm is NOT the app rule, see `groups.rs` |
 | `documents.documents_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
 | `effective_memberships.effective_memberships_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
 | `event_editors.event_editors_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
@@ -1076,9 +1076,9 @@ of restating a rule. Row id: `vis:predicate:<name>`.
 | `eventRowSql` | fastify | todo | n/a (server-side rule) | `EventRowColumns` for a string-aliased `events` row in a raw `sql` query; source: `backend/src/db/visibility.ts:508` |
 | `eventVisible` | fastify | todo | n/a (server-side rule) | TRUE when the viewer may OPEN an event — `GET /events/{id}`, its page, its link preview and Open Graph card, its cover; source: `backend/src/db/visibility.ts:721` |
 | `flagInGroupQueue` | fastify | todo | n/a (server-side rule) | WHICH REPORTS ARE IN A GROUP'S QUEUE: those filed under it, and — since an event post belongs to its event (2026-10-07) — every report on a post in an event shared in it; source: `backend/src/db/visibility.ts:1088` |
-| `groupExists` | rust-wired | in progress | n/a (server-side rule) | TRUE when the viewer may OPEN `groupIdColumn`'s group by its id — the shell only: name, description, member count, application questions, the join button; source: `backend/src/db/visibility.ts:152`; slice 0: as SQL in `groups.rs`, null-safe for the anonymous viewer |
-| `groupListed` | rust-wired | in progress | n/a (server-side rule) | TRUE when `groupIdColumn`'s group may be HANDED OUT to the viewer — shown in a listing, a search hit, a suggestion, the bot's directory tool, a facet count, or resolved from a pre-OSO-883 address; source: `backend/src/db/visibility.ts:201`; slice 0: slug refs; the snapshot has no legacy slug, so replay does not exercise the positive case |
-| `groupVisible` | rust-wired | in progress | n/a (server-side rule) | TRUE when `groupIdColumn` names a group the viewer may see; source: `backend/src/db/visibility.ts:123`; slice 0: inline in the folders query |
+| `groupExists` | rust-wired | in progress | n/a (server-side rule) | TRUE when the viewer may OPEN `groupIdColumn`'s group by its id — the shell only: name, description, member count, application questions, the join button; source: `backend/src/db/visibility.ts:152`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): as SQL in `groups.rs`, null-safe for the anonymous viewer |
+| `groupListed` | rust-wired | in progress | n/a (server-side rule) | TRUE when `groupIdColumn`'s group may be HANDED OUT to the viewer — shown in a listing, a search hit, a suggestion, the bot's directory tool, a facet count, or resolved from a pre-OSO-883 address; source: `backend/src/db/visibility.ts:201`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): slug refs; the snapshot has no legacy slug, so replay does not exercise the positive case |
+| `groupVisible` | rust-wired | in progress | n/a (server-side rule) | TRUE when `groupIdColumn` names a group the viewer may see; source: `backend/src/db/visibility.ts:123`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): inline in the folders query |
 | `grouplessEvent` | fastify | todo | n/a (server-side rule) | OSO-1643: the event has no groups (`events.groupless`); source: `backend/src/db/visibility.ts:545` |
 | `grouplessOrganizer` | fastify | todo | n/a (server-side rule) | OSO-1643: the viewer ORGANIZES this groupless event — its author, or a co-organizer (`event_editors`) the organizers have not removed; source: `backend/src/db/visibility.ts:557` |
 | `heldPostVisible` | fastify | todo | n/a (server-side rule) | A post held for review — visible to its AUTHOR and to a MODERATOR, to nobody else, and never a reason to widen the group rule; source: `backend/src/db/visibility.ts:952` |
@@ -1109,7 +1109,7 @@ published as `x-theta-visibility`. Row id: `vis:route:<label>`.
 | `staff` (`STAFF`) | fastify | todo | n/a (server-side rule) | Site staff only; used by /admin/*; 35 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/site-admin.ts` |
 | `signed` (`SIGNED`) | fastify | todo | n/a (server-side rule) | Authorized by a URL signature or upload token, not a session; the guard is a deliberate no-op and the handler verifies; 10 OpenAPI operations; source: `backend/src/http/define-route.ts` |
 | `group:exists` (`groupExists`) | fastify | todo | n/a (server-side rule) | The :ref group's shell must be openable by the viewer, else 404; 44 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/group-scope.ts` |
-| `group:content` (`groupVisible`) | rust-wired | in progress | n/a (server-side rule) | The :ref group's content must be visible to the viewer, else 404; 20 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/group-scope.ts`; slice 0: one of its routes |
+| `group:content` (`groupVisible`) | rust-wired | in progress | n/a (server-side rule) | The :ref group's content must be visible to the viewer, else 404; 20 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/group-scope.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): one of its routes |
 | `group:people` (`groupPeople`) | fastify | todo | n/a (server-side rule) | The people in the :ref group; not readable signed out; 4 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/group-scope.ts` |
 | `app` (`APP_TOKEN`) | fastify | todo | n/a (server-side rule) | A connected app's client-credentials token (scope app), checked by requireAppToken; defineRoute refuses this kind, so its routes are in section 1.2; 0 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/routes/v1/app.ts` |
 
@@ -1119,28 +1119,28 @@ Behaviour that applies across routes and has to exist once in the Rust server. R
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `http:session-resolution` Session resolution: cookie `_t` or `Authorization: Bearer`, the token looked up by its HMAC | rust-wired | in progress | todo | Runs on every request except the App API; sets the viewer every query runs as; SESSION_TTL_DAYS, COOKIE_SECURE, COOKIE_DOMAIN; source: `backend/src/auth/session.ts`, `backend/src/auth/plugin.ts`, `backend/src/auth/tokens.ts`; slice 0: cookie and bearer carriers, key-ring hash (golden vectors), last-seen stamping, tested in `tests/slice0.rs`; proven by replay for one route only |
-| `http:session-cache` Per-process session cache for GET and HEAD | fastify | todo | todo | Live sessions only, THETA_SESSION_CACHE_TTL_MS (5 s default, 0 off), bounded, keyed by token HMAC; writes always ask the database; routes declared freshSession (GET /me) bypass it; source: `backend/src/auth/session-cache.ts`, `backend/src/http/define-route.ts` |
-| `http:client-header-guard` CSRF: cookie-authenticated mutations must carry `X-Theta-Client`, and `Origin`, when sent, must be ours | fastify | todo | todo | No token; bearer requests are exempt; applied inside /api/v1 and on the root; `X-Theta-Upload-Token` is the upload routes' credential; source: `backend/src/http/client-header.ts`, `backend/src/auth/plugin.ts` |
+| `http:session-resolution` Session resolution: cookie `_t` or `Authorization: Bearer`, the token looked up by its HMAC | rust-wired | in progress | todo | Runs on every request except the App API; sets the viewer every query runs as; SESSION_TTL_DAYS, COOKIE_SECURE, COOKIE_DOMAIN; source: `backend/src/auth/session.ts`, `backend/src/auth/plugin.ts`, `backend/src/auth/tokens.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): cookie and bearer carriers, key-ring hash (golden vectors), last-seen stamping, tested in `tests/slice0.rs`; proven by replay for one route only |
+| `http:session-cache` Per-process session cache for GET and HEAD | fastify | todo | todo | Live sessions only, THETA_SESSION_CACHE_TTL_MS (5 s default, 0 off), bounded, keyed by token HMAC; writes always ask the database; routes declared freshSession (GET /me) bypass it; source: `backend/src/auth/session-cache.ts`, `backend/src/http/define-route.ts`; planned: [#9](https://github.com/jonasbove/theta/issues/9) |
+| `http:client-header-guard` CSRF: cookie-authenticated mutations must carry `X-Theta-Client`, and `Origin`, when sent, must be ours | fastify | todo | todo | No token; bearer requests are exempt; applied inside /api/v1 and on the root; `X-Theta-Upload-Token` is the upload routes' credential; source: `backend/src/http/client-header.ts`, `backend/src/auth/plugin.ts`; planned: [#10](https://github.com/jonasbove/theta/issues/10) |
 | `http:cors` CORS: off unless CORS_ORIGINS names origins; then credentials with headers Content-Type, Accept, X-CSRF-Token | fastify | todo | n/a (server-side behaviour) | source: `backend/src/server.ts` |
-| `http:rate-limit` Global rate limit keyed on the viewer (address when anonymous): 429 with Retry-After | fastify | todo | todo | @fastify/rate-limit, per-process store; RATE_LIMIT_ENABLED / MAX / WINDOW_MS; media byte paths counted separately; source: `backend/src/http/rate-limit.ts` |
-| `http:auth-rate-limit` Sign-in and sign-up attempt limits per address and per origin, with proxied fan-out and elastic buckets | fastify | todo | todo | In-memory; RATE_LIMIT_SIGNUP_*; source: `backend/src/auth/rate-limit.ts` |
+| `http:rate-limit` Global rate limit keyed on the viewer (address when anonymous): 429 with Retry-After | fastify | todo | todo | @fastify/rate-limit, per-process store; RATE_LIMIT_ENABLED / MAX / WINDOW_MS; media byte paths counted separately; source: `backend/src/http/rate-limit.ts`; planned: [#9](https://github.com/jonasbove/theta/issues/9) |
+| `http:auth-rate-limit` Sign-in and sign-up attempt limits per address and per origin, with proxied fan-out and elastic buckets | fastify | todo | todo | In-memory; RATE_LIMIT_SIGNUP_*; source: `backend/src/auth/rate-limit.ts`; planned: [#9](https://github.com/jonasbove/theta/issues/9) |
 | `http:password-work-bound` Bound on concurrent password hashing work (argon2id and PBKDF2), with a waiting queue and Retry-After | fastify | todo | todo | source: `backend/src/auth/password-work.ts`, `backend/src/auth/password.ts` |
 | `http:idempotency-keys` `Idempotency-Key` required on creating POSTs; a replay returns the stored resource | fastify | todo | todo | Claim taken in the caller's transaction; minimum length 8; claims purged after 24 h by theta.purge-expired-data; source: `backend/src/http/idempotency.ts`, `backend/src/data/idempotency.ts` |
-| `http:cursor-pagination` Cursor pagination: `?cursor=&limit=` (default 20, max 100), an HMAC-signed opaque cursor bound to a fingerprint of sort and filters | fastify | todo | todo | source: `backend/src/http/cursor.ts` |
+| `http:cursor-pagination` Cursor pagination: `?cursor=&limit=` (default 20, max 100), an HMAC-signed opaque cursor bound to a fingerprint of sort and filters | fastify | todo | todo | source: `backend/src/http/cursor.ts`; planned: [#5](https://github.com/jonasbove/theta/issues/5) |
 | `http:page-pagination` Page pagination: `page` / `per_page` (default 20, max 100) with page meta, kept for the collections that still use it | fastify | todo | todo | source: `backend/src/http/pagination.ts` |
-| `http:envelope` Response envelope `{ data, meta }` with `meta.requestId`, page info and `meta.pollAfterMs` | rust-wired | in progress | todo | source: `backend/src/http/envelope.ts`; slice 0: `data` + `meta.requestId`; no `page`, no `pollAfterMs` |
+| `http:envelope` Response envelope `{ data, meta }` with `meta.requestId`, page info and `meta.pollAfterMs` | rust-wired | in progress | todo | source: `backend/src/http/envelope.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `data` + `meta.requestId`; no `page`, no `pollAfterMs` |
 | `http:if-changed-polling` Pollable reads: `?ifChanged=<state>` answers `unchanged` when nothing the document renders has moved | fastify | todo | todo | State tokens also expire with signed media URLs; source: `backend/src/http/state.ts` |
-| `http:adaptive-poll-floor` Adaptive poll floor: `meta.pollAfterMs` raised in steps as the process gets busier | fastify | todo | todo | THETA_POLL_FLOOR_ADAPTIVE; measured from Node's event-loop utilization, so the Rust server needs its own load signal; source: `backend/src/http/adaptive-poll-floor.ts`, `backend/src/http/envelope.ts` |
-| `http:problem-catalogue` Error envelope and problem catalogue for /api/v1: `{ error: { code, message, fields }, meta: { requestId } }` | rust-wired | in progress | todo | `code` is the contract; messages are localized; source: `backend/src/http/problems.ts`; slice 0: `notFound` only |
+| `http:adaptive-poll-floor` Adaptive poll floor: `meta.pollAfterMs` raised in steps as the process gets busier | fastify | todo | todo | THETA_POLL_FLOOR_ADAPTIVE; measured from Node's event-loop utilization, so the Rust server needs its own load signal; source: `backend/src/http/adaptive-poll-floor.ts`, `backend/src/http/envelope.ts`; planned: [#9](https://github.com/jonasbove/theta/issues/9) |
+| `http:problem-catalogue` Error envelope and problem catalogue for /api/v1: `{ error: { code, message, fields }, meta: { requestId } }` | rust-wired | in progress | todo | `code` is the contract; messages are localized; source: `backend/src/http/problems.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `notFound` only |
 | `http:root-error-shape` Error shape outside /api/v1: `{ error, errors, error_code }` | fastify | todo | todo | source: `backend/src/http/errors.ts` |
-| `http:locale` Request language: the account's `locale`, else the `theta_locale` cookie, else Danish (da, en, kl) | rust-wired | in progress | todo | No Accept-Language negotiation; read lazily when a message is rendered; source: `backend/src/http/locale.ts`, `backend/src/lib/i18n.ts`, `backend/src/messages/shared.ts`; slice 0: account, then `theta_locale` cookie, then Danish; one message ported |
-| `http:request-ids` Request ids `req_<base64url of 9 random bytes>`, echoed in `meta.requestId` and logs | rust-wired | in progress | n/a (server-side behaviour) | source: `backend/src/server.ts`; slice 0: generated per request; not yet written to a request log |
+| `http:locale` Request language: the account's `locale`, else the `theta_locale` cookie, else Danish (da, en, kl) | rust-wired | in progress | todo | No Accept-Language negotiation; read lazily when a message is rendered; source: `backend/src/http/locale.ts`, `backend/src/lib/i18n.ts`, `backend/src/messages/shared.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): account, then `theta_locale` cookie, then Danish; one message ported |
+| `http:request-ids` Request ids `req_<base64url of 9 random bytes>`, echoed in `meta.requestId` and logs | rust-wired | in progress | n/a (server-side behaviour) | source: `backend/src/server.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): generated per request; not yet written to a request log |
 | `http:read-replica-fallback` GET and HEAD handler bodies run on the read replica when one is configured, and rerun on the primary if they turn out to write or the replica fails | fastify | todo | n/a (server-side behaviour) | source: `backend/src/data/context.ts`, `backend/src/auth/plugin.ts`, `backend/src/db/client.ts` |
-| `http:rls-viewer-guc` RLS contract: every request transaction sets `app.user_id` with SET LOCAL semantics (safe under transaction pooling) | rust-replay-100% | done (verified by cargo test the_viewer_does_not_outlive_its_transaction) | n/a (server-side behaviour) | source: `backend/src/db/rls.ts`, `backend/src/data/context.ts`; slice 0: `theta-server/src/db.rs` (`ViewerTx`); refuses a role that bypasses RLS |
-| `http:route-guard` Route guard: every /api/v1 route must carry a visibility declaration, checked at boot | rust-wired | in progress | n/a (server-side behaviour) | source: `backend/src/http/define-route.ts`; slice 0: the `group:content` guard for one route |
+| `http:rls-viewer-guc` RLS contract: every request transaction sets `app.user_id` with SET LOCAL semantics (safe under transaction pooling) | rust-replay-100% | done (verified by cargo test the_viewer_does_not_outlive_its_transaction) | n/a (server-side behaviour) | source: `backend/src/db/rls.ts`, `backend/src/data/context.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `theta-server/src/db.rs` (`ViewerTx`); refuses a role that bypasses RLS |
+| `http:route-guard` Route guard: every /api/v1 route must carry a visibility declaration, checked at boot | rust-wired | in progress | n/a (server-side behaviour) | source: `backend/src/http/define-route.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): the `group:content` guard for one route |
 | `http:verification-write-gate` Mandatory-verification write gate: writes by an unverified signed-in account are refused once the date is reached, unless the route allows unverified | fastify | todo | todo | THETA_VERIFICATION_REQUIRED_FROM; published as x-theta-unverified; source: `backend/src/http/define-route.ts`, `backend/src/modules/verification/policy.ts` |
-| `http:group-ref` `{ref}` path parameter: a group addressed by id or by slug | rust-wired | in progress | todo | source: `backend/src/modules/groups/ref.ts`, `backend/src/http/group-scope.ts`; slice 0: `parse_group_ref` and the access row's columns the content rule reads |
+| `http:group-ref` `{ref}` path parameter: a group addressed by id or by slug | rust-wired | in progress | todo | source: `backend/src/modules/groups/ref.ts`, `backend/src/http/group-scope.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `parse_group_ref` and the access row's columns the content rule reads |
 | `http:legacy-id-shim` Legacy id shim: pre-0076 ids in path parameters mapped to current ids before validation | fastify | todo | todo | Transitional upstream (to be removed by OSO-885); decide whether the port carries it; source: `backend/src/http/legacy-ids.ts`, `backend/src/data/legacy-ids.ts` |
 | `http:nul-byte-guard` NUL-byte guard: a request with a NUL byte in its url, params or body is refused before it reaches the driver | fastify | todo | n/a (server-side behaviour) | source: `backend/src/http/nul.ts` |
 | `http:trust-proxy` Trusted proxy hops for the client address (TRUST_PROXY) | fastify | todo | n/a (server-side behaviour) | source: `backend/src/auth/trust-proxy.ts`, `backend/src/auth/ip.ts` |
@@ -1149,9 +1149,9 @@ Behaviour that applies across routes and has to exist once in the Rust server. R
 | `http:serialization` Wire serialization conventions: public ids, avatar templates, media URLs signed per viewer | fastify | todo | todo | source: `backend/src/http/serialize.ts`, `backend/src/data/public-ids.ts`, `backend/src/modules/media/sign-url.ts` |
 | `http:markdown-rendering` Post and message bodies: markdown-it rendering and sanitize-html, mentions, body blocks | fastify | todo | todo | The rendered HTML is part of responses, so the Rust renderer has to match byte for byte to pass replay; source: `backend/src/lib/markdown.ts`, `backend/src/lib/body-blocks.ts`, `backend/src/modules/content/mentions.ts` |
 | `http:dm-encryption` DM bodies encrypted at rest with per-conversation data keys wrapped by a KEK (OpenBao or local) | fastify | todo | n/a (server-side behaviour) | source: `backend/src/crypto/dm/cipher.ts`, `backend/src/crypto/dm/keys.ts`, `backend/src/crypto/dm/kek.ts` |
-| `http:master-key-ring` Master key ring: one HKDF-SHA256 key per purpose (session tokens, cursors, media URLs, ...) with a key id on everything signed (THETA_MASTER_KEYS, THETA_ACTIVE_KEY_ID) | rust-wired | in progress | n/a (server-side behaviour) | source: `backend/src/crypto/key-ring.ts`, `backend/src/crypto/keys.ts`; slice 0: the `token-hash` purpose only |
-| `http:password-hashing` Password verification: argon2id, plus PBKDF2 for migrated hashes, with a dummy verification for unknown addresses | fastify | todo | n/a (server-side behaviour) | source: `backend/src/auth/password.ts` |
-| `http:after-commit-enqueue` Job enqueue tied to the request transaction: enqueueInTx writes the pg-boss row in the caller's transaction, afterCommit sends once it has committed | fastify | todo | n/a (server-side behaviour) | source: `backend/src/modules/notifications/queue.ts`, `backend/src/db/after-commit.ts`, `backend/src/db/pgboss-tx.ts` |
+| `http:master-key-ring` Master key ring: one HKDF-SHA256 key per purpose (session tokens, cursors, media URLs, ...) with a key id on everything signed (THETA_MASTER_KEYS, THETA_ACTIVE_KEY_ID) | rust-wired | in progress | n/a (server-side behaviour) | source: `backend/src/crypto/key-ring.ts`, `backend/src/crypto/keys.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): the `token-hash` purpose only |
+| `http:password-hashing` Password verification: argon2id, plus PBKDF2 for migrated hashes, with a dummy verification for unknown addresses | fastify | todo | n/a (server-side behaviour) | source: `backend/src/auth/password.ts`; planned: [#10](https://github.com/jonasbove/theta/issues/10) |
+| `http:after-commit-enqueue` Job enqueue tied to the request transaction: enqueueInTx writes the pg-boss row in the caller's transaction, afterCommit sends once it has committed | fastify | todo | n/a (server-side behaviour) | source: `backend/src/modules/notifications/queue.ts`, `backend/src/db/after-commit.ts`, `backend/src/db/pgboss-tx.ts`; planned: [#11](https://github.com/jonasbove/theta/issues/11) |
 
 ## 5. Frontend
 
@@ -1209,7 +1209,7 @@ slice that ports the page (`ops` in overrides.json).
 | `/grupper/[slug]/admin/statistik` | todo |  | source: `next-app/app/grupper/[slug]/admin/statistik/page.tsx` |
 | `/grupper/[slug]/admin/undergrupper` | todo |  | source: `next-app/app/grupper/[slug]/admin/undergrupper/page.tsx` |
 | `/grupper/[slug]/begivenheder` | todo |  | source: `next-app/app/grupper/[slug]/begivenheder/page.tsx` |
-| `/grupper/[slug]/dokumenter` | todo |  | source: `next-app/app/grupper/[slug]/dokumenter/page.tsx` |
+| `/grupper/[slug]/dokumenter` | in progress |  | source: `next-app/app/grupper/[slug]/dokumenter/page.tsx`; egui skeleton: folders view only ([#2](https://github.com/jonasbove/theta/issues/2)); files in [#8](https://github.com/jonasbove/theta/issues/8) |
 | `/grupper/[slug]/dokumenter/[id]` | todo |  | source: `next-app/app/grupper/[slug]/dokumenter/[id]/page.tsx` |
 | `/grupper/[slug]/emojis` | todo |  | source: `next-app/app/grupper/[slug]/emojis/page.tsx` |
 | `/grupper/[slug]/inviter` | todo |  | source: `next-app/app/grupper/[slug]/inviter/page.tsx` |
@@ -1240,7 +1240,7 @@ slice that ports the page (`ops` in overrides.json).
 | `/inviter/nyt-link` | todo |  | source: `next-app/app/inviter/nyt-link/page.tsx` |
 | `/kort/naal` | todo |  | source: `next-app/app/kort/naal/page.tsx` |
 | `/kort/punkt` | todo |  | source: `next-app/app/kort/punkt/page.tsx` |
-| `/login` | in progress |  | source: `next-app/app/login/page.tsx`; egui skeleton: `theta-egui/src/screens/login.rs` |
+| `/login` | in progress |  | source: `next-app/app/login/page.tsx`; egui skeleton: `theta-egui/src/screens/login.rs`; [#2](https://github.com/jonasbove/theta/issues/2), then [#10](https://github.com/jonasbove/theta/issues/10) and [#13](https://github.com/jonasbove/theta/issues/13) |
 | `/login/forgot-password` | todo |  | source: `next-app/app/login/forgot-password/page.tsx` |
 | `/login/kode` | todo |  | source: `next-app/app/login/kode/page.tsx` |
 | `/login/link/[token]` | todo |  | source: `next-app/app/login/link/[token]/page.tsx` |
@@ -1272,10 +1272,10 @@ User-facing behaviour that is not one page. Row id: the code-formatted id in the
 
 | Page/flow | egui status | Backend operations used | Notes |
 | --- | --- | --- | --- |
-| `flow:login-password` Sign in with e-mail and password | in progress | `POST /sessions` | source: `next-app/app/login/log-ind/page.tsx`, `next-app/lib/api/session.ts`; egui skeleton: login screen, built for desktop and wasm32; not yet driven by a UI test |
+| `flow:login-password` Sign in with e-mail and password | in progress | `POST /sessions` | source: `next-app/app/login/log-ind/page.tsx`, `next-app/lib/api/session.ts`; egui skeleton: login screen, built for desktop and wasm32; not yet driven by a UI test; [#2](https://github.com/jonasbove/theta/issues/2), then [#10](https://github.com/jonasbove/theta/issues/10) and [#13](https://github.com/jonasbove/theta/issues/13) |
 | `flow:login-code` Sign in with a six-digit code from a mail | todo | `POST /login-codes`, `POST /login-codes/redeem` | source: `next-app/app/login/kode/page.tsx`, `next-app/app/login/CodeBoxes.tsx`, `next-app/lib/api/session.ts` |
 | `flow:login-link` Sign in from a mailed link | todo |  | The operation is POST /login-links/redeem by name; its call site was not traced; source: `next-app/app/login/link/[token]/page.tsx` |
-| `flow:logout` Sign out | in progress | `DELETE /sessions/current` | source: `next-app/lib/hooks/useLogout.ts`, `next-app/lib/api/session.ts`; egui skeleton |
+| `flow:logout` Sign out | in progress | `DELETE /sessions/current` | source: `next-app/lib/hooks/useLogout.ts`, `next-app/lib/api/session.ts`; egui skeleton; [#2](https://github.com/jonasbove/theta/issues/2), then [#10](https://github.com/jonasbove/theta/issues/10) and [#13](https://github.com/jonasbove/theta/issues/13) |
 | `flow:signup` Create an account: request, code, activation and activation resend | todo | `POST /signup-requests`, `POST /signup-requests/redeem-code`, `POST /registrations`, `POST /registrations/activate`, `POST /registrations/activation-status`, `POST /registrations/activation-resend` | source: `next-app/app/login/opret-konto/page.tsx`, `next-app/app/login/opret-konto/[token]/page.tsx`, `next-app/app/u/activate-account/[token]/page.tsx`, `next-app/lib/api/session.ts` |
 | `flow:password-reset` Forgotten password: request and redeem | todo | `POST /password-resets`, `POST /password-resets/redeem` | source: `next-app/app/login/forgot-password/page.tsx`, `next-app/app/u/password-reset/[token]/page.tsx`, `next-app/lib/api/session.ts` |
 | `flow:invite-acceptance` Accept an invitation: e-mail invite, group link, personal link, conversation link | todo | `GET /invites/token/{token}`, `GET /invite-links/token/{token}`, `POST /invite-links/token/{token}/join`, `GET /personal-invite-links/token/{token}`, `GET /conversation-invite-links/token/{token}`, `POST /conversation-invite-links/token/{token}/join` | Operations found by a direct grep of the cited files; accept, decline and the registration variants were not traced; source: `next-app/app/invitationer/[token]/page.tsx`, `next-app/app/invitationer/link/[token]/page.tsx`, `next-app/app/invitationer/personlig/[token]/page.tsx`, `next-app/app/invitationer/samtale/[token]/page.tsx`, `next-app/app/login/opret-konto/page.tsx`, `next-app/lib/api/session.ts` |

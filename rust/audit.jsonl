@@ -1,0 +1,2 @@
+{"time":"2026-12-07T14:18:19Z","command":"app wire","change":"wire","unit":"theta-server","crate_dir":"rust/crates/theta-server","skipped_gate":true,"routes":["GET /api/v1/groups/{ref}/documents/folders"],"version":"5.2.0","commit":"1baff45aafa6f169f288817b3ab1b350a028cff8"}
+{"time":"2026-12-07T14:22:00Z","command":"app wire","change":"wire","unit":"theta-server","crate_dir":"rust/crates/theta-server","skipped_gate":true,"routes":["/api/v1/groups/{ref}/documents/folders"],"version":"5.2.0","commit":"1baff45aafa6f169f288817b3ab1b350a028cff8"}

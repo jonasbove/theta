@@ -8,8 +8,9 @@ which gate proved each one.
 
 Baseline: upstream `v2026.12.01` (`1baff45`). `main` on the fork stays a clean
 mirror of upstream; everything here lives on `rust-port`, in new top-level
-paths (`rust/`, `PARITY.md`, this file, `.github/workflows/rust-port.yml`). No
-upstream file is edited.
+paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
+`docs/rust-port.md`, `docs/adr/`, `docs/agents/`, `docs/handoffs/`,
+`.github/workflows/rust-port.yml`). No upstream file is edited.
 
 ## Architecture
 
@@ -118,16 +119,45 @@ cache are switched off (both are per-process memory), routes that call third
 parties are not requested, and the `pgboss` schema is not dumped. Those have
 their own rows in `PARITY.md`.
 
+## Working method
+
+Two toolsets, each for what it is good at. [Rust Anything](https://rustanything.ai)
+proves behaviour: it records the original and replays a build against the
+recording. [Matt Pocock's skills](https://github.com/mattpocock/skills)
+(`.claude/skills/`, MIT) shape the work around that proof. Setup is in
+[`CLAUDE.md`](../CLAUDE.md) and `docs/agents/`: issues are GitHub Issues on
+`jonasbove/theta` (always `--repo jonasbove/theta`), the five default triage
+labels, one `GLOSSARY.md` and ADRs in `docs/adr/`.
+
+| Skill | Where it is used in the port |
+| --- | --- |
+| `domain-modeling` | [`GLOSSARY.md`](../GLOSSARY.md) holds Theta's domain words (group, membership, viewer, shell, content, the rules of visibility) and the port's own (front door, wired route, fallback, slice, recording, replay, canary). [`docs/adr/`](adr/) holds the decisions: the strangler front door, reusing Fastify's session and RLS viewer, Drizzle as the only migration owner, the wasm-first egui client, parity by gates. A new term or a hard-to-reverse decision is written down when it is settled, not afterwards. |
+| `to-spec`, then `to-tickets` | The port's spec is [issue #1](https://github.com/jonasbove/theta/issues/1). `PARITY.md` rows are cut into tracer-bullet tickets, one issue per slice, each a sub-issue of the spec with its blocking edges. **Every ticket's acceptance criteria are the gates**: canary, `app replay` at 100% with its routes no longer falling back, the contract test and `pnpm contract:check`, `cargo fmt`/`clippy`/`test` and the wasm build, the ledger updated; plus negative visibility tests wherever a viewer could see something they should not. `PARITY.md` rows link to their issue. |
+| `tdd` with `implement` / `implement-spec` | A slice is red, green, refactor. The red tests exist before any Rust does: the recorded cases the route still answers by fallback, and the negative visibility and RLS tests written for the slice. Wire the route and the replay goes red wherever Rust differs from the original; make it green; then refactor under it. |
+| `codebase-design` | The seams of `theta-server`: deep modules with small interfaces (who is asking; a transaction as this viewer; one module per domain area with its SQL and rules; the wire envelope). |
+| `diagnosing-bugs` | A replay mismatch. The report names the case, the field and the first differing byte; `app replay --case <name>` is the fast loop. Slice 0's examples: the original stamps `users.updated_at` with `last_seen_at` (found by the database dump, invisible in the response), and Fastify's router answers an over-long path parameter with a 414 before any handler runs. |
+| `code-review` | On every slice, against its issue, on both axes: Standards (this repository's conventions, the ADRs, the glossary) and Spec (the issue's acceptance criteria), by two fresh sub-agents. The findings and what was done about each go on the issue or pull request. |
+| `pr` | Pull-request bodies on the fork (they still end with the Claude Code attribution line). |
+| `triage` | New issues on the fork: `needs-triage` until they are a ticket with gates (`ready-for-agent`) or a decision for the owner (`ready-for-human`). |
+| `improve-codebase-architecture`, `grilling` | Between waves: before cutting the next set of tickets, and when a decision needs the owner. |
+| `handoff` | Every run ends with `docs/handoffs/run-N.md`: what is true now, what to check before trusting it, and what to do next. It points at issues, ADRs and commits instead of repeating them. |
+
+The order of work is the tracker's: the next slice is any open ticket under the
+spec whose blockers are all closed.
+
 ## Porting a slice
 
-1. Pick rows in `PARITY.md`; make sure the recording exercises them (add cases
-   to `gen-inputs.mjs` and re-record if not; the canary must stay at 100%).
+1. Take the next unblocked ticket. Make sure the recording exercises its rows
+   (add cases to `gen-inputs.mjs` and re-record if not; the canary must stay at
+   100%). Those cases, and the negative tests you write now, are the red tests.
 2. Port into `theta-server`, with tests. Visibility-sensitive code needs
    negative tests: who must NOT see it.
 3. Wire the route in `rust/app` and replay. 100% passed, lower fallback rate.
 4. Add the contract test for the operation.
-5. Set the rows in `rust/scripts/parity/overrides.json`, regenerate
-   `PARITY.md`, commit the new `replay-report.md` with it.
+5. Set the rows in `rust/scripts/parity/overrides.json` (with the issue link),
+   regenerate `PARITY.md`, commit the new `replay-report.md` with it.
+6. Run `code-review` against the ticket, act on the findings, record them on
+   the issue, and close it.
 
 `RUST_ANYTHING_UNIT_THETA_SERVER=original` sends every wired route back to
 Fastify without a rebuild.

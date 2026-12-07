@@ -1,0 +1,181 @@
+# Theta
+
+Theta is a platform where communities gather in groups around posts, events, documents and messages. This glossary holds the words the code and the people use for that domain, and, in its second half, the words of the port from the TypeScript backend to Rust.
+
+## Language
+
+### People
+
+**Viewer**:
+The person a request is answered for: a signed-in account, or the **Anonymous viewer**. Every read is decided for a viewer, never for "the user" in general.
+_Avoid_: current user, caller, principal
+
+**Anonymous viewer**:
+The **Viewer** of a request that carries no valid **Session**. It sees what a stranger on the internet may see.
+_Avoid_: guest, logged-out user
+
+**Platform staff**:
+An account that is a site admin or a site moderator. Staff may open a **Group**'s **Shell** but are not thereby members of it.
+_Avoid_: superuser, admin (unqualified)
+
+**Verification**:
+Proof that an account belongs to a real person: by MitID, by Theta itself, or because the account is a bot.
+_Avoid_: validation, KYC
+
+### Groups
+
+**Group**:
+A community with members, where posts, events, documents and a chat live.
+_Avoid_: community, forum, category
+
+**Privacy level**:
+How closed a **Group** is: public (anyone reads its **Content**), private (only members do) or secret (private, and also left out of lists and search).
+_Avoid_: visibility (that word is for the rules below), hidden group
+
+**Sub-group**:
+A **Group** that has a parent **Group**.
+_Avoid_: child group, channel
+
+**Audience**:
+Who a **Sub-group** is for: open to anyone, or members-only, meaning only members of its parent may open or join it.
+_Avoid_: scope, access level
+
+**Membership**:
+One person's relation to one **Group**, with a status (active, pending, invited, banned, expelled) and a role (member, moderator, admin).
+_Avoid_: subscription, follower
+
+**Effective membership**:
+The **Membership** a person has in a **Group** once inheritance is counted: their own active one, or the admin role they hold over a **Sub-group** because they administer its parent.
+_Avoid_: implicit membership
+
+### Visibility
+
+**Shell**:
+What a **Group** shows to someone who is not in it: its name, description, rules and how to join. A private or secret group's shell is readable by a stranger who has its address.
+_Avoid_: group page, public profile, metadata
+
+**Content**:
+Everything inside a **Group** beneath its **Shell**: posts, comments, members, documents, media.
+_Avoid_: data, resources
+
+**Page rule**:
+The rule for reading a **Shell**: the group exists and, if it is a members-only **Sub-group**, the **Viewer** is inside it or its parent, or is **Platform staff**.
+_Avoid_: exists rule, shell rule
+
+**Content rule**:
+The rule for reading **Content**: the group is public and its **Audience** admits the **Viewer**, or the viewer has an **Effective membership**. Platform staff get no exception.
+_Avoid_: visible rule, read permission
+
+**Listed rule**:
+The rule for a **Group** appearing in a list or resolving by its slug: it is not secret, or the **Viewer** is in it.
+_Avoid_: discoverable, searchable
+
+**Denied read**:
+A read the **Viewer** may not make. It is answered exactly as if the thing did not exist, so the answer cannot reveal that it does.
+_Avoid_: forbidden, 403
+
+### What groups hold
+
+**Post**:
+Something a person publishes in a **Group** or on an **Event**.
+_Avoid_: topic, thread, article
+
+**Comment**:
+A reply under a **Post**.
+_Avoid_: reply post, response
+
+**Broadcast**:
+A **Post** a parent **Group** sends into its **Sub-groups**.
+_Avoid_: announcement, cross-post
+
+**Event**:
+A gathering with a time and place, hosted by one or more **Groups** or by a person.
+_Avoid_: meeting, calendar entry
+
+**RSVP**:
+A person's answer to an **Event**: going, interested, not going, or a request to attend that awaits an answer.
+_Avoid_: attendance, signup (an event signup is a separate thing: joining Theta through an event)
+
+**Document**:
+A file a member has put on a **Group**'s shelf, with a title.
+_Avoid_: attachment (a file attached to a post), upload (the stored bytes behind either)
+
+**Document folder**:
+A named place on a **Group**'s document shelf that holds **Documents**; one level, and it may be empty.
+_Avoid_: directory, category
+
+**Conversation**:
+A private exchange of **Messages** between people, outside any group.
+_Avoid_: DM thread, chat (the chat is a group's own conversation)
+
+**Message**:
+One entry in a **Conversation** or in a **Group**'s chat.
+_Avoid_: DM, chat post
+
+**Notification**:
+A note to one person that something concerning them happened.
+_Avoid_: alert, activity
+
+### Signing in
+
+**Session**:
+A person's signed-in state on one device, which they can list and revoke.
+_Avoid_: login, token
+
+**Carrier**:
+How a request presents its **Session**: the browser's cookie, or the app's bearer header. One session, either carrier.
+_Avoid_: auth method, credential type
+
+### The port
+
+**Original**:
+The Fastify/TypeScript backend as it is upstream. It is the specification the port is held to.
+_Avoid_: legacy, old backend, TS server
+
+**Front door**:
+The Rust process that owns the listening port, answers the **Wired routes** itself and passes every other request to the **Original**.
+_Avoid_: proxy, gateway, router
+
+**Wired route**:
+A route the **Front door** answers with Rust code instead of passing on.
+_Avoid_: ported endpoint, migrated route
+
+**Fallback**:
+A request the **Front door** passed to the **Original**, because its route is not wired or because the Rust code declined it.
+_Avoid_: passthrough, miss
+
+**Slice**:
+One unit of the port: a set of **Parity rows** moved to Rust together, proven by the **Gates**, and small enough for one working session.
+_Avoid_: milestone, phase, batch
+
+**Recording**:
+What the **Original** answered, sent and stored for a fixed list of requests against the **Snapshot**.
+_Avoid_: fixtures, golden files, traces
+
+**Case**:
+One request in a **Recording**, with the answer, the outbound mail and the database change that belong to it.
+_Avoid_: test, sample
+
+**Replay**:
+Sending a **Recording**'s requests to a build and comparing every **Case**. The port's main proof.
+_Avoid_: regression run, diff test
+
+**Canary**:
+A **Replay** of the **Original** against its own **Recording**. If it fails, the recording is stale and no other result means anything.
+_Avoid_: baseline run, self-test
+
+**Snapshot**:
+The fixed database a **Recording** was made against: the seed's made-up people and groups plus the **Personas**' sessions.
+_Avoid_: seed, dump, test database
+
+**Persona**:
+A made-up person in the **Snapshot**, chosen for where they stand: a member, a stranger, a parent group's member, **Platform staff**.
+_Avoid_: test user, actor
+
+**Parity row**:
+One thing to port, as a line in `PARITY.md`: an operation, a job, a side effect, a rule, a page.
+_Avoid_: task, checklist item
+
+**Gate**:
+A command whose passing proves something about a **Slice**. A row is done only when a named gate says so.
+_Avoid_: check, test suite
