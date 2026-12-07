@@ -26,6 +26,7 @@ pub mod messages;
 pub mod notification_catalogue;
 pub mod openapi;
 pub mod paging;
+pub mod places;
 pub mod problem;
 pub mod request;
 pub mod session;

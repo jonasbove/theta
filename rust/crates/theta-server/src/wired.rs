@@ -36,7 +36,7 @@ use axum::response::Response;
 use crate::openapi::{Document, Operation, Param};
 use crate::request::{self, Caller, Incoming};
 use crate::session::Freshness;
-use crate::{AppState, Error, discovery, documents, group_rules, groups};
+use crate::{AppState, Error, discovery, documents, group_rules, groups, places};
 use std::net::IpAddr;
 
 /// One wired route, as its author writes it.
@@ -107,6 +107,14 @@ pub static WIRED: &[Wired] = &[
                 // The schema admits one value, `true`: present is on.
                 call.query("public").is_some(),
             ))
+        },
+    },
+    Wired {
+        method: Method::GET,
+        path: "/places/areas/{token}/shape",
+        freshness: Freshness::MayBeCached,
+        handler: |state, call, caller| {
+            Box::pin(places::get_shape(caller, call.path("token")))
         },
     },
 ];
