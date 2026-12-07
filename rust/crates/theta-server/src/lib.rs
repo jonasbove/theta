@@ -13,6 +13,7 @@
 pub mod config;
 pub mod crypto;
 pub mod db;
+pub mod dm_crypto;
 pub mod documents;
 pub mod groups;
 pub mod http;

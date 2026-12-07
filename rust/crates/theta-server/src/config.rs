@@ -61,7 +61,7 @@ impl Config {
     }
 }
 
-fn is_loopback(host: &str) -> bool {
+pub(crate) fn is_loopback(host: &str) -> bool {
     let h = host.trim().to_ascii_lowercase();
     let h = h.trim_start_matches('[').trim_end_matches(']');
     if h == "localhost" {
