@@ -62,7 +62,7 @@ pub fn parse_group_ref(raw: &str) -> Option<GroupRef> {
 
 /// `String.prototype.trim`: Unicode White_Space plus U+FEFF, minus U+0085
 /// (which Rust counts as whitespace and JavaScript does not).
-fn js_trim(s: &str) -> &str {
+pub(crate) fn js_trim(s: &str) -> &str {
     s.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}')
 }
 
@@ -362,8 +362,11 @@ fn access_query(selector: &str) -> String {
     )
 }
 
-/// `loadGroupAccessByRef`.
-async fn load_access(tx: &mut ViewerTx, group: &GroupRef) -> Result<Option<GroupAccess>, Error> {
+/// `loadGroupAccessByRef`. A `{ref}` in a PATH goes through [`open`]
+/// (the legacy-id shim, then the rule); a ref in a QUERY (`?parent=`,
+/// `resolveParentFilter`) reaches the original's repository directly, without
+/// the shim (`backend/src/http/legacy-ids.ts`: paths only), so it calls this.
+pub(crate) async fn load_access(tx: &mut ViewerTx, group: &GroupRef) -> Result<Option<GroupAccess>, Error> {
     let viewer = tx.viewer();
     let row = match group {
         GroupRef::Id(id) => {

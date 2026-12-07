@@ -14,6 +14,7 @@ pub mod body;
 pub mod config;
 pub mod crypto;
 pub mod db;
+pub mod discovery;
 pub mod dm_crypto;
 pub mod documents;
 pub mod group_rules;
