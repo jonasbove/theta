@@ -78,167 +78,167 @@ unverified member may call it, and whether the module is registered only with `T
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /admin/calls` | fastify | todo | todo | `routes.ts:588`; staff; internal; experiment calls |
-| `GET /calls/{id}` | fastify | todo | todo | `routes.ts:328`; authenticated; beta; experiment calls |
-| `POST /calls/{id}/answer` | fastify | todo | todo | `routes.ts:388`; authenticated; beta; experiment calls |
-| `POST /calls/{id}/cancel` | fastify | todo | todo | `routes.ts:471`; authenticated; beta; experiment calls |
-| `POST /calls/{id}/decline` | fastify | todo | todo | `routes.ts:438`; authenticated; beta; experiment calls |
-| `POST /calls/{id}/feedback` | fastify | todo | todo | `routes.ts:563`; authenticated; beta; experiment calls |
-| `POST /calls/{id}/join` | fastify | todo | todo | `routes.ts:506`; authenticated; beta; experiment calls |
-| `POST /calls/{id}/stats` | fastify | todo | todo | `routes.ts:541`; authenticated; beta; experiment calls |
-| `POST /conversations/{id}/calls` | fastify | todo | todo | `routes.ts:247`; authenticated; beta; experiment calls |
-| `GET /me/incoming-call` | fastify | todo | todo | `routes.ts:359`; authenticated; beta; experiment calls |
+| `GET /admin/calls` | fastify | todo | todo | `routes.ts:588`; staff; internal; experiment calls; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `GET /calls/{id}` | fastify | todo | todo | `routes.ts:328`; authenticated; beta; experiment calls; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `POST /calls/{id}/answer` | fastify | todo | todo | `routes.ts:388`; authenticated; beta; experiment calls; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `POST /calls/{id}/cancel` | fastify | todo | todo | `routes.ts:471`; authenticated; beta; experiment calls; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `POST /calls/{id}/decline` | fastify | todo | todo | `routes.ts:438`; authenticated; beta; experiment calls; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `POST /calls/{id}/feedback` | fastify | todo | todo | `routes.ts:563`; authenticated; beta; experiment calls; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `POST /calls/{id}/join` | fastify | todo | todo | `routes.ts:506`; authenticated; beta; experiment calls; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `POST /calls/{id}/stats` | fastify | todo | todo | `routes.ts:541`; authenticated; beta; experiment calls; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `POST /conversations/{id}/calls` | fastify | todo | todo | `routes.ts:247`; authenticated; beta; experiment calls; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `GET /me/incoming-call` | fastify | todo | todo | `routes.ts:359`; authenticated; beta; experiment calls; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
 
 #### `backend/src/experiments/messenger-import/routes.ts` (11)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /groups/{ref}/messenger-import` | fastify | todo | todo | `routes.ts:180`; group:exists; experiment messenger-import |
-| `POST /groups/{ref}/messenger-import` | fastify | todo | todo | `routes.ts:204`; group:exists; experiment messenger-import |
-| `GET /messenger-claims/{token}` | fastify | todo | todo | `routes.ts:519`; public; experiment messenger-import |
-| `POST /messenger-claims/{token}` | fastify | todo | todo | `routes.ts:539`; authenticated; experiment messenger-import |
-| `POST /messenger-claims/{token}/registrations` | fastify | todo | todo | `routes.ts:564`; public; unverified allowed; experiment messenger-import |
-| `DELETE /messenger-imports/{id}` | fastify | todo | todo | `routes.ts:487`; authenticated; experiment messenger-import |
-| `PUT /messenger-imports/{id}/authors/{authorId}` | fastify | todo | todo | `routes.ts:363`; authenticated; experiment messenger-import |
-| `POST /messenger-imports/{id}/authors/{authorId}/link` | fastify | todo | todo | `routes.ts:408`; authenticated; experiment messenger-import |
-| `POST /messenger-imports/{id}/commit` | fastify | todo | todo | `routes.ts:438`; authenticated; experiment messenger-import |
-| `PUT /messenger-imports/{id}/items` | fastify | todo | todo | `routes.ts:262`; authenticated; experiment messenger-import |
-| `PUT /messenger-imports/{id}/media` | fastify | todo | todo | `routes.ts:311`; authenticated; experiment messenger-import |
+| `GET /groups/{ref}/messenger-import` | fastify | todo | todo | `routes.ts:180`; group:exists; experiment messenger-import; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `POST /groups/{ref}/messenger-import` | fastify | todo | todo | `routes.ts:204`; group:exists; experiment messenger-import; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `GET /messenger-claims/{token}` | fastify | todo | todo | `routes.ts:519`; public; experiment messenger-import; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `POST /messenger-claims/{token}` | fastify | todo | todo | `routes.ts:539`; authenticated; experiment messenger-import; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `POST /messenger-claims/{token}/registrations` | fastify | todo | todo | `routes.ts:564`; public; unverified allowed; experiment messenger-import; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `DELETE /messenger-imports/{id}` | fastify | todo | todo | `routes.ts:487`; authenticated; experiment messenger-import; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `PUT /messenger-imports/{id}/authors/{authorId}` | fastify | todo | todo | `routes.ts:363`; authenticated; experiment messenger-import; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `POST /messenger-imports/{id}/authors/{authorId}/link` | fastify | todo | todo | `routes.ts:408`; authenticated; experiment messenger-import; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `POST /messenger-imports/{id}/commit` | fastify | todo | todo | `routes.ts:438`; authenticated; experiment messenger-import; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `PUT /messenger-imports/{id}/items` | fastify | todo | todo | `routes.ts:262`; authenticated; experiment messenger-import; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `PUT /messenger-imports/{id}/media` | fastify | todo | todo | `routes.ts:311`; authenticated; experiment messenger-import; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
 
 #### `backend/src/experiments/news/routes.ts` (6)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /news` | fastify | todo | todo | `routes.ts:104`; public; experiment news |
-| `GET /news/prefs` | fastify | todo | todo | `routes.ts:317`; authenticated; experiment news |
-| `PUT /news/prefs` | fastify | todo | todo | `routes.ts:345`; authenticated; unverified allowed; experiment news |
-| `GET /news/sources` | fastify | todo | todo | `routes.ts:196`; public; experiment news |
-| `GET /news/sources/{id}/icon` | fastify | todo | todo | `routes.ts:248`; public; experiment news |
-| `GET /news/{id}/image` | fastify | todo | todo | `routes.ts:278`; public; experiment news |
+| `GET /news` | fastify | todo | todo | `routes.ts:104`; public; experiment news; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `GET /news/prefs` | fastify | todo | todo | `routes.ts:317`; authenticated; experiment news; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `PUT /news/prefs` | fastify | todo | todo | `routes.ts:345`; authenticated; unverified allowed; experiment news; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `GET /news/sources` | fastify | todo | todo | `routes.ts:196`; public; experiment news; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `GET /news/sources/{id}/icon` | fastify | todo | todo | `routes.ts:248`; public; experiment news; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `GET /news/{id}/image` | fastify | todo | todo | `routes.ts:278`; public; experiment news; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
 
 #### `backend/src/routes/v1/admin.ts` (18)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /admin/feedbacks` | fastify | todo | todo | `admin.ts:813`; staff; internal |
-| `GET /admin/feedbacks/counts` | fastify | todo | todo | `admin.ts:892`; staff; internal |
-| `POST /admin/feedbacks/sync-linear` | fastify | todo | todo | `admin.ts:1682`; staff; internal |
-| `PATCH /admin/feedbacks/{id}` | fastify | todo | todo | `admin.ts:941`; staff; internal |
-| `POST /admin/feedbacks/{id}/linear-issue` | fastify | todo | todo | `admin.ts:1044`; staff; internal |
-| `POST /admin/feedbacks/{id}/linear-issue/link` | fastify | todo | todo | `admin.ts:1307`; staff; internal |
-| `POST /admin/feedbacks/{id}/reply` | fastify | todo | todo | `admin.ts:1526`; staff; internal |
-| `POST /admin/feedbacks/{id}/transcribe` | fastify | todo | todo | `admin.ts:1410`; staff; internal |
-| `GET /admin/groups/{ref}/features` | fastify | todo | todo | `admin.ts:1825`; staff; internal |
-| `PUT /admin/groups/{ref}/features/{feature}` | fastify | todo | todo | `admin.ts:1848`; staff; internal |
-| `GET /admin/stats` | fastify | todo | todo | `admin.ts:737`; staff; internal |
-| `GET /admin/users/lookup` | fastify | todo | todo | `admin.ts:1966`; staff; internal |
-| `PUT /admin/users/{id}/can-invite` | fastify | todo | todo | `admin.ts:2049`; staff; internal |
-| `PUT /admin/users/{id}/dm-strangers-revoked` | fastify | todo | todo | `admin.ts:2113`; staff; internal |
-| `GET /admin/users/{id}/features` | fastify | todo | todo | `admin.ts:1999`; staff; internal |
-| `PUT /admin/users/{id}/features/{feature}` | fastify | todo | todo | `admin.ts:2020`; staff; internal |
-| `PUT /admin/users/{id}/review-account` | fastify | todo | todo | `admin.ts:2081`; staff; internal |
-| `POST /feedback` | fastify | todo | todo | `admin.ts:456`; authenticated; unverified allowed |
+| `GET /admin/feedbacks` | fastify | todo | todo | `admin.ts:813`; staff; internal; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
+| `GET /admin/feedbacks/counts` | fastify | todo | todo | `admin.ts:892`; staff; internal; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
+| `POST /admin/feedbacks/sync-linear` | fastify | todo | todo | `admin.ts:1682`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `PATCH /admin/feedbacks/{id}` | fastify | todo | todo | `admin.ts:941`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `POST /admin/feedbacks/{id}/linear-issue` | fastify | todo | todo | `admin.ts:1044`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `POST /admin/feedbacks/{id}/linear-issue/link` | fastify | todo | todo | `admin.ts:1307`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `POST /admin/feedbacks/{id}/reply` | fastify | todo | todo | `admin.ts:1526`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `POST /admin/feedbacks/{id}/transcribe` | fastify | todo | todo | `admin.ts:1410`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `GET /admin/groups/{ref}/features` | fastify | todo | todo | `admin.ts:1825`; staff; internal; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
+| `PUT /admin/groups/{ref}/features/{feature}` | fastify | todo | todo | `admin.ts:1848`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `GET /admin/stats` | fastify | todo | todo | `admin.ts:737`; staff; internal; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
+| `GET /admin/users/lookup` | fastify | todo | todo | `admin.ts:1966`; staff; internal; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
+| `PUT /admin/users/{id}/can-invite` | fastify | todo | todo | `admin.ts:2049`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `PUT /admin/users/{id}/dm-strangers-revoked` | fastify | todo | todo | `admin.ts:2113`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `GET /admin/users/{id}/features` | fastify | todo | todo | `admin.ts:1999`; staff; internal; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
+| `PUT /admin/users/{id}/features/{feature}` | fastify | todo | todo | `admin.ts:2020`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `PUT /admin/users/{id}/review-account` | fastify | todo | todo | `admin.ts:2081`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `POST /feedback` | fastify | todo | todo | `admin.ts:456`; authenticated; unverified allowed; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
 
 #### `backend/src/routes/v1/broadcasts.ts` (3)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /groups/{ref}/broadcasts` | fastify | todo | todo | `broadcasts.ts:466`; group:content |
-| `POST /groups/{ref}/broadcasts` | fastify | todo | todo | `broadcasts.ts:119`; group:exists |
-| `GET /groups/{ref}/broadcasts/{id}` | fastify | todo | todo | `broadcasts.ts:313`; group:content |
+| `GET /groups/{ref}/broadcasts` | fastify | todo | todo | `broadcasts.ts:466`; group:content; planned: [#45](https://github.com/jonasbove/theta/issues/45) |
+| `POST /groups/{ref}/broadcasts` | fastify | todo | todo | `broadcasts.ts:119`; group:exists; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `GET /groups/{ref}/broadcasts/{id}` | fastify | todo | todo | `broadcasts.ts:313`; group:content; planned: [#45](https://github.com/jonasbove/theta/issues/45) |
 
 #### `backend/src/routes/v1/bunny-media.ts` (4)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /media/{id}/hls` | fastify | todo | todo | `bunny-media.ts:105`; signed |
-| `GET /media/{id}/hls/{*}` | fastify | todo | todo | `bunny-media.ts:130`; signed |
-| `GET /media/{id}/mp4` | fastify | todo | todo | `bunny-media.ts:150`; signed |
-| `GET /media/{id}/poster.jpg` | fastify | todo | todo | `bunny-media.ts:169`; signed |
+| `GET /media/{id}/hls` | fastify | todo | todo | `bunny-media.ts:105`; signed; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `GET /media/{id}/hls/{*}` | fastify | todo | todo | `bunny-media.ts:130`; signed; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `GET /media/{id}/mp4` | fastify | todo | todo | `bunny-media.ts:150`; signed; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `GET /media/{id}/poster.jpg` | fastify | todo | todo | `bunny-media.ts:169`; signed; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
 
 #### `backend/src/routes/v1/card-actions.ts` (3)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /me/connected-apps` | fastify | todo | todo | `card-actions.ts:57`; authenticated; only with THETA_INTEROP |
-| `DELETE /me/connected-apps/{slug}` | fastify | todo | todo | `card-actions.ts:85`; authenticated; unverified allowed; only with THETA_INTEROP |
-| `POST /posts/{postId}/card/actions/{actionId}` | fastify | todo | todo | `card-actions.ts:33`; authenticated; only with THETA_INTEROP |
+| `GET /me/connected-apps` | fastify | todo | todo | `card-actions.ts:57`; authenticated; only with THETA_INTEROP; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `DELETE /me/connected-apps/{slug}` | fastify | todo | todo | `card-actions.ts:85`; authenticated; unverified allowed; only with THETA_INTEROP; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `POST /posts/{postId}/card/actions/{actionId}` | fastify | todo | todo | `card-actions.ts:33`; authenticated; only with THETA_INTEROP; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
 
 #### `backend/src/routes/v1/content-reports.ts` (6)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /admin/content-reports` | fastify | todo | todo | `content-reports.ts:163`; staff; internal |
-| `POST /admin/content-reports/{id}/delete` | fastify | todo | todo | `content-reports.ts:212`; staff; internal |
-| `POST /admin/content-reports/{id}/dismiss` | fastify | todo | todo | `content-reports.ts:212`; staff; internal |
-| `POST /admin/content-reports/{id}/hide` | fastify | todo | todo | `content-reports.ts:212`; staff; internal |
-| `POST /admin/content-reports/{id}/unhide` | fastify | todo | todo | `content-reports.ts:212`; staff; internal |
-| `POST /posts/{id}/reports` | fastify | todo | todo | `content-reports.ts:73`; authenticated; unverified allowed |
+| `GET /admin/content-reports` | fastify | todo | todo | `content-reports.ts:163`; staff; internal; planned: [#48](https://github.com/jonasbove/theta/issues/48) |
+| `POST /admin/content-reports/{id}/delete` | fastify | todo | todo | `content-reports.ts:212`; staff; internal; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `POST /admin/content-reports/{id}/dismiss` | fastify | todo | todo | `content-reports.ts:212`; staff; internal; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `POST /admin/content-reports/{id}/hide` | fastify | todo | todo | `content-reports.ts:212`; staff; internal; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `POST /admin/content-reports/{id}/unhide` | fastify | todo | todo | `content-reports.ts:212`; staff; internal; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `POST /posts/{id}/reports` | fastify | todo | todo | `content-reports.ts:73`; authenticated; unverified allowed; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
 
 #### `backend/src/routes/v1/conversation-invite-links.ts` (8)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /conversation-invite-links/token/{token}` | fastify | todo | todo | `conversation-invite-links.ts:223`; viewerScoped |
-| `POST /conversation-invite-links/token/{token}/join` | fastify | todo | todo | `conversation-invite-links.ts:267`; authenticated; unverified allowed |
-| `POST /conversation-invite-links/token/{token}/registrations` | fastify | todo | todo | `conversation-invite-links.ts:341`; public; unverified allowed |
-| `DELETE /conversations/{id}/invite-link` | fastify | todo | todo | `conversation-invite-links.ts:194`; authenticated |
-| `GET /conversations/{id}/invite-link` | fastify | todo | todo | `conversation-invite-links.ts:86`; authenticated |
-| `POST /conversations/{id}/invite-link` | fastify | todo | todo | `conversation-invite-links.ts:112`; authenticated |
-| `POST /conversations/{id}/invite-link/link` | fastify | todo | todo | `conversation-invite-links.ts:167`; authenticated |
-| `DELETE /me/verification/held-conversation-joins/{conversationId}` | fastify | todo | todo | `conversation-invite-links.ts:315`; authenticated; unverified allowed |
+| `GET /conversation-invite-links/token/{token}` | fastify | todo | todo | `conversation-invite-links.ts:223`; viewerScoped; planned: [#43](https://github.com/jonasbove/theta/issues/43) |
+| `POST /conversation-invite-links/token/{token}/join` | fastify | todo | todo | `conversation-invite-links.ts:267`; authenticated; unverified allowed; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `POST /conversation-invite-links/token/{token}/registrations` | fastify | todo | todo | `conversation-invite-links.ts:341`; public; unverified allowed; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `DELETE /conversations/{id}/invite-link` | fastify | todo | todo | `conversation-invite-links.ts:194`; authenticated; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `GET /conversations/{id}/invite-link` | fastify | todo | todo | `conversation-invite-links.ts:86`; authenticated; planned: [#44](https://github.com/jonasbove/theta/issues/44) |
+| `POST /conversations/{id}/invite-link` | fastify | todo | todo | `conversation-invite-links.ts:112`; authenticated; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `POST /conversations/{id}/invite-link/link` | fastify | todo | todo | `conversation-invite-links.ts:167`; authenticated; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `DELETE /me/verification/held-conversation-joins/{conversationId}` | fastify | todo | todo | `conversation-invite-links.ts:315`; authenticated; unverified allowed; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
 
 #### `backend/src/routes/v1/conversations.ts` (19)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /conversations` | fastify | todo | todo | `conversations.ts:199`; authenticated |
-| `POST /conversations` | fastify | todo | todo | `conversations.ts:676`; authenticated |
-| `GET /conversations/search` | fastify | todo | todo | `conversations.ts:313`; authenticated |
-| `GET /conversations/with` | fastify | todo | todo | `conversations.ts:1485`; authenticated |
-| `GET /conversations/{id}` | fastify | todo | todo | `conversations.ts:383`; authenticated |
-| `PATCH /conversations/{id}` | fastify | todo | todo | `conversations.ts:417`; authenticated |
-| `POST /conversations/{id}/accept` | fastify | todo | todo | `conversations.ts:1562`; authenticated |
-| `POST /conversations/{id}/decline` | fastify | todo | todo | `conversations.ts:1580`; authenticated; unverified allowed |
-| `POST /conversations/{id}/leave` | fastify | todo | todo | `conversations.ts:1406`; authenticated; unverified allowed |
-| `GET /conversations/{id}/messages` | fastify | todo | todo | `conversations.ts:505`; authenticated |
-| `POST /conversations/{id}/messages` | fastify | todo | todo | `conversations.ts:883`; authenticated |
-| `POST /conversations/{id}/participants` | fastify | todo | todo | `conversations.ts:1159`; authenticated |
-| `DELETE /conversations/{id}/participants/{userId}` | fastify | todo | todo | `conversations.ts:1315`; authenticated |
-| `PATCH /conversations/{id}/participation` | fastify | todo | todo | `conversations.ts:1104`; authenticated; unverified allowed |
-| `POST /conversations/{id}/read` | fastify | todo | todo | `conversations.ts:1012`; authenticated; unverified allowed |
-| `POST /conversations/{id}/rejoin` | fastify | todo | todo | `conversations.ts:1517`; authenticated |
-| `GET /conversations/{id}/report-targets` | fastify | todo | todo | `conversations.ts:1605`; authenticated |
-| `POST /conversations/{id}/reports` | fastify | todo | todo | `conversations.ts:1683`; authenticated; unverified allowed |
-| `POST /conversations/{id}/unread` | fastify | todo | todo | `conversations.ts:1048`; authenticated; unverified allowed |
+| `GET /conversations` | fastify | todo | todo | `conversations.ts:199`; authenticated; planned: [#38](https://github.com/jonasbove/theta/issues/38) |
+| `POST /conversations` | fastify | todo | todo | `conversations.ts:676`; authenticated; planned: [#59](https://github.com/jonasbove/theta/issues/59) |
+| `GET /conversations/search` | fastify | todo | todo | `conversations.ts:313`; authenticated; planned: [#39](https://github.com/jonasbove/theta/issues/39) |
+| `GET /conversations/with` | fastify | todo | todo | `conversations.ts:1485`; authenticated; planned: [#38](https://github.com/jonasbove/theta/issues/38) |
+| `GET /conversations/{id}` | fastify | todo | todo | `conversations.ts:383`; authenticated; planned: [#38](https://github.com/jonasbove/theta/issues/38) |
+| `PATCH /conversations/{id}` | fastify | todo | todo | `conversations.ts:417`; authenticated; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `POST /conversations/{id}/accept` | fastify | todo | todo | `conversations.ts:1562`; authenticated; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `POST /conversations/{id}/decline` | fastify | todo | todo | `conversations.ts:1580`; authenticated; unverified allowed; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `POST /conversations/{id}/leave` | fastify | todo | todo | `conversations.ts:1406`; authenticated; unverified allowed; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `GET /conversations/{id}/messages` | fastify | todo | todo | `conversations.ts:505`; authenticated; planned: [#39](https://github.com/jonasbove/theta/issues/39) |
+| `POST /conversations/{id}/messages` | fastify | todo | todo | `conversations.ts:883`; authenticated; planned: [#59](https://github.com/jonasbove/theta/issues/59) |
+| `POST /conversations/{id}/participants` | fastify | todo | todo | `conversations.ts:1159`; authenticated; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `DELETE /conversations/{id}/participants/{userId}` | fastify | todo | todo | `conversations.ts:1315`; authenticated; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `PATCH /conversations/{id}/participation` | fastify | todo | todo | `conversations.ts:1104`; authenticated; unverified allowed; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `POST /conversations/{id}/read` | fastify | todo | todo | `conversations.ts:1012`; authenticated; unverified allowed; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `POST /conversations/{id}/rejoin` | fastify | todo | todo | `conversations.ts:1517`; authenticated; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `GET /conversations/{id}/report-targets` | fastify | todo | todo | `conversations.ts:1605`; authenticated; planned: [#39](https://github.com/jonasbove/theta/issues/39) |
+| `POST /conversations/{id}/reports` | fastify | todo | todo | `conversations.ts:1683`; authenticated; unverified allowed; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `POST /conversations/{id}/unread` | fastify | todo | todo | `conversations.ts:1048`; authenticated; unverified allowed; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
 
 #### `backend/src/routes/v1/data-exports.ts` (3)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /me/data-exports` | fastify | todo | todo | `data-exports.ts:103`; authenticated |
-| `POST /me/data-exports` | fastify | todo | todo | `data-exports.ts:43`; authenticated; unverified allowed |
-| `GET /me/data-exports/{id}/download` | fastify | todo | todo | `data-exports.ts:118`; authenticated |
+| `GET /me/data-exports` | fastify | todo | todo | `data-exports.ts:103`; authenticated; planned: [#41](https://github.com/jonasbove/theta/issues/41) |
+| `POST /me/data-exports` | fastify | todo | todo | `data-exports.ts:43`; authenticated; unverified allowed; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `GET /me/data-exports/{id}/download` | fastify | todo | todo | `data-exports.ts:118`; authenticated; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
 
 #### `backend/src/routes/v1/dm-reports.ts` (5)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /admin/dm-reports` | fastify | todo | todo | `dm-reports.ts:258`; staff; internal |
-| `GET /admin/dm-reports/counts` | fastify | todo | todo | `dm-reports.ts:291`; staff; internal |
-| `PATCH /admin/dm-reports/{id}` | fastify | todo | todo | `dm-reports.ts:308`; staff; internal |
-| `GET /groups/{ref}/dm-reports` | fastify | todo | todo | `dm-reports.ts:109`; group:exists |
-| `PATCH /groups/{ref}/dm-reports/{id}` | fastify | todo | todo | `dm-reports.ts:171`; group:exists |
+| `GET /admin/dm-reports` | fastify | todo | todo | `dm-reports.ts:258`; staff; internal; planned: [#48](https://github.com/jonasbove/theta/issues/48) |
+| `GET /admin/dm-reports/counts` | fastify | todo | todo | `dm-reports.ts:291`; staff; internal; planned: [#48](https://github.com/jonasbove/theta/issues/48) |
+| `PATCH /admin/dm-reports/{id}` | fastify | todo | todo | `dm-reports.ts:308`; staff; internal; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `GET /groups/{ref}/dm-reports` | fastify | todo | todo | `dm-reports.ts:109`; group:exists; planned: [#46](https://github.com/jonasbove/theta/issues/46) |
+| `PATCH /groups/{ref}/dm-reports/{id}` | fastify | todo | todo | `dm-reports.ts:171`; group:exists; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
 
 #### `backend/src/routes/v1/documents.ts` (9)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `DELETE /documents/{id}` | fastify | todo | todo | `documents.ts:889`; authenticated |
+| `DELETE /documents/{id}` | fastify | todo | todo | `documents.ts:889`; authenticated; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
 | `GET /documents/{id}` | fastify | todo | todo | `documents.ts:605`; viewerScoped; planned: [#8](https://github.com/jonasbove/theta/issues/8) |
-| `PATCH /documents/{id}` | fastify | todo | todo | `documents.ts:785`; authenticated |
+| `PATCH /documents/{id}` | fastify | todo | todo | `documents.ts:785`; authenticated; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
 | `GET /groups/{ref}/documents` | fastify | todo | todo | `documents.ts:263`; group:content; planned: [#8](https://github.com/jonasbove/theta/issues/8) |
-| `POST /groups/{ref}/documents` | fastify | todo | todo | `documents.ts:662`; group:exists |
+| `POST /groups/{ref}/documents` | fastify | todo | todo | `documents.ts:662`; group:exists; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
 | `GET /groups/{ref}/documents/folders` | rust-replay-100% | done (verified by cargo test responses_match_the_openapi_contract) | in progress | `documents.ts:361`; group:content; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)); `theta-server/src/documents.rs`; replay cases `r*-groups-ref-documents-folders-*`, `s*`; negative visibility tests in `tests/slice0.rs`; requests the original answers before its handler still go to it by design: a 1-14 digit id (legacy-id shim), any query string, a percent-escape, an empty or over-100-character ref, non-ASCII credential headers, `Origin` when CORS is configured |
 | `POST /groups/{ref}/documents/folders` | fastify | todo | todo | `documents.ts:424`; group:exists; planned: [#12](https://github.com/jonasbove/theta/issues/12) |
 | `DELETE /groups/{ref}/documents/folders/{id}` | fastify | todo | todo | `documents.ts:557`; group:exists; planned: [#12](https://github.com/jonasbove/theta/issues/12) |
@@ -248,251 +248,251 @@ unverified member may call it, and whether the module is registered only with `T
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /email-preferences/{token}` | fastify | todo | todo | `email-preferences.ts:50`; signed |
-| `PATCH /email-preferences/{token}` | fastify | todo | todo | `email-preferences.ts:64`; signed; unverified allowed |
-| `POST /email-preferences/{token}/unsubscribe` | fastify | todo | todo | `email-preferences.ts:86`; signed; unverified allowed |
+| `GET /email-preferences/{token}` | fastify | todo | todo | `email-preferences.ts:50`; signed; planned: [#22](https://github.com/jonasbove/theta/issues/22) |
+| `PATCH /email-preferences/{token}` | fastify | todo | todo | `email-preferences.ts:64`; signed; unverified allowed; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
+| `POST /email-preferences/{token}/unsubscribe` | fastify | todo | todo | `email-preferences.ts:86`; signed; unverified allowed; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
 
 #### `backend/src/routes/v1/emojis.ts` (6)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /groups/{ref}/emojis` | fastify | todo | todo | `emojis.ts:93`; group:content |
-| `POST /groups/{ref}/emojis` | fastify | todo | todo | `emojis.ts:410`; group:exists |
-| `DELETE /groups/{ref}/emojis/{shortcode}` | fastify | todo | todo | `emojis.ts:538`; group:exists |
-| `GET /groups/{ref}/emojis/{shortcode}` | fastify | todo | todo | `emojis.ts:177`; group:content |
-| `GET /me/emoji-frequencies` | fastify | todo | todo | `emojis.ts:216`; authenticated |
-| `GET /me/emojis` | fastify | todo | todo | `emojis.ts:356`; authenticated |
+| `GET /groups/{ref}/emojis` | fastify | todo | todo | `emojis.ts:93`; group:content; planned: [#42](https://github.com/jonasbove/theta/issues/42) |
+| `POST /groups/{ref}/emojis` | fastify | todo | todo | `emojis.ts:410`; group:exists; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `DELETE /groups/{ref}/emojis/{shortcode}` | fastify | todo | todo | `emojis.ts:538`; group:exists; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `GET /groups/{ref}/emojis/{shortcode}` | fastify | todo | todo | `emojis.ts:177`; group:content; planned: [#42](https://github.com/jonasbove/theta/issues/42) |
+| `GET /me/emoji-frequencies` | fastify | todo | todo | `emojis.ts:216`; authenticated; planned: [#42](https://github.com/jonasbove/theta/issues/42) |
+| `GET /me/emojis` | fastify | todo | todo | `emojis.ts:356`; authenticated; planned: [#42](https://github.com/jonasbove/theta/issues/42) |
 
 #### `backend/src/routes/v1/event-attendance.ts` (6)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `DELETE /events/{id}/attendance-request` | fastify | todo | todo | `event-attendance.ts:167`; authenticated; unverified allowed |
-| `PUT /events/{id}/attendance-request` | fastify | todo | todo | `event-attendance.ts:113`; authenticated |
-| `GET /events/{id}/attendance-requests` | fastify | todo | todo | `event-attendance.ts:260`; authenticated |
-| `POST /events/{id}/attendance-requests/decisions` | fastify | todo | todo | `event-attendance.ts:337`; authenticated |
-| `GET /events/{id}/invitees` | fastify | todo | todo | `event-attendance.ts:197`; authenticated |
-| `PUT /events/{id}/invitees` | fastify | todo | todo | `event-attendance.ts:220`; authenticated |
+| `DELETE /events/{id}/attendance-request` | fastify | todo | todo | `event-attendance.ts:167`; authenticated; unverified allowed; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `PUT /events/{id}/attendance-request` | fastify | todo | todo | `event-attendance.ts:113`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `GET /events/{id}/attendance-requests` | fastify | todo | todo | `event-attendance.ts:260`; authenticated; planned: [#36](https://github.com/jonasbove/theta/issues/36) |
+| `POST /events/{id}/attendance-requests/decisions` | fastify | todo | todo | `event-attendance.ts:337`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `GET /events/{id}/invitees` | fastify | todo | todo | `event-attendance.ts:197`; authenticated; planned: [#36](https://github.com/jonasbove/theta/issues/36) |
+| `PUT /events/{id}/invitees` | fastify | todo | todo | `event-attendance.ts:220`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
 
 #### `backend/src/routes/v1/event-organizers.ts` (8)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `DELETE /events/{id}/editors/{userId}` | fastify | todo | todo | `event-organizers.ts:212`; authenticated |
-| `PUT /events/{id}/editors/{userId}` | fastify | todo | todo | `event-organizers.ts:159`; authenticated |
-| `GET /events/{id}/mention-candidates` | fastify | todo | todo | `event-organizers.ts:131`; authenticated |
-| `DELETE /events/{id}/mute` | fastify | todo | todo | `event-organizers.ts:253`; authenticated; unverified allowed |
-| `PUT /events/{id}/mute` | fastify | todo | todo | `event-organizers.ts:231`; authenticated; unverified allowed |
-| `GET /events/{id}/removals` | fastify | todo | todo | `event-organizers.ts:107`; authenticated |
-| `DELETE /events/{id}/removals/{userId}` | fastify | todo | todo | `event-organizers.ts:87`; authenticated |
-| `PUT /events/{id}/removals/{userId}` | fastify | todo | todo | `event-organizers.ts:56`; authenticated |
+| `DELETE /events/{id}/editors/{userId}` | fastify | todo | todo | `event-organizers.ts:212`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `PUT /events/{id}/editors/{userId}` | fastify | todo | todo | `event-organizers.ts:159`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `GET /events/{id}/mention-candidates` | fastify | todo | todo | `event-organizers.ts:131`; authenticated; planned: [#36](https://github.com/jonasbove/theta/issues/36) |
+| `DELETE /events/{id}/mute` | fastify | todo | todo | `event-organizers.ts:253`; authenticated; unverified allowed; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `PUT /events/{id}/mute` | fastify | todo | todo | `event-organizers.ts:231`; authenticated; unverified allowed; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `GET /events/{id}/removals` | fastify | todo | todo | `event-organizers.ts:107`; authenticated; planned: [#36](https://github.com/jonasbove/theta/issues/36) |
+| `DELETE /events/{id}/removals/{userId}` | fastify | todo | todo | `event-organizers.ts:87`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `PUT /events/{id}/removals/{userId}` | fastify | todo | todo | `event-organizers.ts:56`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
 
 #### `backend/src/routes/v1/event-signups.ts` (2)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `POST /event-signups/redeem` | fastify | todo | todo | `event-signups.ts:223`; public; unverified allowed |
-| `POST /events/{id}/signups` | fastify | todo | todo | `event-signups.ts:68`; public; unverified allowed |
+| `POST /event-signups/redeem` | fastify | todo | todo | `event-signups.ts:223`; public; unverified allowed; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `POST /events/{id}/signups` | fastify | todo | todo | `event-signups.ts:68`; public; unverified allowed; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
 
 #### `backend/src/routes/v1/events.ts` (12)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /events` | fastify | todo | todo | `events.ts:195`; viewerScoped |
-| `POST /events` | fastify | todo | todo | `events.ts:354`; authenticated |
-| `DELETE /events/{id}` | fastify | todo | todo | `events.ts:803`; authenticated |
-| `GET /events/{id}` | fastify | todo | todo | `events.ts:304`; viewerScoped |
-| `PATCH /events/{id}` | fastify | todo | todo | `events.ts:495`; authenticated |
-| `GET /events/{id}/host-groups` | fastify | todo | todo | `events.ts:328`; viewerScoped |
-| `GET /events/{id}/posts` | fastify | todo | todo | `events.ts:1062`; viewerScoped |
-| `POST /events/{id}/posts` | fastify | todo | todo | `events.ts:1171`; authenticated |
-| `GET /events/{id}/posts/{postId}` | fastify | todo | todo | `events.ts:1140`; viewerScoped |
-| `DELETE /events/{id}/rsvp` | fastify | todo | todo | `events.ts:943`; authenticated; unverified allowed |
-| `PUT /events/{id}/rsvp` | fastify | todo | todo | `events.ts:857`; authenticated |
-| `GET /events/{id}/rsvps` | fastify | todo | todo | `events.ts:988`; authenticated |
+| `GET /events` | fastify | todo | todo | `events.ts:195`; viewerScoped; planned: [#35](https://github.com/jonasbove/theta/issues/35) |
+| `POST /events` | fastify | todo | todo | `events.ts:354`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `DELETE /events/{id}` | fastify | todo | todo | `events.ts:803`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `GET /events/{id}` | fastify | todo | todo | `events.ts:304`; viewerScoped; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `PATCH /events/{id}` | fastify | todo | todo | `events.ts:495`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `GET /events/{id}/host-groups` | fastify | todo | todo | `events.ts:328`; viewerScoped; planned: [#23](https://github.com/jonasbove/theta/issues/23) |
+| `GET /events/{id}/posts` | fastify | todo | todo | `events.ts:1062`; viewerScoped; planned: [#35](https://github.com/jonasbove/theta/issues/35) |
+| `POST /events/{id}/posts` | fastify | todo | todo | `events.ts:1171`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `GET /events/{id}/posts/{postId}` | fastify | todo | todo | `events.ts:1140`; viewerScoped; planned: [#35](https://github.com/jonasbove/theta/issues/35) |
+| `DELETE /events/{id}/rsvp` | fastify | todo | todo | `events.ts:943`; authenticated; unverified allowed; planned: [#60](https://github.com/jonasbove/theta/issues/60) |
+| `PUT /events/{id}/rsvp` | fastify | todo | todo | `events.ts:857`; authenticated; planned: [#60](https://github.com/jonasbove/theta/issues/60) |
+| `GET /events/{id}/rsvps` | fastify | todo | todo | `events.ts:988`; authenticated; planned: [#35](https://github.com/jonasbove/theta/issues/35) |
 
 #### `backend/src/routes/v1/feed.ts` (1)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /feed` | fastify | todo | todo | `feed.ts:70`; authenticated |
+| `GET /feed` | fastify | todo | todo | `feed.ts:70`; authenticated; planned: [#33](https://github.com/jonasbove/theta/issues/33) |
 
 #### `backend/src/routes/v1/group-bots.ts` (6)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /groups/{ref}/bot` | fastify | todo | todo | `group-bots.ts:53`; group:content |
-| `PATCH /groups/{ref}/bot` | fastify | todo | todo | `group-bots.ts:124`; group:exists |
-| `POST /groups/{ref}/bot` | fastify | todo | todo | `group-bots.ts:80`; group:exists |
-| `POST /groups/{ref}/bot/disable` | fastify | todo | todo | `group-bots.ts:236`; group:exists |
-| `POST /groups/{ref}/bot/enable` | fastify | todo | todo | `group-bots.ts:158`; group:exists |
-| `GET /groups/{ref}/bot/traces` | fastify | todo | todo | `group-bots.ts:190`; group:people |
+| `GET /groups/{ref}/bot` | fastify | todo | todo | `group-bots.ts:53`; group:content; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `PATCH /groups/{ref}/bot` | fastify | todo | todo | `group-bots.ts:124`; group:exists; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `POST /groups/{ref}/bot` | fastify | todo | todo | `group-bots.ts:80`; group:exists; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `POST /groups/{ref}/bot/disable` | fastify | todo | todo | `group-bots.ts:236`; group:exists; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `POST /groups/{ref}/bot/enable` | fastify | todo | todo | `group-bots.ts:158`; group:exists; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `GET /groups/{ref}/bot/traces` | fastify | todo | todo | `group-bots.ts:190`; group:people; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
 
 #### `backend/src/routes/v1/group-chat.ts` (3)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `DELETE /groups/{ref}/chat` | fastify | todo | todo | `group-chat.ts:92`; group:exists |
-| `GET /groups/{ref}/chat` | fastify | todo | todo | `group-chat.ts:35`; group:content |
-| `PUT /groups/{ref}/chat` | fastify | todo | todo | `group-chat.ts:64`; group:exists |
+| `DELETE /groups/{ref}/chat` | fastify | todo | todo | `group-chat.ts:92`; group:exists; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `GET /groups/{ref}/chat` | fastify | todo | todo | `group-chat.ts:35`; group:content; planned: [#45](https://github.com/jonasbove/theta/issues/45) |
+| `PUT /groups/{ref}/chat` | fastify | todo | todo | `group-chat.ts:64`; group:exists; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
 
 #### `backend/src/routes/v1/group-creation-requests.ts` (4)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `POST /group-creation-requests` | fastify | todo | todo | `group-creation-requests.ts:290`; public; unverified allowed |
-| `POST /group-creation-requests/preview` | fastify | todo | todo | `group-creation-requests.ts:382`; public; unverified allowed |
-| `POST /group-creation-requests/redeem` | fastify | todo | todo | `group-creation-requests.ts:407`; public; unverified allowed |
-| `POST /group-creation-requests/redeem-code` | fastify | todo | todo | `group-creation-requests.ts:439`; public; unverified allowed |
+| `POST /group-creation-requests` | fastify | todo | todo | `group-creation-requests.ts:290`; public; unverified allowed; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `POST /group-creation-requests/preview` | fastify | todo | todo | `group-creation-requests.ts:382`; public; unverified allowed; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `POST /group-creation-requests/redeem` | fastify | todo | todo | `group-creation-requests.ts:407`; public; unverified allowed; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `POST /group-creation-requests/redeem-code` | fastify | todo | todo | `group-creation-requests.ts:439`; public; unverified allowed; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
 
 #### `backend/src/routes/v1/group-follows.ts` (3)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `DELETE /groups/{ref}/follow` | fastify | todo | todo | `group-follows.ts:92`; group:content; unverified allowed |
-| `PATCH /groups/{ref}/follow` | fastify | todo | todo | `group-follows.ts:72`; group:content |
-| `PUT /groups/{ref}/follow` | fastify | todo | todo | `group-follows.ts:40`; group:content |
+| `DELETE /groups/{ref}/follow` | fastify | todo | todo | `group-follows.ts:92`; group:content; unverified allowed; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `PATCH /groups/{ref}/follow` | fastify | todo | todo | `group-follows.ts:72`; group:content; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `PUT /groups/{ref}/follow` | fastify | todo | todo | `group-follows.ts:40`; group:content; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
 
 #### `backend/src/routes/v1/group-reports.ts` (4)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /admin/group-reports` | fastify | todo | todo | `group-reports.ts:102`; staff; internal |
-| `GET /admin/group-reports/counts` | fastify | todo | todo | `group-reports.ts:131`; staff; internal |
-| `PATCH /admin/group-reports/{id}` | fastify | todo | todo | `group-reports.ts:149`; staff; internal |
-| `POST /groups/{ref}/reports` | fastify | todo | todo | `group-reports.ts:60`; group:exists; unverified allowed |
+| `GET /admin/group-reports` | fastify | todo | todo | `group-reports.ts:102`; staff; internal; planned: [#48](https://github.com/jonasbove/theta/issues/48) |
+| `GET /admin/group-reports/counts` | fastify | todo | todo | `group-reports.ts:131`; staff; internal; planned: [#48](https://github.com/jonasbove/theta/issues/48) |
+| `PATCH /admin/group-reports/{id}` | fastify | todo | todo | `group-reports.ts:149`; staff; internal; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `POST /groups/{ref}/reports` | fastify | todo | todo | `group-reports.ts:60`; group:exists; unverified allowed; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
 
 #### `backend/src/routes/v1/group-rules.ts` (4)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
 | `GET /groups/{ref}/rules` | fastify | todo | todo | `group-rules.ts:61`; group:exists; planned: [#5](https://github.com/jonasbove/theta/issues/5) |
-| `POST /groups/{ref}/rules` | fastify | todo | todo | `group-rules.ts:100`; group:exists |
-| `DELETE /groups/{ref}/rules/{id}` | fastify | todo | todo | `group-rules.ts:202`; group:exists |
-| `PATCH /groups/{ref}/rules/{id}` | fastify | todo | todo | `group-rules.ts:151`; group:exists |
+| `POST /groups/{ref}/rules` | fastify | todo | todo | `group-rules.ts:100`; group:exists; planned: [#51](https://github.com/jonasbove/theta/issues/51) |
+| `DELETE /groups/{ref}/rules/{id}` | fastify | todo | todo | `group-rules.ts:202`; group:exists; planned: [#51](https://github.com/jonasbove/theta/issues/51) |
+| `PATCH /groups/{ref}/rules/{id}` | fastify | todo | todo | `group-rules.ts:151`; group:exists; planned: [#51](https://github.com/jonasbove/theta/issues/51) |
 
 #### `backend/src/routes/v1/groups.ts` (13)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /group-count` | fastify | todo | todo | `groups.ts:985`; public |
-| `GET /group-locations` | fastify | todo | todo | `groups.ts:1015`; public |
-| `GET /group-points` | fastify | todo | todo | `groups.ts:1093`; public |
-| `GET /groups` | fastify | todo | todo | `groups.ts:780`; public |
-| `POST /groups` | fastify | todo | todo | `groups.ts:1137`; authenticated |
-| `GET /groups/near` | fastify | todo | todo | `groups.ts:921`; public |
-| `DELETE /groups/{ref}` | fastify | todo | todo | `groups.ts:1538`; group:exists |
+| `GET /group-count` | fastify | todo | todo | `groups.ts:985`; public; planned: [#24](https://github.com/jonasbove/theta/issues/24) |
+| `GET /group-locations` | fastify | todo | todo | `groups.ts:1015`; public; planned: [#28](https://github.com/jonasbove/theta/issues/28) |
+| `GET /group-points` | fastify | todo | todo | `groups.ts:1093`; public; planned: [#28](https://github.com/jonasbove/theta/issues/28) |
+| `GET /groups` | fastify | todo | todo | `groups.ts:780`; public; planned: [#28](https://github.com/jonasbove/theta/issues/28) |
+| `POST /groups` | fastify | todo | todo | `groups.ts:1137`; authenticated; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `GET /groups/near` | fastify | todo | todo | `groups.ts:921`; public; planned: [#28](https://github.com/jonasbove/theta/issues/28) |
+| `DELETE /groups/{ref}` | fastify | todo | todo | `groups.ts:1538`; group:exists; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
 | `GET /groups/{ref}` | fastify | todo | todo | `groups.ts:347`; group:exists; planned: [#7](https://github.com/jonasbove/theta/issues/7) |
-| `PATCH /groups/{ref}` | fastify | todo | todo | `groups.ts:1330`; group:exists |
-| `GET /groups/{ref}/attachments` | fastify | todo | todo | `groups.ts:1630`; group:content |
-| `GET /groups/{ref}/posts` | fastify | todo | todo | `groups.ts:380`; group:content |
-| `POST /groups/{ref}/posts` | fastify | todo | todo | `groups.ts:489`; group:exists |
-| `GET /groups/{ref}/stats` | fastify | todo | todo | `groups.ts:1581`; group:content |
+| `PATCH /groups/{ref}` | fastify | todo | todo | `groups.ts:1330`; group:exists; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `GET /groups/{ref}/attachments` | fastify | todo | todo | `groups.ts:1630`; group:content; planned: [#32](https://github.com/jonasbove/theta/issues/32) |
+| `GET /groups/{ref}/posts` | fastify | todo | todo | `groups.ts:380`; group:content; planned: [#32](https://github.com/jonasbove/theta/issues/32) |
+| `POST /groups/{ref}/posts` | fastify | todo | todo | `groups.ts:489`; group:exists; planned: [#56](https://github.com/jonasbove/theta/issues/56) |
+| `GET /groups/{ref}/stats` | fastify | todo | todo | `groups.ts:1581`; group:content; planned: [#32](https://github.com/jonasbove/theta/issues/32) |
 
 #### `backend/src/routes/v1/identity-verification.ts` (10)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `DELETE /admin/users/{id}/theta-verification` | fastify | todo | todo | `identity-verification.ts:471`; staff; internal; unverified allowed |
-| `PUT /admin/users/{id}/theta-verification` | fastify | todo | todo | `identity-verification.ts:370`; staff; internal; unverified allowed |
-| `GET /admin/verification` | fastify | todo | todo | `identity-verification.ts:281`; staff; internal |
-| `GET /admin/verification-requests` | fastify | todo | todo | `identity-verification.ts:321`; staff; internal |
-| `POST /admin/verification-requests/{id}/dismiss` | fastify | todo | todo | `identity-verification.ts:348`; staff; internal; unverified allowed |
-| `POST /admin/verification/announcement` | fastify | todo | todo | `identity-verification.ts:499`; staff; internal; unverified allowed |
-| `DELETE /me/held-group-creations/{id}` | fastify | todo | todo | `identity-verification.ts:256`; authenticated; unverified allowed |
-| `GET /me/verification` | fastify | todo | todo | `identity-verification.ts:139`; authenticated |
-| `POST /me/verification-request` | fastify | todo | todo | `identity-verification.ts:187`; authenticated; unverified allowed |
-| `POST /me/verification/complete-held` | fastify | todo | todo | `identity-verification.ts:232`; authenticated |
+| `DELETE /admin/users/{id}/theta-verification` | fastify | todo | todo | `identity-verification.ts:471`; staff; internal; unverified allowed; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `PUT /admin/users/{id}/theta-verification` | fastify | todo | todo | `identity-verification.ts:370`; staff; internal; unverified allowed; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `GET /admin/verification` | fastify | todo | todo | `identity-verification.ts:281`; staff; internal; planned: [#48](https://github.com/jonasbove/theta/issues/48) |
+| `GET /admin/verification-requests` | fastify | todo | todo | `identity-verification.ts:321`; staff; internal; planned: [#48](https://github.com/jonasbove/theta/issues/48) |
+| `POST /admin/verification-requests/{id}/dismiss` | fastify | todo | todo | `identity-verification.ts:348`; staff; internal; unverified allowed; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `POST /admin/verification/announcement` | fastify | todo | todo | `identity-verification.ts:499`; staff; internal; unverified allowed; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `DELETE /me/held-group-creations/{id}` | fastify | todo | todo | `identity-verification.ts:256`; authenticated; unverified allowed; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `GET /me/verification` | fastify | todo | todo | `identity-verification.ts:139`; authenticated; planned: [#41](https://github.com/jonasbove/theta/issues/41) |
+| `POST /me/verification-request` | fastify | todo | todo | `identity-verification.ts:187`; authenticated; unverified allowed; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `POST /me/verification/complete-held` | fastify | todo | todo | `identity-verification.ts:232`; authenticated; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
 
 #### `backend/src/routes/v1/invite-links.ts` (7)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /groups/{ref}/invite-link` | fastify | todo | todo | `invite-links.ts:119`; group:content |
-| `POST /groups/{ref}/invite-link` | fastify | todo | todo | `invite-links.ts:149`; group:exists |
-| `GET /invite-links/token/{token}` | fastify | todo | todo | `invite-links.ts:266`; viewerScoped |
-| `POST /invite-links/token/{token}/join` | fastify | todo | todo | `invite-links.ts:341`; authenticated; unverified allowed |
-| `POST /invite-links/token/{token}/registrations` | fastify | todo | todo | `invite-links.ts:395`; public; unverified allowed |
-| `DELETE /invite-links/{id}` | fastify | todo | todo | `invite-links.ts:240`; authenticated |
-| `POST /invite-links/{id}/link` | fastify | todo | todo | `invite-links.ts:209`; authenticated |
+| `GET /groups/{ref}/invite-link` | fastify | todo | todo | `invite-links.ts:119`; group:content; planned: [#44](https://github.com/jonasbove/theta/issues/44) |
+| `POST /groups/{ref}/invite-link` | fastify | todo | todo | `invite-links.ts:149`; group:exists; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `GET /invite-links/token/{token}` | fastify | todo | todo | `invite-links.ts:266`; viewerScoped; planned: [#43](https://github.com/jonasbove/theta/issues/43) |
+| `POST /invite-links/token/{token}/join` | fastify | todo | todo | `invite-links.ts:341`; authenticated; unverified allowed; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `POST /invite-links/token/{token}/registrations` | fastify | todo | todo | `invite-links.ts:395`; public; unverified allowed; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `DELETE /invite-links/{id}` | fastify | todo | todo | `invite-links.ts:240`; authenticated; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `POST /invite-links/{id}/link` | fastify | todo | todo | `invite-links.ts:209`; authenticated; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
 
 #### `backend/src/routes/v1/invites.ts` (8)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /groups/{ref}/invites` | fastify | todo | todo | `invites.ts:135`; group:content |
-| `POST /groups/{ref}/invites` | fastify | todo | todo | `invites.ts:192`; group:exists |
-| `GET /invites/token/{token}` | fastify | todo | todo | `invites.ts:581`; public |
-| `POST /invites/token/{token}/accept` | fastify | todo | todo | `invites.ts:683`; authenticated; unverified allowed |
-| `POST /invites/token/{token}/decline` | fastify | todo | todo | `invites.ts:743`; public; unverified allowed |
-| `DELETE /invites/{id}` | fastify | todo | todo | `invites.ts:554`; authenticated |
-| `POST /invites/{id}/link` | fastify | todo | todo | `invites.ts:426`; authenticated |
-| `POST /invites/{id}/resend` | fastify | todo | todo | `invites.ts:462`; authenticated |
+| `GET /groups/{ref}/invites` | fastify | todo | todo | `invites.ts:135`; group:content; planned: [#44](https://github.com/jonasbove/theta/issues/44) |
+| `POST /groups/{ref}/invites` | fastify | todo | todo | `invites.ts:192`; group:exists; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `GET /invites/token/{token}` | fastify | todo | todo | `invites.ts:581`; public; planned: [#43](https://github.com/jonasbove/theta/issues/43) |
+| `POST /invites/token/{token}/accept` | fastify | todo | todo | `invites.ts:683`; authenticated; unverified allowed; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `POST /invites/token/{token}/decline` | fastify | todo | todo | `invites.ts:743`; public; unverified allowed; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `DELETE /invites/{id}` | fastify | todo | todo | `invites.ts:554`; authenticated; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `POST /invites/{id}/link` | fastify | todo | todo | `invites.ts:426`; authenticated; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `POST /invites/{id}/resend` | fastify | todo | todo | `invites.ts:462`; authenticated; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
 
 #### `backend/src/routes/v1/legacy-ids.ts` (1)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /legacy-ids/{kind}/{old}` | fastify | todo | todo | `legacy-ids.ts:48`; viewerScoped |
+| `GET /legacy-ids/{kind}/{old}` | fastify | todo | todo | `legacy-ids.ts:48`; viewerScoped; planned: [#18](https://github.com/jonasbove/theta/issues/18) |
 
 #### `backend/src/routes/v1/link-previews.ts` (4)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /link-previews` | fastify | todo | todo | `link-previews.ts:312`; viewerScoped |
-| `GET /link-previews/image` | fastify | todo | todo | `link-previews.ts:602`; signed |
-| `GET /link-previews/youtube-thumbnail/{videoId}` | fastify | todo | todo | `link-previews.ts:636`; public |
-| `GET /link-previews/youtube/{videoId}` | fastify | todo | todo | `link-previews.ts:669`; public |
+| `GET /link-previews` | fastify | todo | todo | `link-previews.ts:312`; viewerScoped; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `GET /link-previews/image` | fastify | todo | todo | `link-previews.ts:602`; signed; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `GET /link-previews/youtube-thumbnail/{videoId}` | fastify | todo | todo | `link-previews.ts:636`; public; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `GET /link-previews/youtube/{videoId}` | fastify | todo | todo | `link-previews.ts:669`; public; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
 
 #### `backend/src/routes/v1/login-codes.ts` (6)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `POST /login-codes` | fastify | todo | todo | `login-codes.ts:161`; public; unverified allowed |
-| `POST /login-codes/redeem` | fastify | todo | todo | `login-codes.ts:216`; public; unverified allowed |
-| `POST /login-links/redeem` | fastify | todo | todo | `login-codes.ts:267`; public; unverified allowed |
-| `POST /me/account-code` | fastify | todo | todo | `login-codes.ts:420`; authenticated; unverified allowed |
-| `POST /me/email-change` | fastify | todo | todo | `login-codes.ts:304`; authenticated; unverified allowed |
-| `POST /me/email-change/confirm` | fastify | todo | todo | `login-codes.ts:359`; authenticated; unverified allowed |
+| `POST /login-codes` | fastify | todo | todo | `login-codes.ts:161`; public; unverified allowed; planned: [#53](https://github.com/jonasbove/theta/issues/53) |
+| `POST /login-codes/redeem` | fastify | todo | todo | `login-codes.ts:216`; public; unverified allowed; planned: [#53](https://github.com/jonasbove/theta/issues/53) |
+| `POST /login-links/redeem` | fastify | todo | todo | `login-codes.ts:267`; public; unverified allowed; planned: [#53](https://github.com/jonasbove/theta/issues/53) |
+| `POST /me/account-code` | fastify | todo | todo | `login-codes.ts:420`; authenticated; unverified allowed; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `POST /me/email-change` | fastify | todo | todo | `login-codes.ts:304`; authenticated; unverified allowed; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `POST /me/email-change/confirm` | fastify | todo | todo | `login-codes.ts:359`; authenticated; unverified allowed; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
 
 #### `backend/src/routes/v1/media.ts` (5)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /media/deleted-person-avatars/{file}` | fastify | todo | todo | `media.ts:321`; public |
-| `GET /media/group-avatars/{a}/{b}/{file}` | fastify | todo | todo | `media.ts:339`; signed |
-| `GET /media/letter-avatars/{letter}/{colour}/{file}` | fastify | todo | todo | `media.ts:297`; public |
-| `GET /media/letter-avatars/{letter}/{file}` | fastify | todo | todo | `media.ts:263`; public |
-| `GET /media/{id}/{rendition}` | fastify | todo | todo | `media.ts:166`; signed |
+| `GET /media/deleted-person-avatars/{file}` | fastify | todo | todo | `media.ts:321`; public; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `GET /media/group-avatars/{a}/{b}/{file}` | fastify | todo | todo | `media.ts:339`; signed; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `GET /media/letter-avatars/{letter}/{colour}/{file}` | fastify | todo | todo | `media.ts:297`; public; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `GET /media/letter-avatars/{letter}/{file}` | fastify | todo | todo | `media.ts:263`; public; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `GET /media/{id}/{rendition}` | fastify | todo | todo | `media.ts:166`; signed; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
 
 #### `backend/src/routes/v1/memberships.ts` (13)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /groups/{ref}/members` | fastify | todo | todo | `memberships.ts:213`; group:people |
-| `GET /groups/{ref}/members/export` | fastify | todo | todo | `memberships.ts:319`; group:people |
-| `GET /groups/{ref}/members/{userId}` | fastify | todo | todo | `memberships.ts:373`; group:people |
-| `PATCH /groups/{ref}/members/{userId}` | fastify | todo | todo | `memberships.ts:915`; group:exists |
-| `POST /groups/{ref}/members/{userId}/approve` | fastify | todo | todo | `memberships.ts:647`; group:exists |
-| `POST /groups/{ref}/members/{userId}/ban` | fastify | todo | todo | `memberships.ts:737`; group:exists |
-| `POST /groups/{ref}/members/{userId}/expel` | fastify | todo | todo | `memberships.ts:866`; group:exists |
-| `POST /groups/{ref}/members/{userId}/reject` | fastify | todo | todo | `memberships.ts:695`; group:exists |
-| `DELETE /groups/{ref}/members/{userId}/suspension` | fastify | todo | todo | `memberships.ts:820`; group:exists |
-| `DELETE /groups/{ref}/membership` | fastify | todo | todo | `memberships.ts:478`; group:exists; unverified allowed |
-| `PATCH /groups/{ref}/membership` | fastify | todo | todo | `memberships.ts:562`; group:exists; unverified allowed |
-| `PUT /groups/{ref}/membership` | fastify | todo | todo | `memberships.ts:418`; group:exists; unverified allowed |
-| `PUT /me/group-order` | fastify | todo | todo | `memberships.ts:624`; authenticated; unverified allowed |
+| `GET /groups/{ref}/members` | fastify | todo | todo | `memberships.ts:213`; group:people; planned: [#27](https://github.com/jonasbove/theta/issues/27) |
+| `GET /groups/{ref}/members/export` | fastify | todo | todo | `memberships.ts:319`; group:people; planned: [#27](https://github.com/jonasbove/theta/issues/27) |
+| `GET /groups/{ref}/members/{userId}` | fastify | todo | todo | `memberships.ts:373`; group:people; planned: [#27](https://github.com/jonasbove/theta/issues/27) |
+| `PATCH /groups/{ref}/members/{userId}` | fastify | todo | todo | `memberships.ts:915`; group:exists; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `POST /groups/{ref}/members/{userId}/approve` | fastify | todo | todo | `memberships.ts:647`; group:exists; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `POST /groups/{ref}/members/{userId}/ban` | fastify | todo | todo | `memberships.ts:737`; group:exists; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `POST /groups/{ref}/members/{userId}/expel` | fastify | todo | todo | `memberships.ts:866`; group:exists; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `POST /groups/{ref}/members/{userId}/reject` | fastify | todo | todo | `memberships.ts:695`; group:exists; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `DELETE /groups/{ref}/members/{userId}/suspension` | fastify | todo | todo | `memberships.ts:820`; group:exists; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `DELETE /groups/{ref}/membership` | fastify | todo | todo | `memberships.ts:478`; group:exists; unverified allowed; planned: [#57](https://github.com/jonasbove/theta/issues/57) |
+| `PATCH /groups/{ref}/membership` | fastify | todo | todo | `memberships.ts:562`; group:exists; unverified allowed; planned: [#57](https://github.com/jonasbove/theta/issues/57) |
+| `PUT /groups/{ref}/membership` | fastify | todo | todo | `memberships.ts:418`; group:exists; unverified allowed; planned: [#57](https://github.com/jonasbove/theta/issues/57) |
+| `PUT /me/group-order` | fastify | todo | todo | `memberships.ts:624`; authenticated; unverified allowed; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
 
 #### `backend/src/routes/v1/messages.ts` (6)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `DELETE /messages/{id}` | fastify | todo | todo | `messages.ts:125`; authenticated; unverified allowed |
-| `PATCH /messages/{id}` | fastify | todo | todo | `messages.ts:183`; authenticated |
-| `GET /messages/{id}/bot/trace` | fastify | todo | todo | `messages.ts:519`; authenticated |
-| `GET /messages/{id}/reactions` | fastify | todo | todo | `messages.ts:446`; authenticated |
-| `DELETE /messages/{id}/reactions/{emoji}` | fastify | todo | todo | `messages.ts:397`; authenticated; unverified allowed |
-| `PUT /messages/{id}/reactions/{emoji}` | fastify | todo | todo | `messages.ts:268`; authenticated |
+| `DELETE /messages/{id}` | fastify | todo | todo | `messages.ts:125`; authenticated; unverified allowed; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `PATCH /messages/{id}` | fastify | todo | todo | `messages.ts:183`; authenticated; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `GET /messages/{id}/bot/trace` | fastify | todo | todo | `messages.ts:519`; authenticated; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `GET /messages/{id}/reactions` | fastify | todo | todo | `messages.ts:446`; authenticated; planned: [#39](https://github.com/jonasbove/theta/issues/39) |
+| `DELETE /messages/{id}/reactions/{emoji}` | fastify | todo | todo | `messages.ts:397`; authenticated; unverified allowed; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `PUT /messages/{id}/reactions/{emoji}` | fastify | todo | todo | `messages.ts:268`; authenticated; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
 
 #### `backend/src/routes/v1/meta.ts` (1)
 
@@ -504,120 +504,120 @@ unverified member may call it, and whether the module is registered only with `T
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `POST /flags/{id}/delete-post` | fastify | todo | todo | `moderation.ts:562`; authenticated |
-| `POST /flags/{id}/dismiss` | fastify | todo | todo | `moderation.ts:445`; authenticated |
-| `POST /flags/{id}/hide-post` | fastify | todo | todo | `moderation.ts:493`; authenticated |
-| `GET /groups/{ref}/banned-words` | fastify | todo | todo | `moderation.ts:607`; group:content |
-| `POST /groups/{ref}/banned-words` | fastify | todo | todo | `moderation.ts:651`; group:content |
-| `DELETE /groups/{ref}/banned-words/{id}` | fastify | todo | todo | `moderation.ts:704`; group:content |
-| `GET /groups/{ref}/flags` | fastify | todo | todo | `moderation.ts:383`; group:content |
-| `POST /posts/{id}/flags` | fastify | todo | todo | `moderation.ts:154`; authenticated; unverified allowed |
+| `POST /flags/{id}/delete-post` | fastify | todo | todo | `moderation.ts:562`; authenticated; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `POST /flags/{id}/dismiss` | fastify | todo | todo | `moderation.ts:445`; authenticated; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `POST /flags/{id}/hide-post` | fastify | todo | todo | `moderation.ts:493`; authenticated; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `GET /groups/{ref}/banned-words` | fastify | todo | todo | `moderation.ts:607`; group:content; planned: [#46](https://github.com/jonasbove/theta/issues/46) |
+| `POST /groups/{ref}/banned-words` | fastify | todo | todo | `moderation.ts:651`; group:content; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `DELETE /groups/{ref}/banned-words/{id}` | fastify | todo | todo | `moderation.ts:704`; group:content; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `GET /groups/{ref}/flags` | fastify | todo | todo | `moderation.ts:383`; group:content; planned: [#46](https://github.com/jonasbove/theta/issues/46) |
+| `POST /posts/{id}/flags` | fastify | todo | todo | `moderation.ts:154`; authenticated; unverified allowed; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
 
 #### `backend/src/routes/v1/notifications.ts` (15)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /me/notification-preferences` | fastify | todo | todo | `notifications.ts:535`; authenticated |
-| `PATCH /me/notification-preferences` | fastify | todo | todo | `notifications.ts:553`; authenticated; unverified allowed |
-| `DELETE /me/notification-preferences/groups/{ref}` | fastify | todo | todo | `notifications.ts:763`; authenticated; unverified allowed |
-| `PUT /me/notification-preferences/groups/{ref}` | fastify | todo | todo | `notifications.ts:663`; group:exists; unverified allowed |
-| `POST /me/notification-preferences/unsubscribe` | fastify | todo | todo | `notifications.ts:643`; authenticated; unverified allowed |
-| `GET /me/push-subscriptions` | fastify | todo | todo | `notifications.ts:805`; authenticated |
-| `POST /me/push-subscriptions` | fastify | todo | todo | `notifications.ts:874`; authenticated; unverified allowed |
-| `DELETE /me/push-subscriptions/{id}` | fastify | todo | todo | `notifications.ts:981`; authenticated; unverified allowed |
-| `GET /notifications` | fastify | todo | todo | `notifications.ts:136`; authenticated |
-| `POST /notifications/delete` | fastify | todo | todo | `notifications.ts:499`; authenticated; unverified allowed |
-| `POST /notifications/read` | fastify | todo | todo | `notifications.ts:363`; authenticated; unverified allowed |
-| `POST /notifications/unread` | fastify | todo | todo | `notifications.ts:450`; authenticated; unverified allowed |
-| `GET /notifications/{id}` | fastify | todo | todo | `notifications.ts:277`; authenticated |
-| `GET /notifications/{id}/mute-options` | fastify | todo | todo | `notifications.ts:320`; authenticated |
-| `PATCH /notifications/{id}/mute-options` | fastify | todo | todo | `notifications.ts:338`; authenticated; unverified allowed |
+| `GET /me/notification-preferences` | fastify | todo | todo | `notifications.ts:535`; authenticated; planned: [#37](https://github.com/jonasbove/theta/issues/37) |
+| `PATCH /me/notification-preferences` | fastify | todo | todo | `notifications.ts:553`; authenticated; unverified allowed; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
+| `DELETE /me/notification-preferences/groups/{ref}` | fastify | todo | todo | `notifications.ts:763`; authenticated; unverified allowed; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
+| `PUT /me/notification-preferences/groups/{ref}` | fastify | todo | todo | `notifications.ts:663`; group:exists; unverified allowed; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
+| `POST /me/notification-preferences/unsubscribe` | fastify | todo | todo | `notifications.ts:643`; authenticated; unverified allowed; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
+| `GET /me/push-subscriptions` | fastify | todo | todo | `notifications.ts:805`; authenticated; planned: [#37](https://github.com/jonasbove/theta/issues/37) |
+| `POST /me/push-subscriptions` | fastify | todo | todo | `notifications.ts:874`; authenticated; unverified allowed; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
+| `DELETE /me/push-subscriptions/{id}` | fastify | todo | todo | `notifications.ts:981`; authenticated; unverified allowed; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
+| `GET /notifications` | fastify | todo | todo | `notifications.ts:136`; authenticated; planned: [#37](https://github.com/jonasbove/theta/issues/37) |
+| `POST /notifications/delete` | fastify | todo | todo | `notifications.ts:499`; authenticated; unverified allowed; planned: [#58](https://github.com/jonasbove/theta/issues/58) |
+| `POST /notifications/read` | fastify | todo | todo | `notifications.ts:363`; authenticated; unverified allowed; planned: [#58](https://github.com/jonasbove/theta/issues/58) |
+| `POST /notifications/unread` | fastify | todo | todo | `notifications.ts:450`; authenticated; unverified allowed; planned: [#58](https://github.com/jonasbove/theta/issues/58) |
+| `GET /notifications/{id}` | fastify | todo | todo | `notifications.ts:277`; authenticated; planned: [#37](https://github.com/jonasbove/theta/issues/37) |
+| `GET /notifications/{id}/mute-options` | fastify | todo | todo | `notifications.ts:320`; authenticated; planned: [#37](https://github.com/jonasbove/theta/issues/37) |
+| `PATCH /notifications/{id}/mute-options` | fastify | todo | todo | `notifications.ts:338`; authenticated; unverified allowed; planned: [#58](https://github.com/jonasbove/theta/issues/58) |
 
 #### `backend/src/routes/v1/personal-invite-links.ts` (7)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /me/invite-links` | fastify | todo | todo | `personal-invite-links.ts:73`; authenticated |
-| `POST /me/invite-links` | fastify | todo | todo | `personal-invite-links.ts:92`; authenticated |
-| `DELETE /me/invite-links/{id}` | fastify | todo | todo | `personal-invite-links.ts:227`; authenticated |
-| `PATCH /me/invite-links/{id}` | fastify | todo | todo | `personal-invite-links.ts:191`; authenticated |
-| `POST /me/invite-links/{id}/link` | fastify | todo | todo | `personal-invite-links.ts:165`; authenticated |
-| `GET /personal-invite-links/token/{token}` | fastify | todo | todo | `personal-invite-links.ts:252`; public |
-| `POST /personal-invite-links/token/{token}/registrations` | fastify | todo | todo | `personal-invite-links.ts:283`; public; unverified allowed |
+| `GET /me/invite-links` | fastify | todo | todo | `personal-invite-links.ts:73`; authenticated; planned: [#44](https://github.com/jonasbove/theta/issues/44) |
+| `POST /me/invite-links` | fastify | todo | todo | `personal-invite-links.ts:92`; authenticated; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `DELETE /me/invite-links/{id}` | fastify | todo | todo | `personal-invite-links.ts:227`; authenticated; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `PATCH /me/invite-links/{id}` | fastify | todo | todo | `personal-invite-links.ts:191`; authenticated; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `POST /me/invite-links/{id}/link` | fastify | todo | todo | `personal-invite-links.ts:165`; authenticated; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `GET /personal-invite-links/token/{token}` | fastify | todo | todo | `personal-invite-links.ts:252`; public; planned: [#43](https://github.com/jonasbove/theta/issues/43) |
+| `POST /personal-invite-links/token/{token}/registrations` | fastify | todo | todo | `personal-invite-links.ts:283`; public; unverified allowed; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
 
 #### `backend/src/routes/v1/places.ts` (2)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /places/areas/{token}/shape` | fastify | todo | todo | `places.ts:34`; public |
-| `GET /places/search` | fastify | todo | todo | `places.ts:19`; authenticated |
+| `GET /places/areas/{token}/shape` | fastify | todo | todo | `places.ts:34`; public; planned: [#26](https://github.com/jonasbove/theta/issues/26) |
+| `GET /places/search` | fastify | todo | todo | `places.ts:19`; authenticated; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
 
 #### `backend/src/routes/v1/polls.ts` (2)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `DELETE /posts/{id}/polls/{pollId}/vote` | fastify | todo | todo | `polls.ts:145`; authenticated; unverified allowed |
-| `PUT /posts/{id}/polls/{pollId}/vote` | fastify | todo | todo | `polls.ts:71`; authenticated |
+| `DELETE /posts/{id}/polls/{pollId}/vote` | fastify | todo | todo | `polls.ts:145`; authenticated; unverified allowed; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `PUT /posts/{id}/polls/{pollId}/vote` | fastify | todo | todo | `polls.ts:71`; authenticated; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
 
 #### `backend/src/routes/v1/posts.ts` (20)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `POST /posts/read` | fastify | todo | todo | `posts.ts:398`; authenticated; unverified allowed |
-| `DELETE /posts/{id}` | fastify | todo | todo | `posts.ts:1132`; authenticated; unverified allowed |
-| `GET /posts/{id}` | fastify | todo | todo | `posts.ts:454`; viewerScoped |
-| `PATCH /posts/{id}` | fastify | todo | todo | `posts.ts:851`; authenticated |
-| `GET /posts/{id}/bot/trace` | fastify | todo | todo | `posts.ts:796`; authenticated |
-| `GET /posts/{id}/comments` | fastify | todo | todo | `posts.ts:556`; viewerScoped |
-| `POST /posts/{id}/comments` | fastify | todo | todo | `posts.ts:1670`; authenticated |
-| `POST /posts/{id}/hide` | fastify | todo | todo | `posts.ts`; authenticated |
-| `POST /posts/{id}/make-private` | fastify | todo | todo | `posts.ts`; authenticated |
-| `POST /posts/{id}/make-public` | fastify | todo | todo | `posts.ts`; authenticated |
-| `DELETE /posts/{id}/mute` | fastify | todo | todo | `posts.ts:321`; authenticated; unverified allowed |
-| `PUT /posts/{id}/mute` | fastify | todo | todo | `posts.ts:321`; authenticated; unverified allowed |
-| `GET /posts/{id}/participants` | fastify | todo | todo | `posts.ts:353`; authenticated |
-| `POST /posts/{id}/pin` | fastify | todo | todo | `posts.ts`; authenticated |
-| `DELETE /posts/{id}/reaction` | fastify | todo | todo | `posts.ts:268`; authenticated; unverified allowed |
-| `PUT /posts/{id}/reaction` | fastify | todo | todo | `posts.ts:183`; authenticated |
-| `GET /posts/{id}/reactions` | fastify | todo | todo | `posts.ts:705`; authenticated |
-| `POST /posts/{id}/share-in-chat` | fastify | todo | todo | `posts.ts:1613`; authenticated |
-| `POST /posts/{id}/unhide` | fastify | todo | todo | `posts.ts`; authenticated |
-| `POST /posts/{id}/unpin` | fastify | todo | todo | `posts.ts`; authenticated |
+| `POST /posts/read` | fastify | todo | todo | `posts.ts:398`; authenticated; unverified allowed; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `DELETE /posts/{id}` | fastify | todo | todo | `posts.ts:1132`; authenticated; unverified allowed; planned: [#56](https://github.com/jonasbove/theta/issues/56) |
+| `GET /posts/{id}` | fastify | todo | todo | `posts.ts:454`; viewerScoped; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `PATCH /posts/{id}` | fastify | todo | todo | `posts.ts:851`; authenticated; planned: [#56](https://github.com/jonasbove/theta/issues/56) |
+| `GET /posts/{id}/bot/trace` | fastify | todo | todo | `posts.ts:796`; authenticated; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `GET /posts/{id}/comments` | fastify | todo | todo | `posts.ts:556`; viewerScoped; planned: [#31](https://github.com/jonasbove/theta/issues/31) |
+| `POST /posts/{id}/comments` | fastify | todo | todo | `posts.ts:1670`; authenticated; planned: [#55](https://github.com/jonasbove/theta/issues/55) |
+| `POST /posts/{id}/hide` | fastify | todo | todo | `posts.ts`; authenticated; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `POST /posts/{id}/make-private` | fastify | todo | todo | `posts.ts`; authenticated; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `POST /posts/{id}/make-public` | fastify | todo | todo | `posts.ts`; authenticated; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `DELETE /posts/{id}/mute` | fastify | todo | todo | `posts.ts:321`; authenticated; unverified allowed; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `PUT /posts/{id}/mute` | fastify | todo | todo | `posts.ts:321`; authenticated; unverified allowed; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `GET /posts/{id}/participants` | fastify | todo | todo | `posts.ts:353`; authenticated; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `POST /posts/{id}/pin` | fastify | todo | todo | `posts.ts`; authenticated; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `DELETE /posts/{id}/reaction` | fastify | todo | todo | `posts.ts:268`; authenticated; unverified allowed; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `PUT /posts/{id}/reaction` | fastify | todo | todo | `posts.ts:183`; authenticated; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `GET /posts/{id}/reactions` | fastify | todo | todo | `posts.ts:705`; authenticated; planned: [#31](https://github.com/jonasbove/theta/issues/31) |
+| `POST /posts/{id}/share-in-chat` | fastify | todo | todo | `posts.ts:1613`; authenticated; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `POST /posts/{id}/unhide` | fastify | todo | todo | `posts.ts`; authenticated; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `POST /posts/{id}/unpin` | fastify | todo | todo | `posts.ts`; authenticated; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
 
 #### `backend/src/routes/v1/registrations.ts` (9)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `DELETE /me/identity-verification` | fastify | todo | todo | `registrations.ts:789`; authenticated; unverified allowed |
-| `POST /me/identity-verification` | fastify | todo | todo | `registrations.ts:643`; authenticated; unverified allowed |
-| `POST /me/identity-verification/app-flow` | fastify | todo | todo | `registrations.ts:679`; authenticated; unverified allowed |
-| `POST /me/identity-verification/app-flow/complete` | fastify | todo | todo | `registrations.ts:721`; authenticated; unverified allowed |
-| `POST /me/identity-verification/takeover` | fastify | todo | todo | `registrations.ts:819`; authenticated; unverified allowed |
-| `POST /registrations` | fastify | todo | todo | `registrations.ts:193`; public; unverified allowed |
-| `POST /registrations/activate` | fastify | todo | todo | `registrations.ts:356`; public; unverified allowed |
-| `POST /registrations/activation-resend` | fastify | todo | todo | `registrations.ts:583`; public; unverified allowed |
-| `POST /registrations/activation-status` | fastify | todo | todo | `registrations.ts:554`; public; unverified allowed |
+| `DELETE /me/identity-verification` | fastify | todo | todo | `registrations.ts:789`; authenticated; unverified allowed; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `POST /me/identity-verification` | fastify | todo | todo | `registrations.ts:643`; authenticated; unverified allowed; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `POST /me/identity-verification/app-flow` | fastify | todo | todo | `registrations.ts:679`; authenticated; unverified allowed; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `POST /me/identity-verification/app-flow/complete` | fastify | todo | todo | `registrations.ts:721`; authenticated; unverified allowed; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `POST /me/identity-verification/takeover` | fastify | todo | todo | `registrations.ts:819`; authenticated; unverified allowed; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `POST /registrations` | fastify | todo | todo | `registrations.ts:193`; public; unverified allowed; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `POST /registrations/activate` | fastify | todo | todo | `registrations.ts:356`; public; unverified allowed; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `POST /registrations/activation-resend` | fastify | todo | todo | `registrations.ts:583`; public; unverified allowed; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `POST /registrations/activation-status` | fastify | todo | todo | `registrations.ts:554`; public; unverified allowed; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
 
 #### `backend/src/routes/v1/search.ts` (1)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /search` | fastify | todo | todo | `search.ts:193`; viewerScoped |
+| `GET /search` | fastify | todo | todo | `search.ts:193`; viewerScoped; planned: [#49](https://github.com/jonasbove/theta/issues/49) |
 
 #### `backend/src/routes/v1/session.ts` (2)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
 | `GET /me` | fastify | todo | todo | `session.ts:58`; viewerScoped; planned: [#6](https://github.com/jonasbove/theta/issues/6) |
-| `PUT /me/experiments/{feature}` | fastify | todo | todo | `session.ts:106`; authenticated; unverified allowed |
+| `PUT /me/experiments/{feature}` | fastify | todo | todo | `session.ts:106`; authenticated; unverified allowed; planned: [#54](https://github.com/jonasbove/theta/issues/54) |
 
 #### `backend/src/routes/v1/sessions.ts` (7)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `POST /me/password` | fastify | todo | todo | `sessions.ts:685`; authenticated; unverified allowed |
+| `POST /me/password` | fastify | todo | todo | `sessions.ts:685`; authenticated; unverified allowed; planned: [#52](https://github.com/jonasbove/theta/issues/52) |
 | `POST /password-resets` | fastify | todo | todo | `sessions.ts:507`; public; unverified allowed; planned: [#11](https://github.com/jonasbove/theta/issues/11) |
-| `POST /password-resets/redeem` | fastify | todo | todo | `sessions.ts:589`; public; unverified allowed |
+| `POST /password-resets/redeem` | fastify | todo | todo | `sessions.ts:589`; public; unverified allowed; planned: [#52](https://github.com/jonasbove/theta/issues/52) |
 | `GET /sessions` | fastify | todo | todo | `sessions.ts:420`; authenticated; planned: [#6](https://github.com/jonasbove/theta/issues/6) |
 | `POST /sessions` | fastify | todo | todo | `sessions.ts:258`; public; unverified allowed; planned: [#10](https://github.com/jonasbove/theta/issues/10) |
 | `DELETE /sessions/current` | fastify | todo | todo | `sessions.ts:391`; viewerScoped; unverified allowed; planned: [#10](https://github.com/jonasbove/theta/issues/10) |
@@ -627,59 +627,59 @@ unverified member may call it, and whether the module is registered only with `T
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `POST /signup-requests` | fastify | todo | todo | `signup-requests.ts:133`; public; unverified allowed |
-| `POST /signup-requests/redeem-code` | fastify | todo | todo | `signup-requests.ts:189`; public; unverified allowed |
+| `POST /signup-requests` | fastify | todo | todo | `signup-requests.ts:133`; public; unverified allowed; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `POST /signup-requests/redeem-code` | fastify | todo | todo | `signup-requests.ts:189`; public; unverified allowed; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
 
 #### `backend/src/routes/v1/subgroups.ts` (6)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /groups/{ref}/audience-preview` | fastify | todo | todo | `subgroups.ts:73`; group:exists |
-| `GET /groups/{ref}/members/{userId}/removal-preview` | fastify | todo | todo | `subgroups.ts:154`; group:exists |
-| `GET /groups/{ref}/membership/leave-preview` | fastify | todo | todo | `subgroups.ts:119`; group:exists |
-| `POST /groups/{ref}/move` | fastify | todo | todo | `subgroups.ts:254`; group:exists |
-| `GET /groups/{ref}/move-preview` | fastify | todo | todo | `subgroups.ts:219`; group:exists |
-| `GET /groups/{ref}/move-targets` | fastify | todo | todo | `subgroups.ts:191`; group:exists |
+| `GET /groups/{ref}/audience-preview` | fastify | todo | todo | `subgroups.ts:73`; group:exists; planned: [#29](https://github.com/jonasbove/theta/issues/29) |
+| `GET /groups/{ref}/members/{userId}/removal-preview` | fastify | todo | todo | `subgroups.ts:154`; group:exists; planned: [#29](https://github.com/jonasbove/theta/issues/29) |
+| `GET /groups/{ref}/membership/leave-preview` | fastify | todo | todo | `subgroups.ts:119`; group:exists; planned: [#29](https://github.com/jonasbove/theta/issues/29) |
+| `POST /groups/{ref}/move` | fastify | todo | todo | `subgroups.ts:254`; group:exists; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `GET /groups/{ref}/move-preview` | fastify | todo | todo | `subgroups.ts:219`; group:exists; planned: [#29](https://github.com/jonasbove/theta/issues/29) |
+| `GET /groups/{ref}/move-targets` | fastify | todo | todo | `subgroups.ts:191`; group:exists; planned: [#29](https://github.com/jonasbove/theta/issues/29) |
 
 #### `backend/src/routes/v1/uploads.ts` (4)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `POST /uploads` | fastify | todo | todo | `uploads.ts:288`; authenticated; unverified allowed |
-| `POST /uploads/video` | fastify | todo | todo | `uploads.ts:800`; authenticated |
-| `GET /uploads/{id}` | fastify | todo | todo | `uploads.ts:1010`; viewerScoped |
-| `GET /uploads/{id}/content` | fastify | todo | todo | `uploads.ts:1054`; viewerScoped |
+| `POST /uploads` | fastify | todo | todo | `uploads.ts:288`; authenticated; unverified allowed; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `POST /uploads/video` | fastify | todo | todo | `uploads.ts:800`; authenticated; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `GET /uploads/{id}` | fastify | todo | todo | `uploads.ts:1010`; viewerScoped; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `GET /uploads/{id}/content` | fastify | todo | todo | `uploads.ts:1054`; viewerScoped; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
 
 #### `backend/src/routes/v1/users.ts` (9)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `DELETE /me` | fastify | todo | todo | `users.ts:745`; authenticated; unverified allowed |
-| `PATCH /me` | fastify | todo | todo | `users.ts:462`; authenticated; unverified allowed |
-| `GET /me/blocks` | fastify | todo | todo | `users.ts:427`; authenticated |
-| `DELETE /me/blocks/{userId}` | fastify | todo | todo | `users.ts:673`; authenticated; unverified allowed |
-| `PUT /me/blocks/{userId}` | fastify | todo | todo | `users.ts:606`; authenticated; unverified allowed |
-| `GET /me/deletion-preview` | fastify | todo | todo | `users.ts:723`; authenticated |
-| `GET /users` | fastify | todo | todo | `users.ts:103`; authenticated |
-| `GET /users/{id}` | fastify | todo | todo | `users.ts:246`; viewerScoped |
-| `GET /users/{id}/messaging` | fastify | todo | todo | `users.ts:354`; authenticated |
+| `DELETE /me` | fastify | todo | todo | `users.ts:745`; authenticated; unverified allowed; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `PATCH /me` | fastify | todo | todo | `users.ts:462`; authenticated; unverified allowed; planned: [#54](https://github.com/jonasbove/theta/issues/54) |
+| `GET /me/blocks` | fastify | todo | todo | `users.ts:427`; authenticated; planned: [#41](https://github.com/jonasbove/theta/issues/41) |
+| `DELETE /me/blocks/{userId}` | fastify | todo | todo | `users.ts:673`; authenticated; unverified allowed; planned: [#54](https://github.com/jonasbove/theta/issues/54) |
+| `PUT /me/blocks/{userId}` | fastify | todo | todo | `users.ts:606`; authenticated; unverified allowed; planned: [#54](https://github.com/jonasbove/theta/issues/54) |
+| `GET /me/deletion-preview` | fastify | todo | todo | `users.ts:723`; authenticated; planned: [#41](https://github.com/jonasbove/theta/issues/41) |
+| `GET /users` | fastify | todo | todo | `users.ts:103`; authenticated; planned: [#40](https://github.com/jonasbove/theta/issues/40) |
+| `GET /users/{id}` | fastify | todo | todo | `users.ts:246`; viewerScoped; planned: [#40](https://github.com/jonasbove/theta/issues/40) |
+| `GET /users/{id}/messaging` | fastify | todo | todo | `users.ts:354`; authenticated; planned: [#40](https://github.com/jonasbove/theta/issues/40) |
 
 #### `backend/src/routes/v1/verifications.ts` (5)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /me/verifications` | fastify | todo | todo | `verifications.ts:109`; authenticated; only with THETA_INTEROP |
-| `DELETE /me/verifications/{slug}` | fastify | todo | todo | `verifications.ts:233`; authenticated; unverified allowed; only with THETA_INTEROP |
-| `GET /me/verifications/{slug}/callback` | fastify | todo | todo | `verifications.ts:183`; viewerScoped; only with THETA_INTEROP |
-| `GET /me/verifications/{slug}/start` | fastify | todo | todo | `verifications.ts:142`; viewerScoped; only with THETA_INTEROP |
-| `GET /verification-providers` | fastify | todo | todo | `verifications.ts:85`; public; only with THETA_INTEROP |
+| `GET /me/verifications` | fastify | todo | todo | `verifications.ts:109`; authenticated; only with THETA_INTEROP; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `DELETE /me/verifications/{slug}` | fastify | todo | todo | `verifications.ts:233`; authenticated; unverified allowed; only with THETA_INTEROP; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `GET /me/verifications/{slug}/callback` | fastify | todo | todo | `verifications.ts:183`; viewerScoped; only with THETA_INTEROP; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `GET /me/verifications/{slug}/start` | fastify | todo | todo | `verifications.ts:142`; viewerScoped; only with THETA_INTEROP; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `GET /verification-providers` | fastify | todo | todo | `verifications.ts:85`; public; only with THETA_INTEROP; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
 
 #### `backend/src/routes/v1/welcome.ts` (2)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /me/welcome` | fastify | todo | todo | `welcome.ts:21`; authenticated |
-| `POST /me/welcome/seen` | fastify | todo | todo | `welcome.ts:47`; authenticated; unverified allowed |
+| `GET /me/welcome` | fastify | todo | todo | `welcome.ts:21`; authenticated; planned: [#43](https://github.com/jonasbove/theta/issues/43) |
+| `POST /me/welcome/seen` | fastify | todo | todo | `welcome.ts:47`; authenticated; unverified allowed; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
 
 ### 1.2 Routes outside the OpenAPI document (26)
 
@@ -689,32 +689,32 @@ Row id: `route:` + the Item.
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /health/live` | fastify | todo | n/a (infrastructure probe) | Liveness: 200 and uptime, no database; source: `backend/src/server.ts` |
-| `GET /health` | fastify | todo | n/a (infrastructure probe) | Readiness: pings the database; 503 `degraded` when it fails; source: `backend/src/server.ts` |
-| `GET /metrics` | fastify | todo | n/a (infrastructure probe) | Prometheus scrape endpoint on its own listener (METRICS_PORT), in both the web and the worker process; never on the API port; source: `backend/src/lib/metrics-server.ts`, `backend/src/index.ts`, `backend/src/worker.ts` |
-| `GET /api/v1/openapi.json` | fastify | todo | n/a (tooling endpoint) | Serves the generated OpenAPI document; source: `backend/src/routes/v1/index.ts` |
-| `POST /api/v1/uploads/tus` | fastify | todo | todo | TUS 1.0 creation for own resumable video upload (VIDEO_HOST=local); authorized by the X-Theta-Upload-Token header, no session; hidden from OpenAPI; source: `backend/src/routes/v1/uploads-tus.ts`, `backend/src/modules/uploads/tus.ts` |
-| `HEAD /api/v1/uploads/tus/:id` | fastify | todo | todo | TUS offset probe; completes the upload when the last byte has landed; source: `backend/src/routes/v1/uploads-tus.ts` |
-| `PATCH /api/v1/uploads/tus/:id` | fastify | todo | todo | TUS chunk append (application/offset+octet-stream); enqueues theta.transcode on completion; source: `backend/src/routes/v1/uploads-tus.ts` |
-| `DELETE /api/v1/uploads/tus/:id` | fastify | todo | todo | TUS termination; source: `backend/src/routes/v1/uploads-tus.ts` |
-| `GET /api/v1/app/groups` | fastify | todo | n/a (server-to-server API) | App API (connected apps, bare JSON, app token); only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts` |
-| `POST /api/v1/app/posts` | fastify | todo | n/a (server-to-server API) | App API; only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts`, `backend/src/modules/interop/apps/posts.ts` |
-| `GET /api/v1/app/groups/:ref/posts` | fastify | todo | n/a (server-to-server API) | App API; only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts`, `backend/src/modules/interop/apps/reads.ts` |
-| `GET /api/v1/app/posts/:id/comments` | fastify | todo | n/a (server-to-server API) | App API; only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts`, `backend/src/modules/interop/apps/reads.ts` |
-| `POST /api/v1/app/posts/:id/comments` | fastify | todo | n/a (server-to-server API) | App API; only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts`, `backend/src/modules/interop/apps/comments.ts` |
-| `PUT /api/v1/app/cards/:externalId` | fastify | todo | n/a (server-to-server API) | App API: upsert a card; only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts`, `backend/src/modules/interop/apps/cards.ts` |
-| `POST /api/v1/app/notifications` | fastify | todo | n/a (server-to-server API) | App API: notify members (notification type appNotification); only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts`, `backend/src/modules/interop/apps/notify.ts` |
-| `GET /uploads/*` | fastify | todo | todo | Compatibility path for Discourse-era upload URLs printed in migrated bodies; same visibility check as /api/v1/media, 404 on refusal, no envelope; derived variants resolved by sha1 with the size snapped to the allowlist; source: `backend/src/routes/compat-uploads.ts` |
-| `POST /hooks/bunny-stream` | fastify | todo | n/a (server-to-server webhook) | Bunny Stream webhook; signature over the raw body (X-BunnyStream-Signature); status 3 publishes what waited on the video; source: `backend/src/routes/webhooks/bunny.ts` |
-| `POST /hooks/livekit` | fastify | todo | n/a (server-to-server webhook) | LiveKit webhook; participant and room events of `call_<id>` rooms drive call state (experiment calls); source: `backend/src/routes/webhooks/livekit.ts` |
-| `POST /hooks/verification/:slug` | fastify | todo | n/a (server-to-server webhook) | Verification provider event (CloudEvent, X-Signature over the raw body, 256 KiB limit); only with THETA_INTEROP; source: `backend/src/routes/hooks-verification.ts`, `backend/src/modules/interop/verification/events.ts` |
-| `ALL /oidc` | fastify | todo | n/a (protocol endpoint for connected apps) | oidc-provider mount root; only with THETA_INTEROP; sends frame-ancestors 'none' and X-Frame-Options DENY; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/provider.ts` |
-| `ALL /oidc/*` | fastify | todo | n/a (protocol endpoint for connected apps) | oidc-provider's own endpoints, handed the raw request: discovery, authorize, token, userinfo, JWKS, logout; only with THETA_INTEROP; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/provider.ts` |
-| `GET /oidc/interaction/:uid` | fastify | todo | todo | Enter a sign-in/consent interaction; decided by Theta's session; only with THETA_INTEROP; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/interactions.ts` |
-| `GET /oidc/interaction/:uid/app` | fastify | todo | todo | Which app the sign-in is for, for the login page; needs the interaction cookie, not a session; only with THETA_INTEROP; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/interactions.ts` |
-| `GET /oidc/interaction/:uid/details` | fastify | todo | todo | What the consent page shows; only with THETA_INTEROP; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/interactions.ts` |
-| `POST /oidc/interaction/:uid/confirm` | fastify | todo | todo | Grant consent; only with THETA_INTEROP; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/interactions.ts` |
-| `POST /oidc/interaction/:uid/abort` | fastify | todo | todo | Refuse consent; only with THETA_INTEROP; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/interactions.ts` |
+| `GET /health/live` | fastify | todo | n/a (infrastructure probe) | Liveness: 200 and uptime, no database; source: `backend/src/server.ts`; planned: [#50](https://github.com/jonasbove/theta/issues/50) |
+| `GET /health` | fastify | todo | n/a (infrastructure probe) | Readiness: pings the database; 503 `degraded` when it fails; source: `backend/src/server.ts`; planned: [#50](https://github.com/jonasbove/theta/issues/50) |
+| `GET /metrics` | fastify | todo | n/a (infrastructure probe) | Prometheus scrape endpoint on its own listener (METRICS_PORT), in both the web and the worker process; never on the API port; source: `backend/src/lib/metrics-server.ts`, `backend/src/index.ts`, `backend/src/worker.ts`; planned: [#78](https://github.com/jonasbove/theta/issues/78) (to be split) |
+| `GET /api/v1/openapi.json` | fastify | todo | n/a (tooling endpoint) | Serves the generated OpenAPI document; source: `backend/src/routes/v1/index.ts`; planned: [#50](https://github.com/jonasbove/theta/issues/50) |
+| `POST /api/v1/uploads/tus` | fastify | todo | todo | TUS 1.0 creation for own resumable video upload (VIDEO_HOST=local); authorized by the X-Theta-Upload-Token header, no session; hidden from OpenAPI; source: `backend/src/routes/v1/uploads-tus.ts`, `backend/src/modules/uploads/tus.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `HEAD /api/v1/uploads/tus/:id` | fastify | todo | todo | TUS offset probe; completes the upload when the last byte has landed; source: `backend/src/routes/v1/uploads-tus.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `PATCH /api/v1/uploads/tus/:id` | fastify | todo | todo | TUS chunk append (application/offset+octet-stream); enqueues theta.transcode on completion; source: `backend/src/routes/v1/uploads-tus.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `DELETE /api/v1/uploads/tus/:id` | fastify | todo | todo | TUS termination; source: `backend/src/routes/v1/uploads-tus.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `GET /api/v1/app/groups` | fastify | todo | n/a (server-to-server API) | App API (connected apps, bare JSON, app token); only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `POST /api/v1/app/posts` | fastify | todo | n/a (server-to-server API) | App API; only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts`, `backend/src/modules/interop/apps/posts.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `GET /api/v1/app/groups/:ref/posts` | fastify | todo | n/a (server-to-server API) | App API; only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts`, `backend/src/modules/interop/apps/reads.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `GET /api/v1/app/posts/:id/comments` | fastify | todo | n/a (server-to-server API) | App API; only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts`, `backend/src/modules/interop/apps/reads.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `POST /api/v1/app/posts/:id/comments` | fastify | todo | n/a (server-to-server API) | App API; only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts`, `backend/src/modules/interop/apps/comments.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `PUT /api/v1/app/cards/:externalId` | fastify | todo | n/a (server-to-server API) | App API: upsert a card; only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts`, `backend/src/modules/interop/apps/cards.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `POST /api/v1/app/notifications` | fastify | todo | n/a (server-to-server API) | App API: notify members (notification type appNotification); only with THETA_INTEROP; source: `backend/src/routes/v1/app.ts`, `backend/src/modules/interop/apps/notify.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `GET /uploads/*` | fastify | todo | todo | Compatibility path for Discourse-era upload URLs printed in migrated bodies; same visibility check as /api/v1/media, 404 on refusal, no envelope; derived variants resolved by sha1 with the size snapped to the allowlist; source: `backend/src/routes/compat-uploads.ts`; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `POST /hooks/bunny-stream` | fastify | todo | n/a (server-to-server webhook) | Bunny Stream webhook; signature over the raw body (X-BunnyStream-Signature); status 3 publishes what waited on the video; source: `backend/src/routes/webhooks/bunny.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `POST /hooks/livekit` | fastify | todo | n/a (server-to-server webhook) | LiveKit webhook; participant and room events of `call_<id>` rooms drive call state (experiment calls); source: `backend/src/routes/webhooks/livekit.ts`; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `POST /hooks/verification/:slug` | fastify | todo | n/a (server-to-server webhook) | Verification provider event (CloudEvent, X-Signature over the raw body, 256 KiB limit); only with THETA_INTEROP; source: `backend/src/routes/hooks-verification.ts`, `backend/src/modules/interop/verification/events.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `ALL /oidc` | fastify | todo | n/a (protocol endpoint for connected apps) | oidc-provider mount root; only with THETA_INTEROP; sends frame-ancestors 'none' and X-Frame-Options DENY; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/provider.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `ALL /oidc/*` | fastify | todo | n/a (protocol endpoint for connected apps) | oidc-provider's own endpoints, handed the raw request: discovery, authorize, token, userinfo, JWKS, logout; only with THETA_INTEROP; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/provider.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `GET /oidc/interaction/:uid` | fastify | todo | todo | Enter a sign-in/consent interaction; decided by Theta's session; only with THETA_INTEROP; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/interactions.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `GET /oidc/interaction/:uid/app` | fastify | todo | todo | Which app the sign-in is for, for the login page; needs the interaction cookie, not a session; only with THETA_INTEROP; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/interactions.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `GET /oidc/interaction/:uid/details` | fastify | todo | todo | What the consent page shows; only with THETA_INTEROP; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/interactions.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `POST /oidc/interaction/:uid/confirm` | fastify | todo | todo | Grant consent; only with THETA_INTEROP; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/interactions.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `POST /oidc/interaction/:uid/abort` | fastify | todo | todo | Refuse consent; only with THETA_INTEROP; source: `backend/src/routes/oidc.ts`, `backend/src/modules/interop/oidc/interactions.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
 
 ## 2. Background jobs
 
@@ -726,36 +726,36 @@ another job. Row id: `job:` + the queue name.
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `theta.app-webhook` | fastify | todo | n/a (background job, no UI) | on demand; Deliver one signed event to a connected app's webhook, scheduling its own retries on the 10 s / 1 min / 5 min / 30 min ladder; calls out: the connected app's webhook URL; source: `backend/src/modules/interop/apps/events.ts` |
-| `theta.audio-wave` | fastify | todo | n/a (background job, no UI) | cron `* * * * *`; Measure the waveform and duration of the newest sound clips not yet measured; calls out: ffmpeg subprocess, object storage; source: `backend/src/modules/uploads/audioWave.ts` |
-| `theta.badge-sync` | fastify | todo | n/a (background job, no UI) | on demand; Update the app icon badge on one member's iPhones after a read elsewhere; debounced per member; calls out: Expo push API; source: `backend/src/modules/notifications/badge-sync.ts` |
-| `theta.bot-reply` | fastify | todo | n/a (background job, no UI) | on demand; Generate and post a group bot's reply to a feed mention or a DM, running the bot's tool loop; calls out: LLM chat-completions API; source: `backend/src/modules/llm-bot/job.ts` |
-| `theta.broadcast-fanout` | fastify | todo | n/a (background job, no UI) | on demand; Fan a broadcast out into its target sub-groups; source: `backend/src/modules/discovery/broadcast-job.ts`, `backend/src/modules/discovery/broadcast-fanout.ts` |
-| `theta.bunny-migration` | fastify | todo | n/a (background job, no UI) | on demand; Move one existing Bunny video to own storage; operator-enqueued and worked only by a dedicated worker process (worker.ts --queue=theta.bunny-migration); calls out: Bunny CDN, ffmpeg subprocess, object storage; source: `backend/src/modules/uploads/bunny-migration.ts`, `backend/src/worker.ts` |
-| `theta.call-sweep` | fastify | todo | n/a (background job, no UI) | cron `* * * * *`; End calls nobody answered and calls whose LiveKit room is gone, cancelling their rings (experiment calls); calls out: LiveKit server API, push services; source: `backend/src/modules/notifications/call-sweep.ts` |
-| `theta.complete-held` | fastify | todo | n/a (background job, no UI) | cron `*/10 * * * *`; Run the held joins and group creations of members who are verified and still have some; backstop for an interrupted completion; source: `backend/src/modules/notifications/held-sweep.ts` |
-| `theta.daily-stats` | fastify | todo | n/a (background job, no UI) | cron `5 0 * * *`; Write yesterday's platform-wide counts into daily_stats, then ping the optional heartbeat URL; calls out: THETA_DAILY_STATS_HEARTBEAT_URL (optional); source: `backend/src/modules/notifications/jobs.ts` |
-| `theta.data-export` | fastify | todo | n/a (background job, no UI) | on demand; Build one member's data export as a zip and mail them when it is ready; one at a time; calls out: object storage, Bunny CDN (video files), mail; source: `backend/src/modules/notifications/data-export.ts` |
-| `theta.digest` | fastify | todo | n/a (background job, no UI) | cron `0 * * * *`; Hourly digest sweep: mail the members whose chosen digest hour is now; calls out: mail transport; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/notifications/email.ts` |
-| `theta.email` | fastify | todo | n/a (background job, no UI) | on demand; Decide whether one member has unread notifications to mail, compose the bundled notification mail and deliver it; calls out: mail transport; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/notifications/email.ts` |
-| `theta.event-reminder` | fastify | todo | n/a (background job, no UI) | cron `*/15 * * * *`; Notify attendees of events starting within the hour; source: `backend/src/modules/notifications/jobs.ts` |
-| `theta.expire-data-exports` | fastify | todo | n/a (background job, no UI) | cron `45 4 * * *`; Delete exports past their seven days, or whose member is gone; calls out: object storage; source: `backend/src/modules/notifications/data-export.ts` |
-| `theta.expire-temp-bans` | fastify | todo | n/a (background job, no UI) | cron `5 * * * *`; Restore memberships whose temporary ban has run out; source: `backend/src/modules/notifications/jobs.ts` |
+| `theta.app-webhook` | fastify | todo | n/a (background job, no UI) | on demand; Deliver one signed event to a connected app's webhook, scheduling its own retries on the 10 s / 1 min / 5 min / 30 min ladder; calls out: the connected app's webhook URL; source: `backend/src/modules/interop/apps/events.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `theta.audio-wave` | fastify | todo | n/a (background job, no UI) | cron `* * * * *`; Measure the waveform and duration of the newest sound clips not yet measured; calls out: ffmpeg subprocess, object storage; source: `backend/src/modules/uploads/audioWave.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `theta.badge-sync` | fastify | todo | n/a (background job, no UI) | on demand; Update the app icon badge on one member's iPhones after a read elsewhere; debounced per member; calls out: Expo push API; source: `backend/src/modules/notifications/badge-sync.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `theta.bot-reply` | fastify | todo | n/a (background job, no UI) | on demand; Generate and post a group bot's reply to a feed mention or a DM, running the bot's tool loop; calls out: LLM chat-completions API; source: `backend/src/modules/llm-bot/job.ts`; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `theta.broadcast-fanout` | fastify | todo | n/a (background job, no UI) | on demand; Fan a broadcast out into its target sub-groups; source: `backend/src/modules/discovery/broadcast-job.ts`, `backend/src/modules/discovery/broadcast-fanout.ts`; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `theta.bunny-migration` | fastify | todo | n/a (background job, no UI) | on demand; Move one existing Bunny video to own storage; operator-enqueued and worked only by a dedicated worker process (worker.ts --queue=theta.bunny-migration); calls out: Bunny CDN, ffmpeg subprocess, object storage; source: `backend/src/modules/uploads/bunny-migration.ts`, `backend/src/worker.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `theta.call-sweep` | fastify | todo | n/a (background job, no UI) | cron `* * * * *`; End calls nobody answered and calls whose LiveKit room is gone, cancelling their rings (experiment calls); calls out: LiveKit server API, push services; source: `backend/src/modules/notifications/call-sweep.ts`; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `theta.complete-held` | fastify | todo | n/a (background job, no UI) | cron `*/10 * * * *`; Run the held joins and group creations of members who are verified and still have some; backstop for an interrupted completion; source: `backend/src/modules/notifications/held-sweep.ts`; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `theta.daily-stats` | fastify | todo | n/a (background job, no UI) | cron `5 0 * * *`; Write yesterday's platform-wide counts into daily_stats, then ping the optional heartbeat URL; calls out: THETA_DAILY_STATS_HEARTBEAT_URL (optional); source: `backend/src/modules/notifications/jobs.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `theta.data-export` | fastify | todo | n/a (background job, no UI) | on demand; Build one member's data export as a zip and mail them when it is ready; one at a time; calls out: object storage, Bunny CDN (video files), mail; source: `backend/src/modules/notifications/data-export.ts`; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `theta.digest` | fastify | todo | n/a (background job, no UI) | cron `0 * * * *`; Hourly digest sweep: mail the members whose chosen digest hour is now; calls out: mail transport; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/notifications/email.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `theta.email` | fastify | todo | n/a (background job, no UI) | on demand; Decide whether one member has unread notifications to mail, compose the bundled notification mail and deliver it; calls out: mail transport; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/notifications/email.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `theta.event-reminder` | fastify | todo | n/a (background job, no UI) | cron `*/15 * * * *`; Notify attendees of events starting within the hour; source: `backend/src/modules/notifications/jobs.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `theta.expire-data-exports` | fastify | todo | n/a (background job, no UI) | cron `45 4 * * *`; Delete exports past their seven days, or whose member is gone; calls out: object storage; source: `backend/src/modules/notifications/data-export.ts`; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `theta.expire-temp-bans` | fastify | todo | n/a (background job, no UI) | cron `5 * * * *`; Restore memberships whose temporary ban has run out; source: `backend/src/modules/notifications/jobs.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
 | `theta.fediverse-fetch` | n/a (retired upstream; nothing to port unless the Rust worker shares a pg-boss schema that still holds the schedule) | n/a (retired upstream) | n/a (background job, no UI) | retired upstream; No handler. The name is only unscheduled at boot (RETIRED_SCHEDULES) so a pg-boss schema that still holds the old schedule stops enqueuing it; source: `backend/src/modules/notifications/worker.ts` |
-| `theta.feedback-linear-sync` | fastify | todo | n/a (background job, no UI) | cron `*/15 * * * *`; Read the Linear state of every open, linked feedback and apply the terminal ones; calls out: Linear GraphQL API; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/feedback/linear-sync.ts` |
-| `theta.group-rank` | fastify | todo | n/a (background job, no UI) | cron `40 * * * *`; Recompute every group's stored recommendation score; also sent once at every scheduling boot; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/groups/rank.ts` |
-| `theta.mail` | fastify | todo | n/a (background job, no UI) | on demand; Deliver one already-composed message; every transactional mail rides this queue, login codes and other urgent kinds at higher priority; calls out: mail transport; source: `backend/src/modules/mail/outbox.ts` |
-| `theta.member-snapshot` | fastify | todo | n/a (background job, no UI) | cron `30 3 1 * *`; Monthly member-count snapshot per group; source: `backend/src/modules/notifications/jobs.ts` |
-| `theta.messenger-import` | fastify | todo | n/a (background job, no UI) | on demand; Land one committed Messenger import in its group's chat, in one transaction (experiment messenger-import); source: `backend/src/modules/notifications/messenger-import.ts` |
-| `theta.news-ingest` | fastify | todo | n/a (background job, no UI) | cron `20 * * * *`; Poll the configured Danish media RSS feeds with conditional GETs and fetch the article page of each new item (experiment news); calls out: publishers' RSS feeds and article pages; source: `backend/src/experiments/news/ingest.ts` |
-| `theta.operator-digest` | fastify | todo | n/a (background job, no UI) | cron `30 8 * * 1-5`; Weekday morning mail to the operator: feedback and verification requests since the last one; calls out: mail; source: `backend/src/modules/notifications/operator-digest.ts` |
-| `theta.purge-expired-data` | fastify | todo | n/a (background job, no UI) | cron `15 4 * * *`; Nightly retention sweep: ended sessions, spent e-mail tokens, expired idempotency claims, closed-report snapshots, closed feedback, expired drafts and requests, old bot traces, and orphan uploads with their stored files; calls out: object storage, Bunny Stream API (video deletes); source: `backend/src/modules/notifications/jobs.ts` |
-| `theta.push` | fastify | todo | n/a (background job, no UI) | on demand; Deliver one notification to one member's devices (web push and Expo), unless they are looking at the app or the push is held for an hourly summary; calls out: Web Push services, Expo push API; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/notifications/webpush.ts`, `backend/src/modules/notifications/expo.ts` |
-| `theta.push-summary` | fastify | todo | n/a (background job, no UI) | on demand; Settle one summary push for the signups theta.push held back this hour; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/notifications/push-hold.ts` |
-| `theta.push-summary-send` | fastify | todo | n/a (background job, no UI) | on demand; Send one settled summary push; enqueued in the transaction that stamps its rows; calls out: Web Push services, Expo push API; source: `backend/src/modules/notifications/jobs.ts` |
-| `theta.reap-stuck-uploads` | fastify | todo | n/a (background job, no UI) | cron `*/5 * * * *`; Fail uploads stuck in processing for 30 minutes; also sweeps Bunny video state, unfinished TUS and multipart uploads, quarantined files, and publishes rows with nothing left pending; calls out: Bunny Stream API (when configured), object storage; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/uploads/transcode.ts` |
-| `theta.transcode` | fastify | todo | n/a (background job, no UI) | on demand; Transcode one uploaded video to H.264/AAC MP4 in an ffmpeg subprocess, then publish whatever waited on it; one at a time; calls out: ffmpeg subprocess, object storage; source: `backend/src/modules/uploads/transcode.ts` |
-| `theta.verification-announcement` | fastify | todo | n/a (background job, no UI) | on demand; Mail the mandatory-verification announcement to every unverified member; enqueued once per announced date by an admin; calls out: mail; source: `backend/src/modules/notifications/verification-announcement.ts` |
+| `theta.feedback-linear-sync` | fastify | todo | n/a (background job, no UI) | cron `*/15 * * * *`; Read the Linear state of every open, linked feedback and apply the terminal ones; calls out: Linear GraphQL API; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/feedback/linear-sync.ts`; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `theta.group-rank` | fastify | todo | n/a (background job, no UI) | cron `40 * * * *`; Recompute every group's stored recommendation score; also sent once at every scheduling boot; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/groups/rank.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `theta.mail` | fastify | todo | n/a (background job, no UI) | on demand; Deliver one already-composed message; every transactional mail rides this queue, login codes and other urgent kinds at higher priority; calls out: mail transport; source: `backend/src/modules/mail/outbox.ts`; planned: [#61](https://github.com/jonasbove/theta/issues/61) |
+| `theta.member-snapshot` | fastify | todo | n/a (background job, no UI) | cron `30 3 1 * *`; Monthly member-count snapshot per group; source: `backend/src/modules/notifications/jobs.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `theta.messenger-import` | fastify | todo | n/a (background job, no UI) | on demand; Land one committed Messenger import in its group's chat, in one transaction (experiment messenger-import); source: `backend/src/modules/notifications/messenger-import.ts`; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `theta.news-ingest` | fastify | todo | n/a (background job, no UI) | cron `20 * * * *`; Poll the configured Danish media RSS feeds with conditional GETs and fetch the article page of each new item (experiment news); calls out: publishers' RSS feeds and article pages; source: `backend/src/experiments/news/ingest.ts`; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `theta.operator-digest` | fastify | todo | n/a (background job, no UI) | cron `30 8 * * 1-5`; Weekday morning mail to the operator: feedback and verification requests since the last one; calls out: mail; source: `backend/src/modules/notifications/operator-digest.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `theta.purge-expired-data` | fastify | todo | n/a (background job, no UI) | cron `15 4 * * *`; Nightly retention sweep: ended sessions, spent e-mail tokens, expired idempotency claims, closed-report snapshots, closed feedback, expired drafts and requests, old bot traces, and orphan uploads with their stored files; calls out: object storage, Bunny Stream API (video deletes); source: `backend/src/modules/notifications/jobs.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `theta.push` | fastify | todo | n/a (background job, no UI) | on demand; Deliver one notification to one member's devices (web push and Expo), unless they are looking at the app or the push is held for an hourly summary; calls out: Web Push services, Expo push API; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/notifications/webpush.ts`, `backend/src/modules/notifications/expo.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `theta.push-summary` | fastify | todo | n/a (background job, no UI) | on demand; Settle one summary push for the signups theta.push held back this hour; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/notifications/push-hold.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `theta.push-summary-send` | fastify | todo | n/a (background job, no UI) | on demand; Send one settled summary push; enqueued in the transaction that stamps its rows; calls out: Web Push services, Expo push API; source: `backend/src/modules/notifications/jobs.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `theta.reap-stuck-uploads` | fastify | todo | n/a (background job, no UI) | cron `*/5 * * * *`; Fail uploads stuck in processing for 30 minutes; also sweeps Bunny video state, unfinished TUS and multipart uploads, quarantined files, and publishes rows with nothing left pending; calls out: Bunny Stream API (when configured), object storage; source: `backend/src/modules/notifications/jobs.ts`, `backend/src/modules/uploads/transcode.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `theta.transcode` | fastify | todo | n/a (background job, no UI) | on demand; Transcode one uploaded video to H.264/AAC MP4 in an ffmpeg subprocess, then publish whatever waited on it; one at a time; calls out: ffmpeg subprocess, object storage; source: `backend/src/modules/uploads/transcode.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `theta.verification-announcement` | fastify | todo | n/a (background job, no UI) | on demand; Mail the mandatory-verification announcement to every unverified member; enqueued once per announced date by an admin; calls out: mail; source: `backend/src/modules/notifications/verification-announcement.ts`; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
 
 ### 2.2 Operator commands and other processes (10)
 
@@ -765,16 +765,16 @@ id in the Item cell.
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `cmd:dm-rewrap` `dm:rewrap`: rewrap every DM data key under the current KEK version | fastify | todo | n/a (operator command, no UI) | Recurring: run monthly as a Kubernetes CronJob upstream, on the owner connection; source: `backend/src/db/dm-jobs-main.ts`, `backend/src/db/dm-jobs.ts` |
+| `cmd:dm-rewrap` `dm:rewrap`: rewrap every DM data key under the current KEK version | fastify | todo | n/a (operator command, no UI) | Recurring: run monthly as a Kubernetes CronJob upstream, on the owner connection; source: `backend/src/db/dm-jobs-main.ts`, `backend/src/db/dm-jobs.ts`; planned: [#78](https://github.com/jonasbove/theta/issues/78) (to be split) |
 | `cmd:dm-backfill` `dm:backfill`: seal existing DM text per conversation and fail unless no plaintext is left | n/a (one-shot upstream data step; run from the TypeScript tree if still needed) | n/a (one-shot) | n/a (operator command, no UI) | One-shot data step of the DM encryption release; source: `backend/src/db/dm-jobs-main.ts`, `backend/src/db/dm-jobs.ts` |
 | `cmd:dm-placeholder` `dm:placeholder`: DM encryption helper for development boxes synced from stage | n/a (development helper) | n/a (development helper) | n/a (operator command, no UI) | Development only; source: `backend/src/db/dm-jobs-main.ts` |
-| `cmd:bunny-migration-enqueue` Bunny migration operator command: `enqueue` (ids, --limit, --all) and `status` | fastify | todo | n/a (operator command, no UI) | Puts jobs on theta.bunny-migration; the work is the dedicated worker; source: `backend/src/bunny-migration-main.ts` |
+| `cmd:bunny-migration-enqueue` Bunny migration operator command: `enqueue` (ids, --limit, --all) and `status` | fastify | todo | n/a (operator command, no UI) | Puts jobs on theta.bunny-migration; the work is the dedicated worker; source: `backend/src/bunny-migration-main.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
 | `cmd:new-cluster-cutover` `cutover:new-cluster`: one-shot data step of the move to the new cluster | n/a (one-shot upstream data step; run from the TypeScript tree if still needed) | n/a (one-shot) | n/a (operator command, no UI) | source: `backend/src/db/cutover-main.ts`, `backend/src/db/cutover.ts` |
 | `cmd:video-duration-backfill` One-off backfill of `uploads.duration_seconds` for Bunny videos that were ready before the column existed | n/a (one-shot upstream data step; run from the TypeScript tree if still needed) | n/a (one-shot) | n/a (operator command, no UI) | source: `backend/src/db/video-duration-backfill.ts` |
-| `cmd:db-migrate` `db:migrate`: apply pending drizzle migrations as the owner role | fastify | todo | n/a (operator command, no UI) | The port has to decide who owns the schema and applies migrations once the TypeScript tree is gone; source: `backend/src/db/migrate.ts`, `backend/src/db/migrations-check.ts` |
-| `cmd:interop-admin` `interop:admin`: apply the interop registry (connected apps, verification providers, group verification rules) from a file | fastify | todo | n/a (operator command, no UI) | source: `backend/tools/interop-admin.ts`, `backend/src/modules/interop/admin.ts` |
-| `cmd:worker-process` Worker process: consumes every queue except the dedicated ones, installs the cron schedules, serves metrics; `--queue=<name>` runs a dedicated worker | fastify | todo | n/a (operator command, no UI) | THETA_JOBS chooses all / enqueue / off for the web process; source: `backend/src/worker.ts`, `backend/src/modules/notifications/worker.ts`, `backend/src/index.ts` |
-| `cmd:kek-probe` In-process timer: once-a-minute OpenBao reachability probe (web and worker) | fastify | todo | n/a (operator command, no UI) | source: `backend/src/crypto/dm/kek.ts`, `backend/src/index.ts`, `backend/src/worker.ts` |
+| `cmd:db-migrate` `db:migrate`: apply pending drizzle migrations as the owner role | fastify | todo | n/a (operator command, no UI) | The port has to decide who owns the schema and applies migrations once the TypeScript tree is gone; source: `backend/src/db/migrate.ts`, `backend/src/db/migrations-check.ts`; planned: [#78](https://github.com/jonasbove/theta/issues/78) (to be split) |
+| `cmd:interop-admin` `interop:admin`: apply the interop registry (connected apps, verification providers, group verification rules) from a file | fastify | todo | n/a (operator command, no UI) | source: `backend/tools/interop-admin.ts`, `backend/src/modules/interop/admin.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `cmd:worker-process` Worker process: consumes every queue except the dedicated ones, installs the cron schedules, serves metrics; `--queue=<name>` runs a dedicated worker | fastify | todo | n/a (operator command, no UI) | THETA_JOBS chooses all / enqueue / off for the web process; source: `backend/src/worker.ts`, `backend/src/modules/notifications/worker.ts`, `backend/src/index.ts`; planned: [#61](https://github.com/jonasbove/theta/issues/61) |
+| `cmd:kek-probe` In-process timer: once-a-minute OpenBao reachability probe (web and worker) | fastify | todo | n/a (operator command, no UI) | source: `backend/src/crypto/dm/kek.ts`, `backend/src/index.ts`, `backend/src/worker.ts`; planned: [#20](https://github.com/jonasbove/theta/issues/20) |
 
 ## 3. Side effects (71)
 
@@ -784,117 +784,117 @@ Everything the backend does outside its own database. Row id: the code-formatted
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `effect:mail-transport-smtp` SMTP transport (nodemailer; Resend's SMTP endpoint in production) | fastify | todo | n/a (server-side effect, no UI) | Default when SMTP_HOST is set; source: `backend/src/modules/mail/transport.ts` |
-| `effect:mail-transport-resend-api` Resend HTTP API transport | fastify | todo | n/a (server-side effect, no UI) | THETA_MAIL_TRANSPORT=resend-api; POST https://api.resend.com/emails with the SMTP password as key; waits out 429 Retry-After; source: `backend/src/modules/mail/transport.ts` |
-| `effect:mail-transport-log` Logging transport (records, does not send) | fastify | todo | n/a (server-side effect, no UI) | THETA_MAIL_TRANSPORT=log, or no SMTP_HOST; source: `backend/src/modules/mail/transport.ts` |
-| `effect:mail-kill-switch` Kill switch and recipient-domain allowlist | fastify | todo | n/a (server-side effect, no UI) | THETA_EMAILS_ENABLED (off by default) and THETA_MAIL_ALLOWED_DOMAINS, read only in deliverEmail; source: `backend/src/modules/mail/transport.ts` |
-| `effect:mail-outbox` Outbox: every composed mail is a theta.mail job, enqueued in the caller's transaction where it must commit with it | fastify | todo | n/a (server-side effect, no UI) | Urgent kinds (login_code, activation, group_link_*, password_reset, email_change_code, group_creation_confirm, signup_code) get priority 10; source: `backend/src/modules/mail/outbox.ts` |
-| `effect:mail-layout` Shared HTML layout, brand header, text alternative and settings footer | fastify | todo | n/a (server-side effect, no UI) | Header images are served by next-app/public; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-unsubscribe` RFC 8058 one-click unsubscribe headers on notification and digest mail | fastify | todo | n/a (server-side effect, no UI) | List-Unsubscribe points at /api/v1/email-preferences/{token}/unsubscribe; source: `backend/src/modules/notifications/email.ts`, `backend/src/modules/notifications/email-token.ts` |
-| `effect:mail-legacy-kinds` Kinds no longer composed but still accepted from the queue: feedback_received, verification_request | fastify | todo | n/a (server-side effect, no UI) | Kept so a job queued by an older build still parses; matters if the Rust worker drains a queue the TypeScript web process fills; source: `backend/src/modules/mail/transport.ts` |
+| `effect:mail-transport-smtp` SMTP transport (nodemailer; Resend's SMTP endpoint in production) | fastify | todo | n/a (server-side effect, no UI) | Default when SMTP_HOST is set; source: `backend/src/modules/mail/transport.ts`; planned: [#61](https://github.com/jonasbove/theta/issues/61) |
+| `effect:mail-transport-resend-api` Resend HTTP API transport | fastify | todo | n/a (server-side effect, no UI) | THETA_MAIL_TRANSPORT=resend-api; POST https://api.resend.com/emails with the SMTP password as key; waits out 429 Retry-After; source: `backend/src/modules/mail/transport.ts`; planned: [#61](https://github.com/jonasbove/theta/issues/61) |
+| `effect:mail-transport-log` Logging transport (records, does not send) | fastify | todo | n/a (server-side effect, no UI) | THETA_MAIL_TRANSPORT=log, or no SMTP_HOST; source: `backend/src/modules/mail/transport.ts`; planned: [#61](https://github.com/jonasbove/theta/issues/61) |
+| `effect:mail-kill-switch` Kill switch and recipient-domain allowlist | fastify | todo | n/a (server-side effect, no UI) | THETA_EMAILS_ENABLED (off by default) and THETA_MAIL_ALLOWED_DOMAINS, read only in deliverEmail; source: `backend/src/modules/mail/transport.ts`; planned: [#61](https://github.com/jonasbove/theta/issues/61) |
+| `effect:mail-outbox` Outbox: every composed mail is a theta.mail job, enqueued in the caller's transaction where it must commit with it | fastify | todo | n/a (server-side effect, no UI) | Urgent kinds (login_code, activation, group_link_*, password_reset, email_change_code, group_creation_confirm, signup_code) get priority 10; source: `backend/src/modules/mail/outbox.ts`; planned: [#11](https://github.com/jonasbove/theta/issues/11) |
+| `effect:mail-layout` Shared HTML layout, brand header, text alternative and settings footer | fastify | todo | n/a (server-side effect, no UI) | Header images are served by next-app/public; source: `backend/src/modules/mail/templates.ts`; planned: [#11](https://github.com/jonasbove/theta/issues/11) |
+| `effect:mail-unsubscribe` RFC 8058 one-click unsubscribe headers on notification and digest mail | fastify | todo | n/a (server-side effect, no UI) | List-Unsubscribe points at /api/v1/email-preferences/{token}/unsubscribe; source: `backend/src/modules/notifications/email.ts`, `backend/src/modules/notifications/email-token.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `effect:mail-legacy-kinds` Kinds no longer composed but still accepted from the queue: feedback_received, verification_request | fastify | todo | n/a (server-side effect, no UI) | Kept so a job queued by an older build still parses; matters if the Rust worker drains a queue the TypeScript web process fills; source: `backend/src/modules/mail/transport.ts`; planned: [#61](https://github.com/jonasbove/theta/issues/61) |
 
 ### 3.2 Mail: templates (27)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `effect:mail-invite` Group invitation to a new address (kind invite) | fastify | todo | n/a (server-side effect, no UI) | buildInviteEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-invite-existing-user` Group invitation to an existing member (kind invite_existing_user) | fastify | todo | n/a (server-side effect, no UI) | buildExistingUserInviteEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-group-link-activation` Sign-up through a group invite link, new account (kind group_link_activation) | fastify | todo | n/a (server-side effect, no UI) | buildGroupLinkActivationEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-group-link-existing-user` Sign-up through a group invite link, existing account (kind group_link_existing_user) | fastify | todo | n/a (server-side effect, no UI) | buildGroupLinkExistingUserEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-conversation-link-activation` Sign-up through a conversation invite link, new account (kind group_link_activation) | fastify | todo | n/a (server-side effect, no UI) | buildConversationLinkActivationEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-conversation-link-existing-user` Sign-up through a conversation invite link, existing account (kind group_link_existing_user) | fastify | todo | n/a (server-side effect, no UI) | buildConversationLinkExistingUserEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-activation` Account activation (kind activation) | fastify | todo | n/a (server-side effect, no UI) | buildActivationEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-password-reset` Password reset (kind password_reset) | fastify | todo | n/a (server-side effect, no UI) | buildPasswordResetEmail; link lives RESET_TTL_HOURS (48); source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-login-code` Login code (kind login_code) | fastify | todo | n/a (server-side effect, no UI) | buildLoginCodeEmail; six digits, LOGIN_CODE_TTL_MINUTES (15); source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-signup-code` Sign-up code (kind signup_code) | fastify | todo | n/a (server-side effect, no UI) | buildSignupCodeEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-event-signup` Event sign-up confirmation link (kind group_link_activation for a new account, login_code for an existing one) | fastify | todo | n/a (server-side effect, no UI) | buildEventSignupEmail; confirms at `/tilmelding/<token>`; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-group-creation-confirm` Confirm a community creation request (kind group_creation_confirm) | fastify | todo | n/a (server-side effect, no UI) | buildGroupCreationConfirmEmail; code plus link to `/opret-faellesskab/bekraeft/<token>`; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-email-change-code` E-mail change code, to the new address (kind email_change_code) | fastify | todo | n/a (server-side effect, no UI) | buildEmailChangeCodeEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-account-code` Ownership code for an account with no password, to its current address (kind email_change_code) | fastify | todo | n/a (server-side effect, no UI) | buildAccountCodeEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-email-changed` Notice to the old address that the e-mail was changed (kind email_changed) | fastify | todo | n/a (server-side effect, no UI) | buildEmailChangedEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-mitid-moved` Notice that a MitID verification was moved away from this account (kind mitid_moved) | fastify | todo | n/a (server-side effect, no UI) | buildMitidMovedEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-staff-dm-report` A DM report waits for staff, to each site admin (kind staff_dm_report) | fastify | todo | n/a (server-side effect, no UI) | buildStaffDmReportEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-content-removed` Statement of reasons to the author when staff removed their content (kind content_removed) | fastify | todo | n/a (server-side effect, no UI) | buildContentRemovedEmail; service mail, ignores preferences; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-illegal-content-report` Immediate operator alert for an illegal-content report (kind illegal_content_report) | fastify | todo | n/a (server-side effect, no UI) | buildIllegalContentReportEmail; to THETA_FEEDBACK_NOTIFY_TO; source: `backend/src/modules/mail/templates.ts`, `backend/src/modules/moderation/illegal-report-alert.ts` |
-| `effect:mail-verification-announcement` Mandatory-verification announcement (kind verification_announcement) | fastify | todo | n/a (server-side effect, no UI) | buildVerificationAnnouncementEmail; sent by theta.verification-announcement; source: `backend/src/modules/mail/templates.ts`, `backend/src/modules/notifications/verification-announcement.ts` |
-| `effect:mail-theta-verified` An admin's verification grant has landed (kind theta_verified) | fastify | todo | n/a (server-side effect, no UI) | buildThetaVerifiedEmail; source: `backend/src/modules/mail/templates.ts`, `backend/src/modules/verification/alert.ts` |
-| `effect:mail-account-deleted` Account deleted (kind account_deleted) | fastify | todo | n/a (server-side effect, no UI) | buildAccountDeletedEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-data-export-ready` Data export ready (kind data_export_ready) | fastify | todo | n/a (server-side effect, no UI) | buildDataExportReadyEmail; sent by theta.data-export; source: `backend/src/modules/mail/templates.ts`, `backend/src/modules/notifications/data-export.ts` |
-| `effect:mail-operator-digest` Operator's weekday morning digest (kind operator_digest) | fastify | todo | n/a (server-side effect, no UI) | buildOperatorDigestEmail; sent by theta.operator-digest; source: `backend/src/modules/mail/templates.ts`, `backend/src/modules/notifications/operator-digest.ts` |
-| `effect:mail-feedback-reply` Staff reply to a member's feedback (kind feedback_reply) | fastify | todo | n/a (server-side effect, no UI) | buildFeedbackReplyEmail; source: `backend/src/modules/mail/templates.ts` |
-| `effect:mail-notification` Bundled notification mail (kind notification) | fastify | todo | n/a (server-side effect, no UI) | buildNotificationEmail; composed and delivered by theta.email; source: `backend/src/modules/notifications/email.ts` |
-| `effect:mail-digest` Digest mail (kind digest) | fastify | todo | n/a (server-side effect, no UI) | buildDigestEmail; composed by theta.digest; source: `backend/src/modules/notifications/email.ts` |
+| `effect:mail-invite` Group invitation to a new address (kind invite) | fastify | todo | n/a (server-side effect, no UI) | buildInviteEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `effect:mail-invite-existing-user` Group invitation to an existing member (kind invite_existing_user) | fastify | todo | n/a (server-side effect, no UI) | buildExistingUserInviteEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `effect:mail-group-link-activation` Sign-up through a group invite link, new account (kind group_link_activation) | fastify | todo | n/a (server-side effect, no UI) | buildGroupLinkActivationEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `effect:mail-group-link-existing-user` Sign-up through a group invite link, existing account (kind group_link_existing_user) | fastify | todo | n/a (server-side effect, no UI) | buildGroupLinkExistingUserEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `effect:mail-conversation-link-activation` Sign-up through a conversation invite link, new account (kind group_link_activation) | fastify | todo | n/a (server-side effect, no UI) | buildConversationLinkActivationEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `effect:mail-conversation-link-existing-user` Sign-up through a conversation invite link, existing account (kind group_link_existing_user) | fastify | todo | n/a (server-side effect, no UI) | buildConversationLinkExistingUserEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `effect:mail-activation` Account activation (kind activation) | fastify | todo | n/a (server-side effect, no UI) | buildActivationEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `effect:mail-password-reset` Password reset (kind password_reset) | fastify | todo | n/a (server-side effect, no UI) | buildPasswordResetEmail; link lives RESET_TTL_HOURS (48); source: `backend/src/modules/mail/templates.ts`; planned: [#11](https://github.com/jonasbove/theta/issues/11) |
+| `effect:mail-login-code` Login code (kind login_code) | fastify | todo | n/a (server-side effect, no UI) | buildLoginCodeEmail; six digits, LOGIN_CODE_TTL_MINUTES (15); source: `backend/src/modules/mail/templates.ts`; planned: [#53](https://github.com/jonasbove/theta/issues/53) |
+| `effect:mail-signup-code` Sign-up code (kind signup_code) | fastify | todo | n/a (server-side effect, no UI) | buildSignupCodeEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `effect:mail-event-signup` Event sign-up confirmation link (kind group_link_activation for a new account, login_code for an existing one) | fastify | todo | n/a (server-side effect, no UI) | buildEventSignupEmail; confirms at `/tilmelding/<token>`; source: `backend/src/modules/mail/templates.ts`; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `effect:mail-group-creation-confirm` Confirm a community creation request (kind group_creation_confirm) | fastify | todo | n/a (server-side effect, no UI) | buildGroupCreationConfirmEmail; code plus link to `/opret-faellesskab/bekraeft/<token>`; source: `backend/src/modules/mail/templates.ts`; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `effect:mail-email-change-code` E-mail change code, to the new address (kind email_change_code) | fastify | todo | n/a (server-side effect, no UI) | buildEmailChangeCodeEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `effect:mail-account-code` Ownership code for an account with no password, to its current address (kind email_change_code) | fastify | todo | n/a (server-side effect, no UI) | buildAccountCodeEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `effect:mail-email-changed` Notice to the old address that the e-mail was changed (kind email_changed) | fastify | todo | n/a (server-side effect, no UI) | buildEmailChangedEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `effect:mail-mitid-moved` Notice that a MitID verification was moved away from this account (kind mitid_moved) | fastify | todo | n/a (server-side effect, no UI) | buildMitidMovedEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `effect:mail-staff-dm-report` A DM report waits for staff, to each site admin (kind staff_dm_report) | fastify | todo | n/a (server-side effect, no UI) | buildStaffDmReportEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `effect:mail-content-removed` Statement of reasons to the author when staff removed their content (kind content_removed) | fastify | todo | n/a (server-side effect, no UI) | buildContentRemovedEmail; service mail, ignores preferences; source: `backend/src/modules/mail/templates.ts`; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `effect:mail-illegal-content-report` Immediate operator alert for an illegal-content report (kind illegal_content_report) | fastify | todo | n/a (server-side effect, no UI) | buildIllegalContentReportEmail; to THETA_FEEDBACK_NOTIFY_TO; source: `backend/src/modules/mail/templates.ts`, `backend/src/modules/moderation/illegal-report-alert.ts`; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `effect:mail-verification-announcement` Mandatory-verification announcement (kind verification_announcement) | fastify | todo | n/a (server-side effect, no UI) | buildVerificationAnnouncementEmail; sent by theta.verification-announcement; source: `backend/src/modules/mail/templates.ts`, `backend/src/modules/notifications/verification-announcement.ts`; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `effect:mail-theta-verified` An admin's verification grant has landed (kind theta_verified) | fastify | todo | n/a (server-side effect, no UI) | buildThetaVerifiedEmail; source: `backend/src/modules/mail/templates.ts`, `backend/src/modules/verification/alert.ts`; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `effect:mail-account-deleted` Account deleted (kind account_deleted) | fastify | todo | n/a (server-side effect, no UI) | buildAccountDeletedEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `effect:mail-data-export-ready` Data export ready (kind data_export_ready) | fastify | todo | n/a (server-side effect, no UI) | buildDataExportReadyEmail; sent by theta.data-export; source: `backend/src/modules/mail/templates.ts`, `backend/src/modules/notifications/data-export.ts`; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `effect:mail-operator-digest` Operator's weekday morning digest (kind operator_digest) | fastify | todo | n/a (server-side effect, no UI) | buildOperatorDigestEmail; sent by theta.operator-digest; source: `backend/src/modules/mail/templates.ts`, `backend/src/modules/notifications/operator-digest.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `effect:mail-feedback-reply` Staff reply to a member's feedback (kind feedback_reply) | fastify | todo | n/a (server-side effect, no UI) | buildFeedbackReplyEmail; source: `backend/src/modules/mail/templates.ts`; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `effect:mail-notification` Bundled notification mail (kind notification) | fastify | todo | n/a (server-side effect, no UI) | buildNotificationEmail; composed and delivered by theta.email; source: `backend/src/modules/notifications/email.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `effect:mail-digest` Digest mail (kind digest) | fastify | todo | n/a (server-side effect, no UI) | buildDigestEmail; composed by theta.digest; source: `backend/src/modules/notifications/email.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
 
 ### 3.3 Push (6)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `effect:push-web` Web Push with VAPID (own implementation over fetch) | fastify | todo | n/a (server-side effect, no UI) | THETA_VAPID_PUBLIC_KEY / PRIVATE_KEY / CONTACT; a gone subscription is pruned; source: `backend/src/modules/notifications/webpush.ts` |
-| `effect:push-expo` Expo push API: notifications, badge counts, tray sync and data-only pushes | fastify | todo | n/a (server-side effect, no UI) | THETA_EXPO_PUSH_URL; source: `backend/src/modules/notifications/expo.ts`, `backend/src/modules/notifications/badge-sync.ts` |
-| `effect:push-apns-voip` APNs VoIP (PushKit) push straight to Apple over HTTP/2, for incoming calls | fastify | todo | n/a (server-side effect, no UI) | THETA_APNS_*; experiment calls; source: `backend/src/modules/notifications/apns-voip.ts`, `backend/src/modules/notifications/call-ring.ts` |
-| `effect:push-payloads` Push payload composition: DM pushes, activity pushes with actor faces and covers, per-platform variants | fastify | todo | n/a (server-side effect, no UI) | Capabilities per subscription (activity-push, tray-sync) decide what a device is sent; source: `backend/src/modules/notifications/dm-push.ts`, `backend/src/modules/notifications/activity-push.ts`, `backend/src/modules/notifications/push-cover.ts`, `backend/src/modules/notifications/payload.ts` |
-| `effect:push-hold` Hourly hold and summary push for sign-up bursts | fastify | todo | n/a (server-side effect, no UI) | theta.push holds, theta.push-summary and theta.push-summary-send settle and send; source: `backend/src/modules/notifications/push-hold.ts`, `backend/src/modules/notifications/jobs.ts` |
-| `effect:notification-catalogue` Notification type catalogue (37 types, ids 1001-1037), wire names, grouping sets, preference groups and rendering | fastify | todo | n/a (server-side effect, no UI) | Drives the bell list, push and mail text in da/en/kl; source: `backend/src/modules/notifications/types.ts`, `backend/src/modules/notifications/render.ts`, `backend/src/modules/notifications/policy.ts` |
+| `effect:push-web` Web Push with VAPID (own implementation over fetch) | fastify | todo | n/a (server-side effect, no UI) | THETA_VAPID_PUBLIC_KEY / PRIVATE_KEY / CONTACT; a gone subscription is pruned; source: `backend/src/modules/notifications/webpush.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `effect:push-expo` Expo push API: notifications, badge counts, tray sync and data-only pushes | fastify | todo | n/a (server-side effect, no UI) | THETA_EXPO_PUSH_URL; source: `backend/src/modules/notifications/expo.ts`, `backend/src/modules/notifications/badge-sync.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `effect:push-apns-voip` APNs VoIP (PushKit) push straight to Apple over HTTP/2, for incoming calls | fastify | todo | n/a (server-side effect, no UI) | THETA_APNS_*; experiment calls; source: `backend/src/modules/notifications/apns-voip.ts`, `backend/src/modules/notifications/call-ring.ts`; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `effect:push-payloads` Push payload composition: DM pushes, activity pushes with actor faces and covers, per-platform variants | fastify | todo | n/a (server-side effect, no UI) | Capabilities per subscription (activity-push, tray-sync) decide what a device is sent; source: `backend/src/modules/notifications/dm-push.ts`, `backend/src/modules/notifications/activity-push.ts`, `backend/src/modules/notifications/push-cover.ts`, `backend/src/modules/notifications/payload.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `effect:push-hold` Hourly hold and summary push for sign-up bursts | fastify | todo | n/a (server-side effect, no UI) | theta.push holds, theta.push-summary and theta.push-summary-send settle and send; source: `backend/src/modules/notifications/push-hold.ts`, `backend/src/modules/notifications/jobs.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `effect:notification-catalogue` Notification type catalogue (37 types, ids 1001-1037), wire names, grouping sets, preference groups and rendering | fastify | todo | n/a (server-side effect, no UI) | Drives the bell list, push and mail text in da/en/kl; source: `backend/src/modules/notifications/types.ts`, `backend/src/modules/notifications/render.ts`, `backend/src/modules/notifications/policy.ts`; planned: [#21](https://github.com/jonasbove/theta/issues/21) |
 
 ### 3.4 Webhooks in (3)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `effect:webhook-in-bunny` Bunny Stream video status webhook | fastify | todo | n/a (server-side effect, no UI) | Route POST /hooks/bunny-stream; signed raw body; source: `backend/src/routes/webhooks/bunny.ts` |
-| `effect:webhook-in-livekit` LiveKit room event webhook | fastify | todo | n/a (server-side effect, no UI) | Route POST /hooks/livekit; verified with livekit-server-sdk; experiment calls; source: `backend/src/routes/webhooks/livekit.ts`, `backend/src/modules/notifications/call-events.ts` |
-| `effect:webhook-in-verification-provider` Verification provider events (CloudEvents: *.created, *.updated, *.deleted carry the new claims) | fastify | todo | n/a (server-side effect, no UI) | Route POST /hooks/verification/:slug; X-Signature; THETA_INTEROP; source: `backend/src/modules/interop/verification/events.ts`, `backend/src/modules/interop/signature.ts` |
+| `effect:webhook-in-bunny` Bunny Stream video status webhook | fastify | todo | n/a (server-side effect, no UI) | Route POST /hooks/bunny-stream; signed raw body; source: `backend/src/routes/webhooks/bunny.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `effect:webhook-in-livekit` LiveKit room event webhook | fastify | todo | n/a (server-side effect, no UI) | Route POST /hooks/livekit; verified with livekit-server-sdk; experiment calls; source: `backend/src/routes/webhooks/livekit.ts`, `backend/src/modules/notifications/call-events.ts`; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `effect:webhook-in-verification-provider` Verification provider events (CloudEvents: *.created, *.updated, *.deleted carry the new claims) | fastify | todo | n/a (server-side effect, no UI) | Route POST /hooks/verification/:slug; X-Signature; THETA_INTEROP; source: `backend/src/modules/interop/verification/events.ts`, `backend/src/modules/interop/signature.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
 
 ### 3.5 Webhooks out (1)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `effect:webhook-out-app-events` Signed events to connected apps: theta.card.action, theta.group.member_joined, theta.group.member_left, theta.group.posted, theta.post.commented | fastify | todo | n/a (server-side effect, no UI) | Delivered by theta.app-webhook with its own retry ladder; THETA_INTEROP; source: `backend/src/modules/interop/apps/events.ts`, `backend/src/modules/interop/signature.ts` |
+| `effect:webhook-out-app-events` Signed events to connected apps: theta.card.action, theta.group.member_joined, theta.group.member_left, theta.group.posted, theta.post.commented | fastify | todo | n/a (server-side effect, no UI) | Delivered by theta.app-webhook with its own retry ladder; THETA_INTEROP; source: `backend/src/modules/interop/apps/events.ts`, `backend/src/modules/interop/signature.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
 
 ### 3.6 Object storage and media (10)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `effect:storage-drivers` Upload storage drivers: local directory tree or S3-compatible (UPLOADS_DRIVER) | fastify | todo | n/a (server-side effect, no UI) | @aws-sdk/client-s3, lib-storage, presigner; source: `backend/src/modules/uploads/store.ts` |
-| `effect:storage-image-hygiene` Image validation and re-encoding with sharp (size, megapixel and dimension limits, metadata stripping) | fastify | todo | n/a (server-side effect, no UI) | source: `backend/src/modules/uploads/hygiene.ts` |
-| `effect:storage-variants` Media byte serving: renditions from an allowlist of sizes, signed URLs, protected delivery, cache headers | fastify | todo | n/a (server-side effect, no UI) | MEDIA_PROTECTED_DELIVERY, MEDIA_SIGNED_URL_TTL_SECONDS, MEDIA_TOKEN_TTL_DAYS; source: `backend/src/modules/media/serve.ts`, `backend/src/modules/media/variants.ts`, `backend/src/modules/media/sign-url.ts`, `backend/src/modules/media/tier.ts` |
-| `effect:storage-letter-avatars` Generated letter avatars and group-conversation avatars (sharp), not proxied from a third party | fastify | todo | n/a (server-side effect, no UI) | source: `backend/src/modules/uploads/letter-avatar.ts`, `backend/src/modules/uploads/group-avatar.ts` |
-| `effect:storage-video-transcode` Video transcode to H.264/AAC MP4 with ffmpeg, plus a poster frame | fastify | todo | n/a (server-side effect, no UI) | Run by theta.transcode in the worker process; TRANSCODE_THREADS; source: `backend/src/modules/uploads/transcode.ts`, `backend/src/modules/uploads/processing.ts` |
-| `effect:storage-tus` Own resumable video upload (TUS 1.0) into local or S3 multipart staging | fastify | todo | n/a (server-side effect, no UI) | VIDEO_HOST=local; routes in section 1.2; source: `backend/src/modules/uploads/tus.ts` |
-| `effect:storage-audio-wave` Sound clip waveform and duration measured with ffmpeg | fastify | todo | n/a (server-side effect, no UI) | Run by theta.audio-wave; source: `backend/src/modules/uploads/audioWave.ts` |
-| `effect:storage-bunny-stream` Bunny Stream: create, read and delete videos, signed direct TUS upload for the client, CDN token signing | fastify | todo | n/a (server-side effect, no UI) | VIDEO_HOST and BUNNY_*; being replaced upstream by own storage (theta.bunny-migration); source: `backend/src/modules/uploads/bunny.ts`, `backend/src/modules/uploads/bunny-migration.ts` |
-| `effect:storage-data-export-zip` Data export archive (yazl zip) written to storage, including the member's files and Bunny videos | fastify | todo | n/a (server-side effect, no UI) | source: `backend/src/modules/notifications/data-export.ts` |
-| `effect:storage-compat-uploads` Discourse-era /uploads/* addresses resolved to stored files | fastify | todo | n/a (server-side effect, no UI) | Route in section 1.2; source: `backend/src/routes/compat-uploads.ts` |
+| `effect:storage-drivers` Upload storage drivers: local directory tree or S3-compatible (UPLOADS_DRIVER) | fastify | todo | n/a (server-side effect, no UI) | @aws-sdk/client-s3, lib-storage, presigner; source: `backend/src/modules/uploads/store.ts`; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `effect:storage-image-hygiene` Image validation and re-encoding with sharp (size, megapixel and dimension limits, metadata stripping) | fastify | todo | n/a (server-side effect, no UI) | source: `backend/src/modules/uploads/hygiene.ts`; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `effect:storage-variants` Media byte serving: renditions from an allowlist of sizes, signed URLs, protected delivery, cache headers | fastify | todo | n/a (server-side effect, no UI) | MEDIA_PROTECTED_DELIVERY, MEDIA_SIGNED_URL_TTL_SECONDS, MEDIA_TOKEN_TTL_DAYS; source: `backend/src/modules/media/serve.ts`, `backend/src/modules/media/variants.ts`, `backend/src/modules/media/sign-url.ts`, `backend/src/modules/media/tier.ts`; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `effect:storage-letter-avatars` Generated letter avatars and group-conversation avatars (sharp), not proxied from a third party | fastify | todo | n/a (server-side effect, no UI) | source: `backend/src/modules/uploads/letter-avatar.ts`, `backend/src/modules/uploads/group-avatar.ts`; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `effect:storage-video-transcode` Video transcode to H.264/AAC MP4 with ffmpeg, plus a poster frame | fastify | todo | n/a (server-side effect, no UI) | Run by theta.transcode in the worker process; TRANSCODE_THREADS; source: `backend/src/modules/uploads/transcode.ts`, `backend/src/modules/uploads/processing.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `effect:storage-tus` Own resumable video upload (TUS 1.0) into local or S3 multipart staging | fastify | todo | n/a (server-side effect, no UI) | VIDEO_HOST=local; routes in section 1.2; source: `backend/src/modules/uploads/tus.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `effect:storage-audio-wave` Sound clip waveform and duration measured with ffmpeg | fastify | todo | n/a (server-side effect, no UI) | Run by theta.audio-wave; source: `backend/src/modules/uploads/audioWave.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `effect:storage-bunny-stream` Bunny Stream: create, read and delete videos, signed direct TUS upload for the client, CDN token signing | fastify | todo | n/a (server-side effect, no UI) | VIDEO_HOST and BUNNY_*; being replaced upstream by own storage (theta.bunny-migration); source: `backend/src/modules/uploads/bunny.ts`, `backend/src/modules/uploads/bunny-migration.ts`; planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split) |
+| `effect:storage-data-export-zip` Data export archive (yazl zip) written to storage, including the member's files and Bunny videos | fastify | todo | n/a (server-side effect, no UI) | source: `backend/src/modules/notifications/data-export.ts`; planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split) |
+| `effect:storage-compat-uploads` Discourse-era /uploads/* addresses resolved to stored files | fastify | todo | n/a (server-side effect, no UI) | Route in section 1.2; source: `backend/src/routes/compat-uploads.ts`; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
 
 ### 3.7 Outbound HTTP (10)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `effect:http-link-previews` Link preview fetch with an SSRF-guarded connector (user agent ThetaBot/1.0) | fastify | todo | n/a (server-side effect, no UI) | source: `backend/src/modules/link-previews/fetch.ts` |
-| `effect:http-link-preview-images` Link preview image proxy and YouTube thumbnails (img.youtube.com) | fastify | todo | n/a (server-side effect, no UI) | source: `backend/src/modules/link-previews/image-proxy.ts` |
-| `effect:http-llm-bot` Group bot: OpenAI-compatible chat-completions calls with a tool loop, fallback model and timeout | fastify | todo | n/a (server-side effect, no UI) | THETA_LLM_BASE_URL / API_KEY / MODEL / FALLBACK_MODEL; tools: discover groups, group members, nearby groups, propose event, scoreboard, search group feed; source: `backend/src/modules/llm-bot/client.ts`, `backend/src/modules/llm-bot/loop.ts`, `backend/src/modules/llm-bot/tools/index.ts` |
-| `effect:http-places-bifrost` Address search: Dataforsyningen/Klimadatastyrelsen Bifrost POST /resolve (answers in EPSG:25832) | fastify | todo | n/a (server-side effect, no UI) | DATAFORSYNINGEN_TOKEN, BIFROST_URL; GSearch closed 2026-11-30; source: `backend/src/modules/places/search.ts` |
-| `effect:http-linear` Linear GraphQL API: file feedback as issues, upload attachments, read issue state | fastify | todo | n/a (server-side effect, no UI) | THETA_LINEAR_*; also direct-to-Linear feedback for listed user ids; source: `backend/src/modules/feedback/linear.ts`, `backend/src/modules/feedback/linear-sync.ts`, `backend/src/modules/feedback/direct-to-linear.ts` |
-| `effect:http-transcription` Voice feedback transcription (Syv API, /audio/transcriptions) | fastify | todo | n/a (server-side effect, no UI) | THETA_SYV_API_KEY, THETA_TRANSCRIPTION_MODEL; source: `backend/src/modules/feedback/transcription.ts` |
-| `effect:http-news-rss` News RSS polling and article page fetches (fast-xml-parser), experiment news | fastify | todo | n/a (server-side effect, no UI) | Run by theta.news-ingest; source: `backend/src/experiments/news/ingest.ts`, `backend/src/experiments/news/feed.ts`, `backend/src/experiments/news/sources.ts` |
-| `effect:http-livekit-api` LiveKit server API: room tokens, room listing and deletion, data signals (experiment calls) | fastify | todo | n/a (server-side effect, no UI) | THETA_LIVEKIT_*; source: `backend/src/experiments/calls/livekit.ts` |
-| `effect:http-daily-stats-heartbeat` Heartbeat GET after the nightly stats snapshot | fastify | todo | n/a (server-side effect, no UI) | THETA_DAILY_STATS_HEARTBEAT_URL; optional; source: `backend/src/modules/notifications/jobs.ts` |
-| `effect:http-openbao` OpenBao transit: data keys for DM encryption (datakey, decrypt, rewrap) and a once-a-minute reachability probe | fastify | todo | n/a (server-side effect, no UI) | DM_KEY_PROVIDER, OPENBAO_*; a local KEK provider exists for development; source: `backend/src/crypto/dm/openbao.ts`, `backend/src/crypto/dm/kek.ts`, `backend/src/crypto/dm/local-kek.ts` |
+| `effect:http-link-previews` Link preview fetch with an SSRF-guarded connector (user agent ThetaBot/1.0) | fastify | todo | n/a (server-side effect, no UI) | source: `backend/src/modules/link-previews/fetch.ts`; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `effect:http-link-preview-images` Link preview image proxy and YouTube thumbnails (img.youtube.com) | fastify | todo | n/a (server-side effect, no UI) | source: `backend/src/modules/link-previews/image-proxy.ts`; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `effect:http-llm-bot` Group bot: OpenAI-compatible chat-completions calls with a tool loop, fallback model and timeout | fastify | todo | n/a (server-side effect, no UI) | THETA_LLM_BASE_URL / API_KEY / MODEL / FALLBACK_MODEL; tools: discover groups, group members, nearby groups, propose event, scoreboard, search group feed; source: `backend/src/modules/llm-bot/client.ts`, `backend/src/modules/llm-bot/loop.ts`, `backend/src/modules/llm-bot/tools/index.ts`; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `effect:http-places-bifrost` Address search: Dataforsyningen/Klimadatastyrelsen Bifrost POST /resolve (answers in EPSG:25832) | fastify | todo | n/a (server-side effect, no UI) | DATAFORSYNINGEN_TOKEN, BIFROST_URL; GSearch closed 2026-11-30; source: `backend/src/modules/places/search.ts`; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
+| `effect:http-linear` Linear GraphQL API: file feedback as issues, upload attachments, read issue state | fastify | todo | n/a (server-side effect, no UI) | THETA_LINEAR_*; also direct-to-Linear feedback for listed user ids; source: `backend/src/modules/feedback/linear.ts`, `backend/src/modules/feedback/linear-sync.ts`, `backend/src/modules/feedback/direct-to-linear.ts`; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `effect:http-transcription` Voice feedback transcription (Syv API, /audio/transcriptions) | fastify | todo | n/a (server-side effect, no UI) | THETA_SYV_API_KEY, THETA_TRANSCRIPTION_MODEL; source: `backend/src/modules/feedback/transcription.ts`; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `effect:http-news-rss` News RSS polling and article page fetches (fast-xml-parser), experiment news | fastify | todo | n/a (server-side effect, no UI) | Run by theta.news-ingest; source: `backend/src/experiments/news/ingest.ts`, `backend/src/experiments/news/feed.ts`, `backend/src/experiments/news/sources.ts`; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `effect:http-livekit-api` LiveKit server API: room tokens, room listing and deletion, data signals (experiment calls) | fastify | todo | n/a (server-side effect, no UI) | THETA_LIVEKIT_*; source: `backend/src/experiments/calls/livekit.ts`; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `effect:http-daily-stats-heartbeat` Heartbeat GET after the nightly stats snapshot | fastify | todo | n/a (server-side effect, no UI) | THETA_DAILY_STATS_HEARTBEAT_URL; optional; source: `backend/src/modules/notifications/jobs.ts`; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `effect:http-openbao` OpenBao transit: data keys for DM encryption (datakey, decrypt, rewrap) and a once-a-minute reachability probe | fastify | todo | n/a (server-side effect, no UI) | DM_KEY_PROVIDER, OPENBAO_*; a local KEK provider exists for development; source: `backend/src/crypto/dm/openbao.ts`, `backend/src/crypto/dm/kek.ts`, `backend/src/crypto/dm/local-kek.ts`; planned: [#20](https://github.com/jonasbove/theta/issues/20) |
 
 ### 3.8 Identity (3)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `effect:identity-mitid-idura` MitID verification through the Idura broker (OIDC token exchange, app-switch flow, CPR HMAC, takeover of a verification) | fastify | todo | n/a (server-side effect, no UI) | IDURA_*; source: `backend/src/modules/auth/mitid-app-flow.ts`, `backend/src/modules/auth/mitid-takeover.ts`, `backend/src/modules/auth/jwt.ts`, `backend/src/routes/v1/identity-verification.ts` |
-| `effect:identity-verification-providers` External verification providers as OIDC relying party (discovery, code exchange, claims rules, badges) | fastify | todo | n/a (server-side effect, no UI) | THETA_INTEROP; source: `backend/src/modules/interop/verification/flow.ts`, `backend/src/modules/interop/verification/rules.ts`, `backend/src/modules/interop/verification/badges.ts` |
-| `effect:identity-oidc-provider` Theta as an OIDC provider for connected apps (oidc-provider mounted at /oidc, Postgres adapter, client-credentials app tokens) | fastify | todo | n/a (server-side effect, no UI) | THETA_INTEROP, THETA_OIDC_JWKS_FILE; source: `backend/src/modules/interop/oidc/provider.ts`, `backend/src/modules/interop/oidc/adapter.ts`, `backend/src/modules/interop/oidc/app-token.ts`, `backend/src/modules/interop/oidc/interactions.ts` |
+| `effect:identity-mitid-idura` MitID verification through the Idura broker (OIDC token exchange, app-switch flow, CPR HMAC, takeover of a verification) | fastify | todo | n/a (server-side effect, no UI) | IDURA_*; source: `backend/src/modules/auth/mitid-app-flow.ts`, `backend/src/modules/auth/mitid-takeover.ts`, `backend/src/modules/auth/jwt.ts`, `backend/src/routes/v1/identity-verification.ts`; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
+| `effect:identity-verification-providers` External verification providers as OIDC relying party (discovery, code exchange, claims rules, badges) | fastify | todo | n/a (server-side effect, no UI) | THETA_INTEROP; source: `backend/src/modules/interop/verification/flow.ts`, `backend/src/modules/interop/verification/rules.ts`, `backend/src/modules/interop/verification/badges.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `effect:identity-oidc-provider` Theta as an OIDC provider for connected apps (oidc-provider mounted at /oidc, Postgres adapter, client-credentials app tokens) | fastify | todo | n/a (server-side effect, no UI) | THETA_INTEROP, THETA_OIDC_JWKS_FILE; source: `backend/src/modules/interop/oidc/provider.ts`, `backend/src/modules/interop/oidc/adapter.ts`, `backend/src/modules/interop/oidc/app-token.ts`, `backend/src/modules/interop/oidc/interactions.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
 
 ### 3.9 Observability (3)
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `effect:obs-sentry` Sentry error reporting (@sentry/node) | fastify | todo | n/a (server-side effect, no UI) | SENTRY_DSN, SENTRY_ENVIRONMENT; source: `backend/src/sentry.ts` |
-| `effect:obs-metrics` Prometheus metrics: runtime, per-route request, job, outbound-call and DM key metrics | fastify | todo | n/a (server-side effect, no UI) | Served by GET /metrics (section 1.2); source: `backend/src/lib/metrics.ts`, `backend/src/http/request-metrics.ts`, `backend/src/lib/outbound-metrics.ts`, `backend/src/modules/notifications/job-metrics.ts` |
-| `effect:obs-request-log` Structured request log with query redaction; slow requests logged from the metrics hook | fastify | todo | n/a (server-side effect, no UI) | LOG_LEVEL, SLOW_REQUEST_MS; source: `backend/src/http/request-log.ts`, `backend/src/http/redact-position.ts`, `backend/src/http/request-metrics.ts`, `backend/src/server.ts` |
+| `effect:obs-sentry` Sentry error reporting (@sentry/node) | fastify | todo | n/a (server-side effect, no UI) | SENTRY_DSN, SENTRY_ENVIRONMENT; source: `backend/src/sentry.ts`; planned: [#78](https://github.com/jonasbove/theta/issues/78) (to be split) |
+| `effect:obs-metrics` Prometheus metrics: runtime, per-route request, job, outbound-call and DM key metrics | fastify | todo | n/a (server-side effect, no UI) | Served by GET /metrics (section 1.2); source: `backend/src/lib/metrics.ts`, `backend/src/http/request-metrics.ts`, `backend/src/lib/outbound-metrics.ts`, `backend/src/modules/notifications/job-metrics.ts`; planned: [#78](https://github.com/jonasbove/theta/issues/78) (to be split) |
+| `effect:obs-request-log` Structured request log with query redaction; slow requests logged from the metrics hook | fastify | todo | n/a (server-side effect, no UI) | LOG_LEVEL, SLOW_REQUEST_MS; source: `backend/src/http/request-log.ts`, `backend/src/http/redact-position.ts`, `backend/src/http/request-metrics.ts`, `backend/src/server.ts`; planned: [#78](https://github.com/jonasbove/theta/issues/78) (to be split) |
 
 ## 4. RLS and visibility rules
 
@@ -908,154 +908,154 @@ outside `public`).
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `app_cards.app_cards_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `app_cards.app_cards_public_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `broadcasts.broadcasts_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `broadcasts.broadcasts_read` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `broadcasts.broadcasts_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `call_participants.call_participants_participant` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `call_participants.call_participants_platform_admin_read` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `calls.calls_participant` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `calls.calls_platform_admin_read` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `connected_app_consents.connected_app_consents_app_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `connected_app_consents.connected_app_consents_own` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `connected_app_groups.connected_app_groups_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `connected_app_groups.connected_app_groups_write` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `connected_apps.connected_apps_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `connected_apps.connected_apps_write` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `content_reports.content_reports_admin` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `content_reports.content_reports_reporter_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `content_reports.content_reports_reporter_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `conversation_invite_link_joins.conversation_invite_link_joins_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `conversation_invite_links.conversation_invite_links_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `conversation_participants.conversation_participants_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `conversation_participants.conversation_participants_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `conversation_participants.conversation_participants_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `conversation_participants.conversation_participants_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `conversations.conversations_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `conversations.conversations_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `conversations.conversations_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `conversations.conversations_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `custom_emojis.custom_emojis_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `data_exports.data_exports_own` | fastify | todo | n/a (enforced by Postgres) | ALL |
+| `app_cards.app_cards_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `app_cards.app_cards_public_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `broadcasts.broadcasts_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `broadcasts.broadcasts_read` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#45](https://github.com/jonasbove/theta/issues/45) |
+| `broadcasts.broadcasts_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `call_participants.call_participants_participant` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `call_participants.call_participants_platform_admin_read` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `calls.calls_participant` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `calls.calls_platform_admin_read` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `connected_app_consents.connected_app_consents_app_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `connected_app_consents.connected_app_consents_own` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `connected_app_groups.connected_app_groups_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `connected_app_groups.connected_app_groups_write` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `connected_apps.connected_apps_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `connected_apps.connected_apps_write` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `content_reports.content_reports_admin` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#48](https://github.com/jonasbove/theta/issues/48) |
+| `content_reports.content_reports_reporter_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `content_reports.content_reports_reporter_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `conversation_invite_link_joins.conversation_invite_link_joins_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#44](https://github.com/jonasbove/theta/issues/44) |
+| `conversation_invite_links.conversation_invite_links_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#43](https://github.com/jonasbove/theta/issues/43) |
+| `conversation_participants.conversation_participants_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `conversation_participants.conversation_participants_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#59](https://github.com/jonasbove/theta/issues/59) |
+| `conversation_participants.conversation_participants_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#38](https://github.com/jonasbove/theta/issues/38) |
+| `conversation_participants.conversation_participants_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `conversations.conversations_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `conversations.conversations_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#59](https://github.com/jonasbove/theta/issues/59) |
+| `conversations.conversations_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#38](https://github.com/jonasbove/theta/issues/38) |
+| `conversations.conversations_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split) |
+| `custom_emojis.custom_emojis_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#42](https://github.com/jonasbove/theta/issues/42) |
+| `data_exports.data_exports_own` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#41](https://github.com/jonasbove/theta/issues/41) |
 | `document_folders.document_folders_all` | rust-wired | in progress | n/a (enforced by Postgres) | ALL; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): the READ arm as the Rust viewer, proven by `the_database_itself_refuses_without_the_predicate`; the write arm comes with [#12](https://github.com/jonasbove/theta/issues/12). The policy's staff arm is NOT the app rule, see `groups.rs` |
-| `documents.documents_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `effective_memberships.effective_memberships_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `event_editors.event_editors_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `event_groups.event_groups_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `event_invitees.event_invitees_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `event_invitees.event_invitees_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `event_invitees.event_invitees_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `event_invitees.event_invitees_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `event_mutes.event_mutes_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `event_mutes.event_mutes_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `event_mutes.event_mutes_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `event_removals.event_removals_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `event_removals.event_removals_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `event_removals.event_removals_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `event_rsvps.event_rsvps_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `events.events_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `feedback_replies.feedback_replies_admin` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `feedback_uploads.feedback_uploads_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `feedback_uploads.feedback_uploads_read` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `feedbacks.feedbacks_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `feedbacks.feedbacks_read` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `feedbacks.feedbacks_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `group_bot_traces.group_bot_traces_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `group_bots.group_bots_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `group_features.group_features_read` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `group_features.group_features_write` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `group_feed_versions.group_feed_versions_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `group_follows.group_follows_own` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `group_invite_link_joins.group_invite_link_joins_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `group_invite_links.group_invite_links_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `group_notification_overrides.group_notification_overrides_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `group_notification_overrides.group_notification_overrides_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `group_notification_overrides.group_notification_overrides_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `group_notification_overrides.group_notification_overrides_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `group_ranks.group_ranks_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `group_reports.group_reports_admin` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `group_reports.group_reports_reporter_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `group_reports.group_reports_reporter_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `group_rules.group_rules_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `group_rules.group_rules_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `group_rules.group_rules_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `group_rules.group_rules_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `group_verification_rules.group_verification_rules_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `group_verification_rules.group_verification_rules_write` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `groups.groups_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `groups.groups_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `groups.groups_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `groups.groups_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `idempotency_keys.idempotency_keys_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `invites.invites_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `memberships.memberships_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `memberships.memberships_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `memberships.memberships_insert_invited` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `memberships.memberships_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `memberships.memberships_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `messages.messages_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `messenger_import_authors.messenger_import_authors_admins` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `messenger_import_items.messenger_import_items_admins` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `messenger_import_media.messenger_import_media_admins` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `messenger_imports.messenger_imports_admins` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `moderation_flags.moderation_flags_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `moderation_flags.moderation_flags_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `moderation_flags.moderation_flags_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `moderation_flags.moderation_flags_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `moderation_words.moderation_words_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `moderation_words.moderation_words_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `moderation_words.moderation_words_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `moderation_words.moderation_words_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `news_items.news_items_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `news_prefs.news_prefs_own` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `notification_preferences.notification_preferences_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `notification_preferences.notification_preferences_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `notification_preferences.notification_preferences_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `notification_preferences.notification_preferences_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `notifications.notifications_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `notifications.notifications_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `notifications.notifications_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `notifications.notifications_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `pending_notification_emails.pending_notification_emails_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `pending_notification_emails.pending_notification_emails_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `pending_notification_emails.pending_notification_emails_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `personal_invite_links.personal_invite_links_own` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `poll_options.poll_options_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `poll_options.poll_options_delete_members` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `poll_options.poll_options_insert_members` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `poll_options.poll_options_update_members` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `poll_votes.poll_votes_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `poll_votes.poll_votes_delete_members` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `poll_votes.poll_votes_insert_members` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `poll_votes.poll_votes_update_members` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `polls.polls_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `polls.polls_public_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `post_attachments.post_attachments_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `post_attachments.post_attachments_delete_members` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `post_attachments.post_attachments_insert_members` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `post_attachments.post_attachments_update_members` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `post_mutes.post_mutes_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `post_mutes.post_mutes_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `post_mutes.post_mutes_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `post_reads.post_reads_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `posts.posts_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `posts.posts_broadcast_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `posts.posts_public_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `reactions.reactions_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `reactions.reactions_delete_members` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `reactions.reactions_update_members` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `user_emoji_frequencies.user_emoji_frequencies_all` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `user_features.user_features_read` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `user_features.user_features_write` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `user_profiles.user_profiles_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE |
-| `user_profiles.user_profiles_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT |
-| `user_profiles.user_profiles_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `user_profiles.user_profiles_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE |
-| `user_verifications.user_verifications_own` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `verification_providers.verification_providers_select` | fastify | todo | n/a (enforced by Postgres) | SELECT |
-| `verification_providers.verification_providers_write` | fastify | todo | n/a (enforced by Postgres) | ALL |
-| `stats.daily_stats.daily_stats_stats_reader` | fastify | todo | n/a (enforced by Postgres) | SELECT |
+| `documents.documents_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#8](https://github.com/jonasbove/theta/issues/8) |
+| `effective_memberships.effective_memberships_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#27](https://github.com/jonasbove/theta/issues/27) |
+| `event_editors.event_editors_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `event_groups.event_groups_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `event_invitees.event_invitees_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `event_invitees.event_invitees_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `event_invitees.event_invitees_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#36](https://github.com/jonasbove/theta/issues/36) |
+| `event_invitees.event_invitees_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `event_mutes.event_mutes_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `event_mutes.event_mutes_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `event_mutes.event_mutes_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#36](https://github.com/jonasbove/theta/issues/36) |
+| `event_removals.event_removals_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `event_removals.event_removals_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
+| `event_removals.event_removals_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#36](https://github.com/jonasbove/theta/issues/36) |
+| `event_rsvps.event_rsvps_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `events.events_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `feedback_replies.feedback_replies_admin` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
+| `feedback_uploads.feedback_uploads_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `feedback_uploads.feedback_uploads_read` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
+| `feedbacks.feedbacks_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `feedbacks.feedbacks_read` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
+| `feedbacks.feedbacks_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `group_bot_traces.group_bot_traces_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `group_bots.group_bots_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `group_features.group_features_read` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
+| `group_features.group_features_write` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `group_feed_versions.group_feed_versions_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#33](https://github.com/jonasbove/theta/issues/33) |
+| `group_follows.group_follows_own` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `group_invite_link_joins.group_invite_link_joins_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#44](https://github.com/jonasbove/theta/issues/44) |
+| `group_invite_links.group_invite_links_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#43](https://github.com/jonasbove/theta/issues/43) |
+| `group_notification_overrides.group_notification_overrides_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
+| `group_notification_overrides.group_notification_overrides_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
+| `group_notification_overrides.group_notification_overrides_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#37](https://github.com/jonasbove/theta/issues/37) |
+| `group_notification_overrides.group_notification_overrides_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
+| `group_ranks.group_ranks_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#28](https://github.com/jonasbove/theta/issues/28) |
+| `group_reports.group_reports_admin` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#48](https://github.com/jonasbove/theta/issues/48) |
+| `group_reports.group_reports_reporter_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `group_reports.group_reports_reporter_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `group_rules.group_rules_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#51](https://github.com/jonasbove/theta/issues/51) |
+| `group_rules.group_rules_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#51](https://github.com/jonasbove/theta/issues/51) |
+| `group_rules.group_rules_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#5](https://github.com/jonasbove/theta/issues/5) |
+| `group_rules.group_rules_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#51](https://github.com/jonasbove/theta/issues/51) |
+| `group_verification_rules.group_verification_rules_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `group_verification_rules.group_verification_rules_write` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `groups.groups_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `groups.groups_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `groups.groups_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#7](https://github.com/jonasbove/theta/issues/7) |
+| `groups.groups_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split) |
+| `idempotency_keys.idempotency_keys_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#51](https://github.com/jonasbove/theta/issues/51) |
+| `invites.invites_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#43](https://github.com/jonasbove/theta/issues/43) |
+| `memberships.memberships_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#57](https://github.com/jonasbove/theta/issues/57) |
+| `memberships.memberships_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#57](https://github.com/jonasbove/theta/issues/57) |
+| `memberships.memberships_insert_invited` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split) |
+| `memberships.memberships_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#27](https://github.com/jonasbove/theta/issues/27) |
+| `memberships.memberships_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#57](https://github.com/jonasbove/theta/issues/57) |
+| `messages.messages_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#39](https://github.com/jonasbove/theta/issues/39) |
+| `messenger_import_authors.messenger_import_authors_admins` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `messenger_import_items.messenger_import_items_admins` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `messenger_import_media.messenger_import_media_admins` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `messenger_imports.messenger_imports_admins` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `moderation_flags.moderation_flags_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `moderation_flags.moderation_flags_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `moderation_flags.moderation_flags_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#46](https://github.com/jonasbove/theta/issues/46) |
+| `moderation_flags.moderation_flags_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `moderation_words.moderation_words_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `moderation_words.moderation_words_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `moderation_words.moderation_words_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#46](https://github.com/jonasbove/theta/issues/46) |
+| `moderation_words.moderation_words_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split) |
+| `news_items.news_items_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `news_prefs.news_prefs_own` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split) |
+| `notification_preferences.notification_preferences_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
+| `notification_preferences.notification_preferences_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
+| `notification_preferences.notification_preferences_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#37](https://github.com/jonasbove/theta/issues/37) |
+| `notification_preferences.notification_preferences_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
+| `notifications.notifications_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#58](https://github.com/jonasbove/theta/issues/58) |
+| `notifications.notifications_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#55](https://github.com/jonasbove/theta/issues/55) |
+| `notifications.notifications_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#37](https://github.com/jonasbove/theta/issues/37) |
+| `notifications.notifications_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#58](https://github.com/jonasbove/theta/issues/58) |
+| `pending_notification_emails.pending_notification_emails_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `pending_notification_emails.pending_notification_emails_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#55](https://github.com/jonasbove/theta/issues/55) |
+| `pending_notification_emails.pending_notification_emails_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split) |
+| `personal_invite_links.personal_invite_links_own` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#43](https://github.com/jonasbove/theta/issues/43) |
+| `poll_options.poll_options_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `poll_options.poll_options_delete_members` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `poll_options.poll_options_insert_members` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `poll_options.poll_options_update_members` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `poll_votes.poll_votes_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `poll_votes.poll_votes_delete_members` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `poll_votes.poll_votes_insert_members` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `poll_votes.poll_votes_update_members` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `polls.polls_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `polls.polls_public_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `post_attachments.post_attachments_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `post_attachments.post_attachments_delete_members` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#56](https://github.com/jonasbove/theta/issues/56) |
+| `post_attachments.post_attachments_insert_members` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#56](https://github.com/jonasbove/theta/issues/56) |
+| `post_attachments.post_attachments_update_members` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#56](https://github.com/jonasbove/theta/issues/56) |
+| `post_mutes.post_mutes_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `post_mutes.post_mutes_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `post_mutes.post_mutes_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `post_reads.post_reads_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#33](https://github.com/jonasbove/theta/issues/33) |
+| `posts.posts_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `posts.posts_broadcast_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split) |
+| `posts.posts_public_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `reactions.reactions_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `reactions.reactions_delete_members` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `reactions.reactions_update_members` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split) |
+| `user_emoji_frequencies.user_emoji_frequencies_all` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#42](https://github.com/jonasbove/theta/issues/42) |
+| `user_features.user_features_read` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
+| `user_features.user_features_write` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
+| `user_profiles.user_profiles_delete` | fastify | todo | n/a (enforced by Postgres) | DELETE; planned: [#54](https://github.com/jonasbove/theta/issues/54) |
+| `user_profiles.user_profiles_insert` | fastify | todo | n/a (enforced by Postgres) | INSERT; planned: [#54](https://github.com/jonasbove/theta/issues/54) |
+| `user_profiles.user_profiles_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#40](https://github.com/jonasbove/theta/issues/40) |
+| `user_profiles.user_profiles_update` | fastify | todo | n/a (enforced by Postgres) | UPDATE; planned: [#54](https://github.com/jonasbove/theta/issues/54) |
+| `user_verifications.user_verifications_own` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `verification_providers.verification_providers_select` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `verification_providers.verification_providers_write` | fastify | todo | n/a (enforced by Postgres) | ALL; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
+| `stats.daily_stats.daily_stats_stats_reader` | fastify | todo | n/a (enforced by Postgres) | SELECT; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
 
 ### 4.2 Application-level visibility predicates (31)
 
@@ -1064,37 +1064,37 @@ of restating a rule. Row id: `vis:predicate:<name>`.
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `activeMembership` | fastify | todo | n/a (server-side rule) | TRUE when the viewer holds an ACTIVE membership ROW on the group; source: `backend/src/db/visibility.ts:265` |
-| `conversationReadable` | fastify | todo | n/a (server-side rule) | TRUE when the viewer may READ a conversation — `conversationVisible` AND still seated; source: `backend/src/db/visibility.ts:323` |
-| `conversationVisible` | fastify | todo | n/a (server-side rule) | TRUE when the viewer is a participant in the conversation; source: `backend/src/db/visibility.ts:292` |
-| `effectiveMembership` | fastify | todo | n/a (server-side rule) | TRUE when the viewer holds an EFFECTIVE membership of the group: an active membership row, or the admin they inherit from the group's PARENT; source: `backend/src/db/visibility.ts:227` |
-| `eventAttendee` | fastify | todo | n/a (server-side rule) | THE ATTENDEE ARM: the viewer has said they are going or interested to an event that is PUBLIC right now (`eventPublic`); source: `backend/src/db/visibility.ts:648` |
-| `eventFindable` | fastify | todo | n/a (server-side rule) | OSO-1643: TRUE when the event may be HANDED OUT in a listing — "Alle", the map, search, a group's tab, "Mine begivenheder"; source: `backend/src/db/visibility.ts:530` |
-| `eventInvited` | fastify | todo | n/a (server-side rule) | THE LISTED ARM (invite-only events, drizzle/0124): the viewer's own e-mail is on the invite list of an event that is invite-only RIGHT NOW; source: `backend/src/db/visibility.ts:610` |
-| `eventListed` | fastify | todo | n/a (server-side rule) | TRUE when the viewer may see an event's INSIDE — its discussion, who is coming — and when it may be LISTED to them: a collection, the calendar, a group's tab, search, "Mine begivenheder", the digest; source: `backend/src/db/visibility.ts:432` |
-| `eventPublic` | fastify | todo | n/a (server-side rule) | TRUE when the event is PUBLIC — OSO-785, modelled on `publicPost`: openable by anyone with the link although its groups are private or Skjult; source: `backend/src/db/visibility.ts:690` |
-| `eventRowSql` | fastify | todo | n/a (server-side rule) | `EventRowColumns` for a string-aliased `events` row in a raw `sql` query; source: `backend/src/db/visibility.ts:508` |
-| `eventVisible` | fastify | todo | n/a (server-side rule) | TRUE when the viewer may OPEN an event — `GET /events/{id}`, its page, its link preview and Open Graph card, its cover; source: `backend/src/db/visibility.ts:721` |
-| `flagInGroupQueue` | fastify | todo | n/a (server-side rule) | WHICH REPORTS ARE IN A GROUP'S QUEUE: those filed under it, and — since an event post belongs to its event (2026-10-07) — every report on a post in an event shared in it; source: `backend/src/db/visibility.ts:1088` |
+| `activeMembership` | fastify | todo | n/a (server-side rule) | TRUE when the viewer holds an ACTIVE membership ROW on the group; source: `backend/src/db/visibility.ts:265`; planned: [#27](https://github.com/jonasbove/theta/issues/27) |
+| `conversationReadable` | fastify | todo | n/a (server-side rule) | TRUE when the viewer may READ a conversation — `conversationVisible` AND still seated; source: `backend/src/db/visibility.ts:323`; planned: [#38](https://github.com/jonasbove/theta/issues/38) |
+| `conversationVisible` | fastify | todo | n/a (server-side rule) | TRUE when the viewer is a participant in the conversation; source: `backend/src/db/visibility.ts:292`; planned: [#38](https://github.com/jonasbove/theta/issues/38) |
+| `effectiveMembership` | fastify | todo | n/a (server-side rule) | TRUE when the viewer holds an EFFECTIVE membership of the group: an active membership row, or the admin they inherit from the group's PARENT; source: `backend/src/db/visibility.ts:227`; planned: [#27](https://github.com/jonasbove/theta/issues/27) |
+| `eventAttendee` | fastify | todo | n/a (server-side rule) | THE ATTENDEE ARM: the viewer has said they are going or interested to an event that is PUBLIC right now (`eventPublic`); source: `backend/src/db/visibility.ts:648`; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `eventFindable` | fastify | todo | n/a (server-side rule) | OSO-1643: TRUE when the event may be HANDED OUT in a listing — "Alle", the map, search, a group's tab, "Mine begivenheder"; source: `backend/src/db/visibility.ts:530`; planned: [#35](https://github.com/jonasbove/theta/issues/35) |
+| `eventInvited` | fastify | todo | n/a (server-side rule) | THE LISTED ARM (invite-only events, drizzle/0124): the viewer's own e-mail is on the invite list of an event that is invite-only RIGHT NOW; source: `backend/src/db/visibility.ts:610`; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `eventListed` | fastify | todo | n/a (server-side rule) | TRUE when the viewer may see an event's INSIDE — its discussion, who is coming — and when it may be LISTED to them: a collection, the calendar, a group's tab, search, "Mine begivenheder", the digest; source: `backend/src/db/visibility.ts:432`; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `eventPublic` | fastify | todo | n/a (server-side rule) | TRUE when the event is PUBLIC — OSO-785, modelled on `publicPost`: openable by anyone with the link although its groups are private or Skjult; source: `backend/src/db/visibility.ts:690`; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `eventRowSql` | fastify | todo | n/a (server-side rule) | `EventRowColumns` for a string-aliased `events` row in a raw `sql` query; source: `backend/src/db/visibility.ts:508`; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `eventVisible` | fastify | todo | n/a (server-side rule) | TRUE when the viewer may OPEN an event — `GET /events/{id}`, its page, its link preview and Open Graph card, its cover; source: `backend/src/db/visibility.ts:721`; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `flagInGroupQueue` | fastify | todo | n/a (server-side rule) | WHICH REPORTS ARE IN A GROUP'S QUEUE: those filed under it, and — since an event post belongs to its event (2026-10-07) — every report on a post in an event shared in it; source: `backend/src/db/visibility.ts:1088`; planned: [#46](https://github.com/jonasbove/theta/issues/46) |
 | `groupExists` | rust-wired | in progress | n/a (server-side rule) | TRUE when the viewer may OPEN `groupIdColumn`'s group by its id — the shell only: name, description, member count, application questions, the join button; source: `backend/src/db/visibility.ts:152`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): as SQL in `groups.rs`, null-safe for the anonymous viewer |
 | `groupListed` | rust-wired | in progress | n/a (server-side rule) | TRUE when `groupIdColumn`'s group may be HANDED OUT to the viewer — shown in a listing, a search hit, a suggestion, the bot's directory tool, a facet count, or resolved from a pre-OSO-883 address; source: `backend/src/db/visibility.ts:201`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): slug refs; the snapshot has no legacy slug, so replay does not exercise the positive case |
 | `groupVisible` | rust-wired | in progress | n/a (server-side rule) | TRUE when `groupIdColumn` names a group the viewer may see; source: `backend/src/db/visibility.ts:123`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): inline in the folders query |
-| `grouplessEvent` | fastify | todo | n/a (server-side rule) | OSO-1643: the event has no groups (`events.groupless`); source: `backend/src/db/visibility.ts:545` |
-| `grouplessOrganizer` | fastify | todo | n/a (server-side rule) | OSO-1643: the viewer ORGANIZES this groupless event — its author, or a co-organizer (`event_editors`) the organizers have not removed; source: `backend/src/db/visibility.ts:557` |
-| `heldPostVisible` | fastify | todo | n/a (server-side rule) | A post held for review — visible to its AUTHOR and to a MODERATOR, to nobody else, and never a reason to widen the group rule; source: `backend/src/db/visibility.ts:952` |
-| `heldPostVisibleSql` | fastify | todo | n/a (server-side rule) | The raw-SQL twin of `heldPostVisible`, for the string-aliased queries in `data/content.ts` (`p`, `c`, `tr`, …) — exactly what `publishedSql` is to `publishedRow`, and for the same reason: those queries are `sql` templ...; source: `backend/src/db/visibility.ts:1021` |
-| `inEffectiveMemberships` | fastify | todo | n/a (server-side rule) | `effectiveMembership` as a SET: the viewer's effectively-joined group ids, read once (an InitPlan) and matched with `= ANY`; source: `backend/src/db/visibility.ts:246` |
-| `moderatesEvent` | fastify | todo | n/a (server-side rule) | A moderator or admin of ANY group the event is shared in — or, for a GROUPLESS event, one of its organizers (OSO-1643, D7); source: `backend/src/db/visibility.ts:986` |
-| `moderatesGroup` | fastify | todo | n/a (server-side rule) | MODERATION, AS A PREDICATE — "does this viewer moderate that group?" The SQL twin of `modules/groups/access.ts#canModerate`, and it is derived from the same two sources that function reads rather than restated: · `eff...; source: `backend/src/db/visibility.ts:870` |
-| `ownPostExcluded` | fastify | todo | n/a (server-side rule) | The `posts p` predicate that drops the viewer's own posts from the unread count (OSO-429); source: `backend/src/db/visibility.ts:1104` |
-| `postContainerVisible` | fastify | todo | n/a (server-side rule) | A post's container — the arm `postVisible` structurally cannot carry; source: `backend/src/db/visibility.ts:795` |
-| `postReadable` | fastify | todo | n/a (server-side rule) | TRUE when the viewer may see this post — its group AND its container; source: `backend/src/db/visibility.ts:828` |
-| `postVisible` | fastify | todo | n/a (server-side rule) | TRUE when the viewer may see a post; source: `backend/src/db/visibility.ts:347` |
-| `publicPost` | fastify | todo | n/a (server-side rule) | TRUE when the post is PUBLIC — OSO-931: its author made it readable by anyone with the link, although its group is private or Skjult; source: `backend/src/db/visibility.ts:385` |
-| `publishedRow` | fastify | todo | n/a (server-side rule) | Published — OSO-490 §4: "post now, publish when the transcode lands"; source: `backend/src/db/visibility.ts:1058` |
-| `publishedSql` | fastify | todo | n/a (server-side rule) | The raw-SQL twin of `publishedRow`, for the string-aliased queries in `data/content.ts` and `data/dms.ts` (`p`, `c`, `m`, …); source: `backend/src/db/visibility.ts:1073` |
-| `removedFromEvent` | fastify | todo | n/a (server-side rule) | OSO-1643 (D8): the organizers took this viewer off the event; source: `backend/src/db/visibility.ts:587` |
-| `suspensionInForce` | fastify | todo | n/a (server-side rule) | TRUE when this membership row is SUSPENDED RIGHT NOW (OSO-1105): an active member who may read but not take part; source: `backend/src/db/visibility.ts:284` |
+| `grouplessEvent` | fastify | todo | n/a (server-side rule) | OSO-1643: the event has no groups (`events.groupless`); source: `backend/src/db/visibility.ts:545`; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `grouplessOrganizer` | fastify | todo | n/a (server-side rule) | OSO-1643: the viewer ORGANIZES this groupless event — its author, or a co-organizer (`event_editors`) the organizers have not removed; source: `backend/src/db/visibility.ts:557`; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `heldPostVisible` | fastify | todo | n/a (server-side rule) | A post held for review — visible to its AUTHOR and to a MODERATOR, to nobody else, and never a reason to widen the group rule; source: `backend/src/db/visibility.ts:952`; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `heldPostVisibleSql` | fastify | todo | n/a (server-side rule) | The raw-SQL twin of `heldPostVisible`, for the string-aliased queries in `data/content.ts` (`p`, `c`, `tr`, …) — exactly what `publishedSql` is to `publishedRow`, and for the same reason: those queries are `sql` templ...; source: `backend/src/db/visibility.ts:1021`; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `inEffectiveMemberships` | fastify | todo | n/a (server-side rule) | `effectiveMembership` as a SET: the viewer's effectively-joined group ids, read once (an InitPlan) and matched with `= ANY`; source: `backend/src/db/visibility.ts:246`; planned: [#27](https://github.com/jonasbove/theta/issues/27) |
+| `moderatesEvent` | fastify | todo | n/a (server-side rule) | A moderator or admin of ANY group the event is shared in — or, for a GROUPLESS event, one of its organizers (OSO-1643, D7); source: `backend/src/db/visibility.ts:986`; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `moderatesGroup` | fastify | todo | n/a (server-side rule) | MODERATION, AS A PREDICATE — "does this viewer moderate that group?" The SQL twin of `modules/groups/access.ts#canModerate`, and it is derived from the same two sources that function reads rather than restated: · `eff...; source: `backend/src/db/visibility.ts:870`; planned: [#27](https://github.com/jonasbove/theta/issues/27) |
+| `ownPostExcluded` | fastify | todo | n/a (server-side rule) | The `posts p` predicate that drops the viewer's own posts from the unread count (OSO-429); source: `backend/src/db/visibility.ts:1104`; planned: [#33](https://github.com/jonasbove/theta/issues/33) |
+| `postContainerVisible` | fastify | todo | n/a (server-side rule) | A post's container — the arm `postVisible` structurally cannot carry; source: `backend/src/db/visibility.ts:795`; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `postReadable` | fastify | todo | n/a (server-side rule) | TRUE when the viewer may see this post — its group AND its container; source: `backend/src/db/visibility.ts:828`; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `postVisible` | fastify | todo | n/a (server-side rule) | TRUE when the viewer may see a post; source: `backend/src/db/visibility.ts:347`; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `publicPost` | fastify | todo | n/a (server-side rule) | TRUE when the post is PUBLIC — OSO-931: its author made it readable by anyone with the link, although its group is private or Skjult; source: `backend/src/db/visibility.ts:385`; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `publishedRow` | fastify | todo | n/a (server-side rule) | Published — OSO-490 §4: "post now, publish when the transcode lands"; source: `backend/src/db/visibility.ts:1058`; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `publishedSql` | fastify | todo | n/a (server-side rule) | The raw-SQL twin of `publishedRow`, for the string-aliased queries in `data/content.ts` and `data/dms.ts` (`p`, `c`, `m`, …); source: `backend/src/db/visibility.ts:1073`; planned: [#30](https://github.com/jonasbove/theta/issues/30) |
+| `removedFromEvent` | fastify | todo | n/a (server-side rule) | OSO-1643 (D8): the organizers took this viewer off the event; source: `backend/src/db/visibility.ts:587`; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
+| `suspensionInForce` | fastify | todo | n/a (server-side rule) | TRUE when this membership row is SUSPENDED RIGHT NOW (OSO-1105): an active member who may read but not take part; source: `backend/src/db/visibility.ts:284`; planned: [#27](https://github.com/jonasbove/theta/issues/27) |
 
 ### 4.3 Route-level visibility declarations (9)
 
@@ -1103,15 +1103,15 @@ published as `x-theta-visibility`. Row id: `vis:route:<label>`.
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `public` (`PUBLIC`) | fastify | todo | n/a (server-side rule) | Anonymous callers allowed; nothing to authorize; 43 OpenAPI operations; source: `backend/src/http/define-route.ts` |
-| `viewerScoped` (`VIEWER_SCOPED`) | fastify | todo | n/a (server-side rule) | Anonymous callers allowed; the answer depends on who asks and the handler's queries apply the visibility predicates; 20 OpenAPI operations; source: `backend/src/http/define-route.ts` |
-| `authenticated` (`AUTHENTICATED`) | fastify | todo | n/a (server-side rule) | A session is required (401 otherwise); 166 OpenAPI operations; source: `backend/src/http/define-route.ts` |
-| `staff` (`STAFF`) | fastify | todo | n/a (server-side rule) | Site staff only; used by /admin/*; 35 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/site-admin.ts` |
-| `signed` (`SIGNED`) | fastify | todo | n/a (server-side rule) | Authorized by a URL signature or upload token, not a session; the guard is a deliberate no-op and the handler verifies; 10 OpenAPI operations; source: `backend/src/http/define-route.ts` |
-| `group:exists` (`groupExists`) | fastify | todo | n/a (server-side rule) | The :ref group's shell must be openable by the viewer, else 404; 44 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/group-scope.ts` |
+| `public` (`PUBLIC`) | fastify | todo | n/a (server-side rule) | Anonymous callers allowed; nothing to authorize; 43 OpenAPI operations; source: `backend/src/http/define-route.ts`; planned: [#24](https://github.com/jonasbove/theta/issues/24) |
+| `viewerScoped` (`VIEWER_SCOPED`) | fastify | todo | n/a (server-side rule) | Anonymous callers allowed; the answer depends on who asks and the handler's queries apply the visibility predicates; 20 OpenAPI operations; source: `backend/src/http/define-route.ts`; planned: [#6](https://github.com/jonasbove/theta/issues/6) |
+| `authenticated` (`AUTHENTICATED`) | fastify | todo | n/a (server-side rule) | A session is required (401 otherwise); 166 OpenAPI operations; source: `backend/src/http/define-route.ts`; planned: [#6](https://github.com/jonasbove/theta/issues/6) |
+| `staff` (`STAFF`) | fastify | todo | n/a (server-side rule) | Site staff only; used by /admin/*; 35 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/site-admin.ts`; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
+| `signed` (`SIGNED`) | fastify | todo | n/a (server-side rule) | Authorized by a URL signature or upload token, not a session; the guard is a deliberate no-op and the handler verifies; 10 OpenAPI operations; source: `backend/src/http/define-route.ts`; planned: [#22](https://github.com/jonasbove/theta/issues/22) |
+| `group:exists` (`groupExists`) | fastify | todo | n/a (server-side rule) | The :ref group's shell must be openable by the viewer, else 404; 44 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/group-scope.ts`; planned: [#5](https://github.com/jonasbove/theta/issues/5) |
 | `group:content` (`groupVisible`) | rust-wired | in progress | n/a (server-side rule) | The :ref group's content must be visible to the viewer, else 404; 20 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/group-scope.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): one of its routes |
-| `group:people` (`groupPeople`) | fastify | todo | n/a (server-side rule) | The people in the :ref group; not readable signed out; 4 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/group-scope.ts` |
-| `app` (`APP_TOKEN`) | fastify | todo | n/a (server-side rule) | A connected app's client-credentials token (scope app), checked by requireAppToken; defineRoute refuses this kind, so its routes are in section 1.2; 0 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/routes/v1/app.ts` |
+| `group:people` (`groupPeople`) | fastify | todo | n/a (server-side rule) | The people in the :ref group; not readable signed out; 4 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/group-scope.ts`; planned: [#27](https://github.com/jonasbove/theta/issues/27) |
+| `app` (`APP_TOKEN`) | fastify | todo | n/a (server-side rule) | A connected app's client-credentials token (scope app), checked by requireAppToken; defineRoute refuses this kind, so its routes are in section 1.2; 0 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/routes/v1/app.ts`; planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split) |
 
 ### 4.4 Cross-cutting HTTP behaviours (33)
 
@@ -1122,33 +1122,33 @@ Behaviour that applies across routes and has to exist once in the Rust server. R
 | `http:session-resolution` Session resolution: cookie `_t` or `Authorization: Bearer`, the token looked up by its HMAC | rust-wired | in progress | todo | Runs on every request except the App API; sets the viewer every query runs as; SESSION_TTL_DAYS, COOKIE_SECURE, COOKIE_DOMAIN; source: `backend/src/auth/session.ts`, `backend/src/auth/plugin.ts`, `backend/src/auth/tokens.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): cookie and bearer carriers, key-ring hash (golden vectors), last-seen stamping, tested in `tests/slice0.rs`; proven by replay for one route only |
 | `http:session-cache` Per-process session cache for GET and HEAD | fastify | todo | todo | Live sessions only, THETA_SESSION_CACHE_TTL_MS (5 s default, 0 off), bounded, keyed by token HMAC; writes always ask the database; routes declared freshSession (GET /me) bypass it; source: `backend/src/auth/session-cache.ts`, `backend/src/http/define-route.ts`; planned: [#9](https://github.com/jonasbove/theta/issues/9) |
 | `http:client-header-guard` CSRF: cookie-authenticated mutations must carry `X-Theta-Client`, and `Origin`, when sent, must be ours | fastify | todo | todo | No token; bearer requests are exempt; applied inside /api/v1 and on the root; `X-Theta-Upload-Token` is the upload routes' credential; source: `backend/src/http/client-header.ts`, `backend/src/auth/plugin.ts`; planned: [#10](https://github.com/jonasbove/theta/issues/10) |
-| `http:cors` CORS: off unless CORS_ORIGINS names origins; then credentials with headers Content-Type, Accept, X-CSRF-Token | fastify | todo | n/a (server-side behaviour) | source: `backend/src/server.ts`; the recording runs with `CORS_ORIGINS` empty, so CORS is unrecorded; wired routes send a request with `Origin` to the original when it is configured |
+| `http:cors` CORS: off unless CORS_ORIGINS names origins; then credentials with headers Content-Type, Accept, X-CSRF-Token | fastify | todo | n/a (server-side behaviour) | source: `backend/src/server.ts`; the recording runs with `CORS_ORIGINS` empty, so CORS is unrecorded; wired routes send a request with `Origin` to the original when it is configured; the rest: [#25](https://github.com/jonasbove/theta/issues/25) |
 | `http:rate-limit` Global rate limit keyed on the viewer (address when anonymous): 429 with Retry-After | fastify | todo | todo | @fastify/rate-limit, per-process store; RATE_LIMIT_ENABLED / MAX / WINDOW_MS; media byte paths counted separately; source: `backend/src/http/rate-limit.ts`; planned: [#9](https://github.com/jonasbove/theta/issues/9) |
 | `http:auth-rate-limit` Sign-in and sign-up attempt limits per address and per origin, with proxied fan-out and elastic buckets | fastify | todo | todo | In-memory; RATE_LIMIT_SIGNUP_*; source: `backend/src/auth/rate-limit.ts`; planned: [#9](https://github.com/jonasbove/theta/issues/9) |
 | `http:password-work-bound` Bound on concurrent password hashing work (argon2id and PBKDF2), with a waiting queue and Retry-After | fastify | todo | todo | source: `backend/src/auth/password-work.ts`, `backend/src/auth/password.ts` |
-| `http:idempotency-keys` `Idempotency-Key` required on creating POSTs; a replay returns the stored resource | fastify | todo | todo | Claim taken in the caller's transaction; minimum length 8; claims purged after 24 h by theta.purge-expired-data; source: `backend/src/http/idempotency.ts`, `backend/src/data/idempotency.ts` |
+| `http:idempotency-keys` `Idempotency-Key` required on creating POSTs; a replay returns the stored resource | fastify | todo | todo | Claim taken in the caller's transaction; minimum length 8; claims purged after 24 h by theta.purge-expired-data; source: `backend/src/http/idempotency.ts`, `backend/src/data/idempotency.ts`; planned: [#51](https://github.com/jonasbove/theta/issues/51) |
 | `http:cursor-pagination` Cursor pagination: `?cursor=&limit=` (default 20, max 100), an HMAC-signed opaque cursor bound to a fingerprint of sort and filters | fastify | todo | todo | source: `backend/src/http/cursor.ts`; planned: [#5](https://github.com/jonasbove/theta/issues/5) |
-| `http:page-pagination` Page pagination: `page` / `per_page` (default 20, max 100) with page meta, kept for the collections that still use it | fastify | todo | todo | source: `backend/src/http/pagination.ts` |
+| `http:page-pagination` Page pagination: `page` / `per_page` (default 20, max 100) with page meta, kept for the collections that still use it | fastify | todo | todo | source: `backend/src/http/pagination.ts`; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
 | `http:envelope` Response envelope `{ data, meta }` with `meta.requestId`, page info and `meta.pollAfterMs` | rust-wired | in progress | todo | source: `backend/src/http/envelope.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `data` + `meta.requestId`; no `page`, no `pollAfterMs` |
-| `http:if-changed-polling` Pollable reads: `?ifChanged=<state>` answers `unchanged` when nothing the document renders has moved | fastify | todo | todo | State tokens also expire with signed media URLs; source: `backend/src/http/state.ts` |
+| `http:if-changed-polling` Pollable reads: `?ifChanged=<state>` answers `unchanged` when nothing the document renders has moved | fastify | todo | todo | State tokens also expire with signed media URLs; source: `backend/src/http/state.ts`; needed first by [#6](https://github.com/jonasbove/theta/issues/6): `/me` answers with a state token and honours `ifChanged`; the pollable lists follow in their own slices |
 | `http:adaptive-poll-floor` Adaptive poll floor: `meta.pollAfterMs` raised in steps as the process gets busier | fastify | todo | todo | THETA_POLL_FLOOR_ADAPTIVE; measured from Node's event-loop utilization, so the Rust server needs its own load signal; source: `backend/src/http/adaptive-poll-floor.ts`, `backend/src/http/envelope.ts`; planned: [#9](https://github.com/jonasbove/theta/issues/9) |
-| `http:problem-catalogue` Error envelope and problem catalogue for /api/v1: `{ error: { code, message, fields }, meta: { requestId } }` | rust-wired | in progress | todo | `code` is the contract; messages are localized; source: `backend/src/http/problems.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `notFound` only |
-| `http:root-error-shape` Error shape outside /api/v1: `{ error, errors, error_code }` | fastify | todo | todo | source: `backend/src/http/errors.ts` |
-| `http:locale` Request language: the account's `locale`, else the `theta_locale` cookie, else Danish (da, en, kl) | rust-wired | in progress | todo | No Accept-Language negotiation; read lazily when a message is rendered; source: `backend/src/http/locale.ts`, `backend/src/lib/i18n.ts`, `backend/src/messages/shared.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): account, then `theta_locale` cookie, then Danish; one message ported |
+| `http:problem-catalogue` Error envelope and problem catalogue for /api/v1: `{ error: { code, message, fields }, meta: { requestId } }` | rust-wired | in progress | todo | `code` is the contract; messages are localized; source: `backend/src/http/problems.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `notFound` only; the rest: [#17](https://github.com/jonasbove/theta/issues/17) |
+| `http:root-error-shape` Error shape outside /api/v1: `{ error, errors, error_code }` | fastify | todo | todo | source: `backend/src/http/errors.ts`; planned: [#50](https://github.com/jonasbove/theta/issues/50) |
+| `http:locale` Request language: the account's `locale`, else the `theta_locale` cookie, else Danish (da, en, kl) | rust-wired | in progress | todo | No Accept-Language negotiation; read lazily when a message is rendered; source: `backend/src/http/locale.ts`, `backend/src/lib/i18n.ts`, `backend/src/messages/shared.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): account, then `theta_locale` cookie, then Danish; one message ported; the rest: [#17](https://github.com/jonasbove/theta/issues/17) |
 | `http:request-ids` Request ids `req_<base64url of 9 random bytes>`, echoed in `meta.requestId` and logs | rust-wired | in progress | n/a (server-side behaviour) | source: `backend/src/server.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): generated per request; not yet written to a request log |
-| `http:read-replica-fallback` GET and HEAD handler bodies run on the read replica when one is configured, and rerun on the primary if they turn out to write or the replica fails | fastify | todo | n/a (server-side behaviour) | source: `backend/src/data/context.ts`, `backend/src/auth/plugin.ts`, `backend/src/db/client.ts` |
+| `http:read-replica-fallback` GET and HEAD handler bodies run on the read replica when one is configured, and rerun on the primary if they turn out to write or the replica fails | fastify | todo | n/a (server-side behaviour) | source: `backend/src/data/context.ts`, `backend/src/auth/plugin.ts`, `backend/src/db/client.ts`; planned: [#13](https://github.com/jonasbove/theta/issues/13) |
 | `http:rls-viewer-guc` RLS contract: every request transaction sets `app.user_id` with SET LOCAL semantics (safe under transaction pooling) | rust-replay-100% | done (verified by cargo test the_viewer_does_not_outlive_its_transaction) | n/a (server-side behaviour) | source: `backend/src/db/rls.ts`, `backend/src/data/context.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `theta-server/src/db.rs` (`ViewerTx`); refuses a role that bypasses RLS; exercised by every Rust-answered replay case |
 | `http:route-guard` Route guard: every /api/v1 route must carry a visibility declaration, checked at boot | rust-wired | in progress | n/a (server-side behaviour) | source: `backend/src/http/define-route.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): the `group:content` guard for one route |
-| `http:verification-write-gate` Mandatory-verification write gate: writes by an unverified signed-in account are refused once the date is reached, unless the route allows unverified | fastify | todo | todo | THETA_VERIFICATION_REQUIRED_FROM; published as x-theta-unverified; source: `backend/src/http/define-route.ts`, `backend/src/modules/verification/policy.ts` |
+| `http:verification-write-gate` Mandatory-verification write gate: writes by an unverified signed-in account are refused once the date is reached, unless the route allows unverified | fastify | todo | todo | THETA_VERIFICATION_REQUIRED_FROM; published as x-theta-unverified; source: `backend/src/http/define-route.ts`, `backend/src/modules/verification/policy.ts`; planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split) |
 | `http:group-ref` `{ref}` path parameter: a group addressed by id or by slug | rust-wired | in progress | todo | source: `backend/src/modules/groups/ref.ts`, `backend/src/http/group-scope.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `parse_group_ref` and the access row's columns the content rule reads |
 | `http:legacy-id-shim` Legacy id shim: pre-0076 ids in path parameters mapped to current ids before validation | fastify | todo | todo | Transitional upstream (to be removed by OSO-885); decide whether the port carries it; source: `backend/src/http/legacy-ids.ts`, `backend/src/data/legacy-ids.ts`; not ported: wired routes send 1-14 digit path ids to the original |
-| `http:nul-byte-guard` NUL-byte guard: a request with a NUL byte in its url, params or body is refused before it reaches the driver | fastify | todo | n/a (server-side behaviour) | source: `backend/src/http/nul.ts` |
-| `http:trust-proxy` Trusted proxy hops for the client address (TRUST_PROXY) | fastify | todo | n/a (server-side behaviour) | source: `backend/src/auth/trust-proxy.ts`, `backend/src/auth/ip.ts` |
-| `http:body-parsing` Body handling: 5 MiB JSON limit, urlencoded form parser, trailing slash ignored, multipart on upload routes | fastify | todo | n/a (server-side behaviour) | source: `backend/src/server.ts` |
-| `http:openapi-document` OpenAPI document generated from the route definitions, with x-theta-visibility, x-theta-tier, x-theta-unverified and x-theta-aggregate-scope | fastify | todo | n/a (server-side behaviour) | The contract the generated API client is built from; source: `backend/src/http/openapi.ts`, `backend/src/http/define-route.ts`, `backend/scripts/dump-openapi.ts` |
-| `http:serialization` Wire serialization conventions: public ids, avatar templates, media URLs signed per viewer | fastify | todo | todo | source: `backend/src/http/serialize.ts`, `backend/src/data/public-ids.ts`, `backend/src/modules/media/sign-url.ts` |
-| `http:markdown-rendering` Post and message bodies: markdown-it rendering and sanitize-html, mentions, body blocks | fastify | todo | todo | The rendered HTML is part of responses, so the Rust renderer has to match byte for byte to pass replay; source: `backend/src/lib/markdown.ts`, `backend/src/lib/body-blocks.ts`, `backend/src/modules/content/mentions.ts` |
-| `http:dm-encryption` DM bodies encrypted at rest with per-conversation data keys wrapped by a KEK (OpenBao or local) | fastify | todo | n/a (server-side behaviour) | source: `backend/src/crypto/dm/cipher.ts`, `backend/src/crypto/dm/keys.ts`, `backend/src/crypto/dm/kek.ts` |
+| `http:nul-byte-guard` NUL-byte guard: a request with a NUL byte in its url, params or body is refused before it reaches the driver | fastify | todo | n/a (server-side behaviour) | source: `backend/src/http/nul.ts`; planned: [#25](https://github.com/jonasbove/theta/issues/25) |
+| `http:trust-proxy` Trusted proxy hops for the client address (TRUST_PROXY) | fastify | todo | n/a (server-side behaviour) | source: `backend/src/auth/trust-proxy.ts`, `backend/src/auth/ip.ts`; planned: [#25](https://github.com/jonasbove/theta/issues/25) |
+| `http:body-parsing` Body handling: 5 MiB JSON limit, urlencoded form parser, trailing slash ignored, multipart on upload routes | fastify | todo | n/a (server-side behaviour) | source: `backend/src/server.ts`; planned: [#25](https://github.com/jonasbove/theta/issues/25) |
+| `http:openapi-document` OpenAPI document generated from the route definitions, with x-theta-visibility, x-theta-tier, x-theta-unverified and x-theta-aggregate-scope | fastify | todo | n/a (server-side behaviour) | The contract the generated API client is built from; source: `backend/src/http/openapi.ts`, `backend/src/http/define-route.ts`, `backend/scripts/dump-openapi.ts`; planned: [#50](https://github.com/jonasbove/theta/issues/50) |
+| `http:serialization` Wire serialization conventions: public ids, avatar templates, media URLs signed per viewer | fastify | todo | todo | source: `backend/src/http/serialize.ts`, `backend/src/data/public-ids.ts`, `backend/src/modules/media/sign-url.ts`; needed first by [#6](https://github.com/jonasbove/theta/issues/6) (the avatar object on `/me`) and [#8](https://github.com/jonasbove/theta/issues/8) (media URLs signed per viewer) |
+| `http:markdown-rendering` Post and message bodies: markdown-it rendering and sanitize-html, mentions, body blocks | fastify | todo | todo | The rendered HTML is part of responses, so the Rust renderer has to match byte for byte to pass replay; source: `backend/src/lib/markdown.ts`, `backend/src/lib/body-blocks.ts`, `backend/src/modules/content/mentions.ts`; planned: [#19](https://github.com/jonasbove/theta/issues/19) |
+| `http:dm-encryption` DM bodies encrypted at rest with per-conversation data keys wrapped by a KEK (OpenBao or local) | fastify | todo | n/a (server-side behaviour) | source: `backend/src/crypto/dm/cipher.ts`, `backend/src/crypto/dm/keys.ts`, `backend/src/crypto/dm/kek.ts`; planned: [#20](https://github.com/jonasbove/theta/issues/20) |
 | `http:master-key-ring` Master key ring: one HKDF-SHA256 key per purpose (session tokens, cursors, media URLs, ...) with a key id on everything signed (THETA_MASTER_KEYS, THETA_ACTIVE_KEY_ID) | rust-wired | in progress | n/a (server-side behaviour) | source: `backend/src/crypto/key-ring.ts`, `backend/src/crypto/keys.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): the `token-hash` purpose only |
 | `http:password-hashing` Password verification: argon2id, plus PBKDF2 for migrated hashes, with a dummy verification for unknown addresses | fastify | todo | n/a (server-side behaviour) | source: `backend/src/auth/password.ts`; planned: [#10](https://github.com/jonasbove/theta/issues/10) |
 | `http:after-commit-enqueue` Job enqueue tied to the request transaction: enqueueInTx writes the pg-boss row in the caller's transaction, afterCommit sends once it has committed | fastify | todo | n/a (server-side behaviour) | source: `backend/src/modules/notifications/queue.ts`, `backend/src/db/after-commit.ts`, `backend/src/db/pgboss-tx.ts`; planned: [#11](https://github.com/jonasbove/theta/issues/11) |
