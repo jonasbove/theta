@@ -144,7 +144,9 @@
     "notes": "[#20](https://github.com/jonasbove/theta/issues/20): `DmCrypto::start_probe` (at once, then every interval; the gauge and the error count when OpenBao is down; nothing for the local provider), tested against the mock; nothing starts it yet: the original, running behind the front door, still runs its own, and the `/metrics` listener that serves the gauge is not ported"
   },
   "effect:notification-catalogue": {
-    "notes": "planned: [#21](https://github.com/jonasbove/theta/issues/21)"
+    "backend": "rust-wired",
+    "gate": "done (verified by cargo test every_vector_renders_as_the_original_rendered_it)",
+    "notes": "[#21](https://github.com/jonasbove/theta/issues/21): `theta-server/src/notification_catalogue.rs` (the 37 types, their wire names, lists and preference groups; sentence, excerpt, link and template in da/en/kl); proven in `tests/notification_catalogue.rs` against files the original computed (`rust/scripts/notifications/make-vectors.sh`): the registry type by type, and every type in every locale with one actor, two and many, with and without each optional payload field, as the bell and as the push and mail jobs call it; the test also fails when `types.ts` declares other types than Rust has or a source file has changed since; `policy.ts` (who is sent what) is not ported here; a library only: no route uses it yet, so nothing is replayed ([#37](https://github.com/jonasbove/theta/issues/37) does that)"
   },
   "op:GET /legacy-ids/{kind}/{old}": {
     "notes": "planned: [#18](https://github.com/jonasbove/theta/issues/18)"
