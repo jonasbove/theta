@@ -3,7 +3,7 @@
     "backend": "rust-replay-100%",
     "gate": "done (verified by cargo test responses_match_the_openapi_contract)",
     "egui": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)); `theta-server/src/documents.rs`; replay cases `r*-groups-ref-documents-folders-*`, `s*`; negative visibility tests in `tests/slice0.rs`"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)); `theta-server/src/documents.rs`; replay cases `r*-groups-ref-documents-folders-*`, `s*`; negative visibility tests in `tests/slice0.rs`; requests the original answers before its handler still go to it by design: a 1-14 digit id (legacy-id shim), any query string, a percent-escape, an empty or over-100-character ref, non-ASCII credential headers, `Origin` when CORS is configured"
   },
   "rls:document_folders.document_folders_all": {
     "backend": "rust-wired",
@@ -156,5 +156,11 @@
   "page:/grupper/[slug]/dokumenter": {
     "egui": "in progress",
     "notes": "egui skeleton: folders view only ([#2](https://github.com/jonasbove/theta/issues/2)); files in [#8](https://github.com/jonasbove/theta/issues/8)"
+  },
+  "http:cors": {
+    "notes": "the recording runs with `CORS_ORIGINS` empty, so CORS is unrecorded; wired routes send a request with `Origin` to the original when it is configured"
+  },
+  "http:legacy-id-shim": {
+    "notes": "not ported: wired routes send 1-14 digit path ids to the original"
   }
 }

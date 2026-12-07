@@ -70,7 +70,10 @@ paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
 | Parity | `node rust/scripts/parity/generate.mjs --check` | `PARITY.md` is what the generator writes from `overrides.json`. |
 
 CI (`.github/workflows/rust-port.yml`, fork only) runs all of them except
-`pnpm contract:check`, which upstream's own `ci-contract.yml` runs.
+`pnpm contract:check`. Nothing runs that one on a push to `rust-port` yet
+(upstream's `ci-contract.yml` runs it on pull requests and on `main`), so run
+it locally before closing a ticket; adding it to the fork workflow is part of
+[#3](https://github.com/jonasbove/theta/issues/3).
 
 ## Running it
 

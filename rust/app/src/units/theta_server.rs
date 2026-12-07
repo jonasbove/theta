@@ -74,6 +74,14 @@ fn left_to_the_original(req: &Request, params: &[&str]) -> Option<&'static str> 
     {
         return Some("a short numeric id may be a legacy id");
     }
+    // With an allow-list configured the original registers CORS, which adds
+    // headers to any request that carries `Origin`. The recording runs with
+    // the list empty, so that is unproven here: leave it to the original.
+    if req.headers().contains_key(axum::http::header::ORIGIN)
+        && std::env::var("CORS_ORIGINS").is_ok_and(|list| !list.trim().is_empty())
+    {
+        return Some("Origin header while CORS is configured");
+    }
     if req.uri().path().contains('%') {
         return Some("percent-escape in the path");
     }

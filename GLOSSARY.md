@@ -85,11 +85,11 @@ A reply under a **Post**.
 _Avoid_: reply post, response
 
 **Broadcast**:
-A **Post** a parent **Group** sends into its **Sub-groups**.
+One message a parent **Group** sends into its **Sub-groups**, where it appears as a separate **Post** in each.
 _Avoid_: announcement, cross-post
 
 **Event**:
-A gathering with a time and place, hosted by one or more **Groups** or by a person.
+A gathering with a time and place, hosted by one or more **Groups**, or by its organisers alone when it has no group.
 _Avoid_: meeting, calendar entry
 
 **RSVP**:
@@ -105,7 +105,7 @@ A named place on a **Group**'s document shelf that holds **Documents**; one leve
 _Avoid_: directory, category
 
 **Conversation**:
-A private exchange of **Messages** between people, outside any group.
+A private exchange of **Messages** between two or more people, outside any group.
 _Avoid_: DM thread, chat (the chat is a group's own conversation)
 
 **Message**:
