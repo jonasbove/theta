@@ -131,7 +131,7 @@ _Avoid_: alert, activity
 ### Places
 
 **Area**:
-A part of Denmark a **Group** or a search can be placed in: a region, a kommune or a postnummer, and the country as a whole.
+A part of Denmark a **Group** can lie in: a postnummer, a kommune or a region, and the country as a whole.
 _Avoid_: zone, district
 
 **Area token**:
@@ -140,7 +140,7 @@ _Avoid_: area id, place id
 
 **Outline**:
 The simplified polygons of an **Area** and the box around them, as a map draws them. The country and some Copenhagen postnumre have none.
-_Avoid_: boundary, geometry
+_Avoid_: geometry, border
 
 ### Signing in
 
