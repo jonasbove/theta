@@ -17,8 +17,10 @@ pub mod documents;
 pub mod groups;
 pub mod http;
 pub mod locale;
+pub mod openapi;
 pub mod problem;
 pub mod session;
+pub mod wired;
 
 use sqlx::PgPool;
 
@@ -36,6 +38,9 @@ pub struct AppState {
 pub enum Error {
     #[error("configuration: {0}")]
     Config(String),
+    /// A wired route's declaration and `backend/openapi.json` disagree.
+    #[error("contract: {0}")]
+    Contract(String),
     #[error("database: {0}")]
     Db(#[from] sqlx::Error),
 }

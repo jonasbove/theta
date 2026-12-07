@@ -60,39 +60,98 @@ fn js_trim(s: &str) -> &str {
     s.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}')
 }
 
+/// `groups.privacy_level` (the `privacy_level` enum). A value this side does
+/// not know fails to decode, and the request goes to the original.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, sqlx::Type)]
+#[sqlx(type_name = "text", rename_all = "snake_case")]
+pub enum PrivacyLevel {
+    PublicGroup,
+    PrivateGroup,
+    SecretGroup,
+}
+
+/// `groups.audience`: who a sub-group is open to (`groups_audience_valid`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, sqlx::Type)]
+#[sqlx(type_name = "text", rename_all = "snake_case")]
+pub enum Audience {
+    Open,
+    MembersOnly,
+}
+
+/// `memberships.status` (the `membership_status` enum).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, sqlx::Type)]
+#[sqlx(type_name = "text", rename_all = "snake_case")]
+pub enum MembershipStatus {
+    Active,
+    Pending,
+    Banned,
+    Invited,
+    Expelled,
+}
+
 /// The columns of `GroupAccessRow` the ported rules read.
 #[derive(Clone, Debug, sqlx::FromRow)]
 pub struct GroupAccess {
     pub group_id: i64,
     pub parent_id: Option<i64>,
-    pub privacy_level: String,
-    pub audience: String,
+    pub privacy_level: PrivacyLevel,
+    pub audience: Audience,
     pub viewer_in_parent: bool,
-    /// The viewer's own membership status, if any (`active`, `invited`, …).
-    pub status: Option<String>,
+    /// The viewer's own membership, if any.
+    pub status: Option<MembershipStatus>,
     /// Inherited admin over a sub-group, through `effective_memberships`.
     pub viewer_parent_admin: bool,
 }
 
-const ACCESS_COLUMNS: &str = r#"
-    SELECT groups.id AS group_id,
-           groups.parent_id AS parent_id,
-           groups.privacy_level::text AS privacy_level,
-           groups.audience AS audience,
-           ($1::bigint IS NOT NULL AND groups.parent_id IS NOT NULL AND EXISTS (
-              SELECT 1 FROM effective_memberships em
-               WHERE em.group_id = groups.parent_id
-                 AND em.user_id = $1::bigint
-                 AND em.is_content_visible)) AS viewer_in_parent,
-           memberships.status::text AS status,
-           ($1::bigint IS NOT NULL AND EXISTS (
-              SELECT 1 FROM effective_memberships em
-               WHERE em.group_id = groups.id
-                 AND em.user_id = $1::bigint
-                 AND em.is_inherited)) AS viewer_parent_admin
-      FROM groups
-      LEFT JOIN memberships
-        ON memberships.group_id = groups.id AND memberships.user_id = $1::bigint"#;
+// THE PREDICATES OF `backend/src/db/visibility.ts`, each written once. Every
+// statement that uses them binds the viewer as `$1` (NULL when anonymous), and
+// every viewer-dependent arm is guarded by `$1::bigint IS NOT NULL`.
+// What is spliced in is program text only (a column name, another fragment);
+// a value from a request is always a bind parameter.
+
+/// The viewer has an effective membership of `group` that shows its content.
+fn content_member(group: &str) -> String {
+    format!(
+        "($1::bigint IS NOT NULL AND EXISTS (
+            SELECT 1 FROM effective_memberships em
+             WHERE em.group_id = {group}
+               AND em.user_id = $1::bigint
+               AND em.is_content_visible))"
+    )
+}
+
+/// `audienceAdmits` over the row `g`: a sub-group that is members-only
+/// admits the members of its parent.
+const AUDIENCE_ADMITS: &str = "(g.parent_id IS NULL OR g.audience = 'open'
+            OR ($1::bigint IS NOT NULL AND app_user_in_group(g.parent_id, $1::bigint)))";
+
+/// A live group `g` that is `group`, passes `privacy` (a condition on `g`)
+/// and admits the viewer by its audience; or one the viewer is a member of.
+fn listed_or_member(group: &str, privacy: &str) -> String {
+    format!(
+        "(EXISTS (
+            SELECT 1 FROM groups g
+             WHERE g.id = {group}
+               AND g.deleted_at IS NULL
+               AND {privacy}
+               AND {AUDIENCE_ADMITS})
+          OR {member})",
+        member = content_member(group)
+    )
+}
+
+/// `groupVisible(group, viewer)`, the CONTENT rule as a predicate: public and
+/// admitted by the audience, or an effective member. For a list query, so the
+/// rows are decided by the same rule as the guard's status code.
+pub(crate) fn group_visible(group: &str) -> String {
+    listed_or_member(group, "g.privacy_level = 'public_group'")
+}
+
+/// `groupListed(group, viewer)`: a group the viewer could find in a list.
+/// Everything but a secret group, or one the viewer is a member of.
+fn group_listed(group: &str) -> String {
+    listed_or_member(group, "g.privacy_level <> 'secret_group'")
+}
 
 /// `groupExists`: the page rule.
 const GROUP_EXISTS: &str = r#"
@@ -112,22 +171,29 @@ const GROUP_EXISTS: &str = r#"
                        WHERE su.id = $1::bigint AND (su.admin OR su.moderator) AND su.deleted_at IS NULL))))
      LIMIT 1"#;
 
-/// `groupListed`: a slug resolves only for a group the viewer could find in a
-/// list, so a secret group's slug is not an oracle for its existence.
-const BY_SLUG: &str = r#"
-     WHERE lower(groups.legacy_slug) = lower($2)
-       AND (EXISTS (
-              SELECT 1 FROM groups g
-               WHERE g.id = groups.id
-                 AND g.deleted_at IS NULL
-                 AND g.privacy_level <> 'secret_group'
-                 AND (g.parent_id IS NULL OR g.audience = 'open'
-                      OR ($1::bigint IS NOT NULL AND app_user_in_group(g.parent_id, $1::bigint))))
-            OR ($1::bigint IS NOT NULL AND EXISTS (
+/// The access row of the group selected by `selector` (a WHERE clause over
+/// `groups`, with the ref as `$2`), if it passes the page rule.
+fn access_query(selector: &str) -> String {
+    format!(
+        r#"
+    SELECT groups.id AS group_id,
+           groups.parent_id AS parent_id,
+           groups.privacy_level::text AS privacy_level,
+           groups.audience AS audience,
+           (groups.parent_id IS NOT NULL AND {viewer_in_parent}) AS viewer_in_parent,
+           memberships.status::text AS status,
+           ($1::bigint IS NOT NULL AND EXISTS (
               SELECT 1 FROM effective_memberships em
                WHERE em.group_id = groups.id
                  AND em.user_id = $1::bigint
-                 AND em.is_content_visible)))"#;
+                 AND em.is_inherited)) AS viewer_parent_admin
+      FROM groups
+      LEFT JOIN memberships
+        ON memberships.group_id = groups.id AND memberships.user_id = $1::bigint
+     WHERE {selector}{GROUP_EXISTS}"#,
+        viewer_in_parent = content_member("groups.parent_id")
+    )
+}
 
 /// `loadGroupAccessByRef`.
 pub async fn load_access(
@@ -137,20 +203,23 @@ pub async fn load_access(
     let viewer = tx.viewer();
     let row = match group {
         GroupRef::Id(id) => {
-            sqlx::query_as(&format!(
-                "{ACCESS_COLUMNS}\n     WHERE groups.id = $2{GROUP_EXISTS}"
-            ))
-            .bind(viewer)
-            .bind(id)
-            .fetch_optional(tx.conn())
-            .await?
-        }
-        GroupRef::Slug(slug) => {
-            sqlx::query_as(&format!("{ACCESS_COLUMNS}{BY_SLUG}{GROUP_EXISTS}"))
+            sqlx::query_as(&access_query("groups.id = $2"))
                 .bind(viewer)
-                .bind(slug)
+                .bind(id)
                 .fetch_optional(tx.conn())
                 .await?
+        }
+        // A slug resolves only for a listed group, so a secret group's slug
+        // is not an oracle for its existence.
+        GroupRef::Slug(slug) => {
+            sqlx::query_as(&access_query(&format!(
+                "lower(groups.legacy_slug) = lower($2) AND {}",
+                group_listed("groups.id")
+            )))
+            .bind(viewer)
+            .bind(slug)
+            .fetch_optional(tx.conn())
+            .await?
         }
     };
     Ok(row)
@@ -159,13 +228,13 @@ pub async fn load_access(
 impl GroupAccess {
     /// `audienceAdmits`.
     pub fn audience_admits(&self) -> bool {
-        self.parent_id.is_none() || self.audience == "open" || self.viewer_in_parent
+        self.parent_id.is_none() || self.audience == Audience::Open || self.viewer_in_parent
     }
 
     /// `contentRuleAllows`. No staff arm: see the module comment.
     pub fn content_rule_allows(&self) -> bool {
-        (self.privacy_level == "public_group" && self.audience_admits())
-            || self.status.as_deref() == Some("active")
+        (self.privacy_level == PrivacyLevel::PublicGroup && self.audience_admits())
+            || self.status == Some(MembershipStatus::Active)
             || self.viewer_parent_admin
     }
 }
@@ -210,12 +279,12 @@ mod tests {
         assert_eq!(parse_group_ref(&"😀".repeat(101)), None);
     }
 
-    fn access(privacy: &str, parent: Option<i64>, audience: &str) -> GroupAccess {
+    fn access(privacy: PrivacyLevel, parent: Option<i64>, audience: Audience) -> GroupAccess {
         GroupAccess {
             group_id: 1,
             parent_id: parent,
-            privacy_level: privacy.into(),
-            audience: audience.into(),
+            privacy_level: privacy,
+            audience,
             viewer_in_parent: false,
             status: None,
             viewer_parent_admin: false,
@@ -224,24 +293,50 @@ mod tests {
 
     #[test]
     fn content_rule() {
-        assert!(access("public_group", None, "open").content_rule_allows());
-        assert!(!access("private_group", None, "open").content_rule_allows());
-        assert!(!access("secret_group", None, "open").content_rule_allows());
+        use Audience::{MembersOnly, Open};
+        use PrivacyLevel::{PrivateGroup, PublicGroup, SecretGroup};
+        assert!(access(PublicGroup, None, Open).content_rule_allows());
+        assert!(!access(PrivateGroup, None, Open).content_rule_allows());
+        assert!(!access(SecretGroup, None, Open).content_rule_allows());
         // A public members-only sub-group, seen from outside its parent.
-        assert!(!access("public_group", Some(2), "members_only").content_rule_allows());
-        let mut a = access("public_group", Some(2), "members_only");
+        assert!(!access(PublicGroup, Some(2), MembersOnly).content_rule_allows());
+        let mut a = access(PublicGroup, Some(2), MembersOnly);
         a.viewer_in_parent = true;
         assert!(a.content_rule_allows());
-        for status in ["invited", "pending", "expelled"] {
-            let mut a = access("private_group", None, "open");
-            a.status = Some(status.into());
-            assert!(!a.content_rule_allows(), "{status}");
+        for status in [
+            MembershipStatus::Invited,
+            MembershipStatus::Pending,
+            MembershipStatus::Expelled,
+            MembershipStatus::Banned,
+        ] {
+            let mut a = access(PrivateGroup, None, Open);
+            a.status = Some(status);
+            assert!(!a.content_rule_allows(), "{status:?}");
         }
-        let mut a = access("private_group", None, "open");
-        a.status = Some("active".into());
+        let mut a = access(PrivateGroup, None, Open);
+        a.status = Some(MembershipStatus::Active);
         assert!(a.content_rule_allows());
-        let mut a = access("secret_group", Some(2), "open");
+        let mut a = access(SecretGroup, Some(2), Open);
         a.viewer_parent_admin = true;
         assert!(a.content_rule_allows());
+    }
+
+    /// The content predicate and the listed predicate differ in the privacy
+    /// condition only, and neither has a staff arm.
+    #[test]
+    fn the_predicates_are_composed_from_the_same_parts() {
+        let visible = group_visible("document_folders.group_id");
+        let listed = group_listed("document_folders.group_id");
+        assert!(visible.contains("g.privacy_level = 'public_group'"));
+        assert!(listed.contains("g.privacy_level <> 'secret_group'"));
+        assert_eq!(
+            visible.replace("= 'public_group'", "<> 'secret_group'"),
+            listed
+        );
+        for sql in [&visible, &listed] {
+            assert!(sql.contains(AUDIENCE_ADMITS));
+            assert!(sql.contains("em.group_id = document_folders.group_id"));
+            assert!(!sql.contains("su.admin") && !sql.contains("app_is_staff"));
+        }
     }
 }

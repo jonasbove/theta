@@ -31,6 +31,17 @@ paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
   returns an error instead of a response), goes to the original.
 - **`rust/crates/theta-server`** is the port itself: a library with no socket
   of its own. Each module names the TypeScript it was ported from.
+- **A wired route is declared once**, as a row of `WIRED` in
+  `theta-server/src/wired.rs`: the operation it answers (method and path as
+  `backend/openapi.json` keys them) and its handler. The front door reads the
+  operation's path and query parameters from the document (`openapi.rs`, the
+  document is compiled in) and derives the fallback rules from them: a query
+  key the operation does not declare, or a value its schema refuses, goes to
+  the original, which answers the 400 in its own words. The rules that are the
+  original's router and hooks rather than its schemas (a percent-escape, a
+  path parameter over 100 characters, a 1 to 14 digit id that may be a legacy
+  id, credential headers outside ASCII, `Origin` when CORS is configured)
+  hold for every wired route and are written once in the same module.
 - **The privacy model is the first constraint.** A Rust handler accepts the
   session Fastify issued (the `_t` cookie or `Authorization: Bearer`, hashed
   with the same HKDF/HMAC key ring, looked up in the same `sessions` table,
@@ -50,7 +61,7 @@ paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
 | --- | --- |
 | `rust/Cargo.toml`, `rust/crates/*` | The cargo workspace: `theta-server`, `theta-types`, `theta-client`, `theta-egui` |
 | `rust/app/` | The front door (its own cargo package; generated once, then ours) |
-| `rust/app-cases/` | The READS recording: `inputs.jsonl`, `http/*` cases, `fixtures/` (the database snapshot), `replay-report.md` |
+| `rust/app-cases/` | The READS recording: `inputs.jsonl`, `http/*` cases, `fixtures/` (the database snapshot), `replay-report.md`, `replay-routes.md` |
 | `rust/writes/` | The WRITES recording (paced, with mail and push effects) |
 | `rust/scripts/replay/` | Snapshot, reset, dump, record and launch scripts |
 | `rust/scripts/parity/` | The generator and inventories behind `PARITY.md` |
@@ -62,19 +73,21 @@ paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
 | Gate | Command | Proves |
 | --- | --- | --- |
 | Canary | `rust-anything app replay .` and `… replay rust/writes` | The original still answers its own recording. If this fails, the recording is stale; fix that before reading anything else. |
-| Replay | `rust-anything app replay . --build "bash rust/scripts/replay/front-door.sh reads"` (and the `rust/writes` twin) | The front door answers every recorded request with the same status, headers, body, outbound mail/HTTP and database state. The fallback rate it prints is the share still answered by Fastify. |
-| Slice tests | `cd rust && cargo test --workspace` | Session carriers and edge cases, the RLS viewer not outliving its transaction, the visibility matrix (who gets 404), RLS as a backstop without the handler's predicate, and the contract test below. |
-| Contract (responses) | part of `cargo test -p theta-server` (`responses_match_the_openapi_contract`) | A ported handler's real responses validate against that operation's response schemas in `backend/openapi.json`. |
+| Replay | `bash rust/scripts/replay/replay.sh reads` and `… replay.sh writes` (each is `rust-anything app replay <recording> --build "bash …/front-door.sh <mode>"` plus the routes file) | The front door answers every recorded request with the same status, headers, body, outbound mail/HTTP and database state. `replay-report.md` has the fallback rate, the share still answered by Fastify; `replay-routes.md` beside it names the routes: which were answered by Rust, which fell back, and which cases of a wired route fell back. |
+| Slice tests | `cd rust && cargo test --workspace` | Session carriers and edge cases, the RLS viewer not outliving its transaction, the visibility matrix (who gets 404), RLS as a backstop without the handler's predicate, the wired routes' fallback rules, and the contract test below. `cd rust/app && cargo test` checks that the paths the front door routes to Rust are the declared ones. |
+| Contract (responses) | part of `cargo test -p theta-server` (`responses_match_the_openapi_contract`) | Walks the wired routes: each handler's real responses validate against its operation's response schemas in `backend/openapi.json`. It fails for a wired operation whose cases (`contract_cases`) do not answer every status it has to prove: each success the operation documents, and each status its rule of visibility denies with (`x-theta-visibility`: 404 for a group rule, 401 for `authenticated`, 401 and 403 for `staff`). The document lists the same eleven error statuses on every operation, so "every documented status" is not a usable bar. |
 | Contract (document) | `pnpm contract:check` | The repository's own four gates. They compare documents generated from the Zod schemas, so they guard the contract the Rust side is held to; they do not exercise Rust. |
 | Lint | `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` (and the same in `rust/app`) | |
 | wasm | `cargo build -p theta-egui --target wasm32-unknown-unknown` | The client stays browser-compatible. |
 | Parity | `node rust/scripts/parity/generate.mjs --check` | `PARITY.md` is what the generator writes from `overrides.json`. |
 
-CI (`.github/workflows/rust-port.yml`, fork only) runs all of them except
-`pnpm contract:check`. Nothing runs that one on a push to `rust-port` yet
-(upstream's `ci-contract.yml` runs it on pull requests and on `main`), so run
-it locally before closing a ticket; adding it to the fork workflow is part of
-[#3](https://github.com/jonasbove/theta/issues/3).
+CI (`.github/workflows/rust-port.yml`, fork only) runs all of them, on pushes
+to `rust-port` and pull requests into it. For `pnpm contract:check` it
+installs a pinned oasdiff, fetches `main` to compare against, and passes only
+when the script says all four gates ran: without oasdiff, or without a base
+document, the script itself exits 0. CI also fails when a committed
+`replay-report.md` or `replay-routes.md` is not the one its own replay writes,
+so run the replay through `replay.sh` and commit all four files.
 
 ## Running it
 
@@ -85,7 +98,7 @@ cargo install rust-anything --version 5.2.0 --locked
 rust/scripts/replay/setup-template.sh      # Drizzle schema + committed snapshot -> theta_replay_template
 (cd rust/app && cargo build --release)
 rust-anything app replay .                                                       # canary
-rust-anything app replay . --build "bash rust/scripts/replay/front-door.sh reads"
+bash rust/scripts/replay/replay.sh reads                                         # the front door
 (cd rust && cargo test --workspace)
 ```
 
@@ -156,10 +169,18 @@ spec whose blockers are all closed.
    100%). Those cases, and the negative tests you write now, are the red tests.
 2. Port into `theta-server`, with tests. Visibility-sensitive code needs
    negative tests: who must NOT see it.
-3. Wire the route in `rust/app` and replay. 100% passed, lower fallback rate.
-4. Add the contract test for the operation.
+3. Declare the route: one row in `WIRED` (`theta-server/src/wired.rs`). Then
+   tell the front door about the path; `cd rust/app && cargo test` prints the
+   command while the two disagree
+   (`rust-anything app wire . theta-server --skip-gate --no-check --route '/api/v1/…'`,
+   without a method). No fallback rule is written per route. Replay: 100%
+   passed, lower fallback rate, and the route under "Routes on wired paths" in
+   `replay-routes.md`.
+4. Add the operation's cases to `contract_cases`; the contract test fails for
+   a wired operation until they answer every status it has to prove.
 5. Set the rows in `rust/scripts/parity/overrides.json` (with the issue link),
-   regenerate `PARITY.md`, commit the new `replay-report.md` with it.
+   regenerate `PARITY.md`, commit the new `replay-report.md` and
+   `replay-routes.md` with it.
 6. Run `code-review` against the ticket, act on the findings, record them on
    the issue, and close it.
 

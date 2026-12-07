@@ -10,7 +10,10 @@
 #      the recording has rotted or upstream changed, not the port);
 #   4. the front door answers the recording identically, and the replay
 #      report committed in the tree is the one this run produces;
-#   5. PARITY.md is what its generator writes.
+#   5. PARITY.md is what its generator writes;
+#   6. the repository's own four OpenAPI contract gates (`pnpm contract:check`)
+#      still pass. Upstream's ci-contract.yml runs them on pull requests and on
+#      `main` only, so nothing else runs them for a push to `rust-port`.
 name: Rust port
 
 on:
@@ -30,6 +33,10 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   RUST_ANYTHING_VERSION: 5.2.0
+  # The breaking-change gate's tool, pinned by version AND digest: a release
+  # binary from the internet runs in this job.
+  OASDIFF_VERSION: 1.42.0
+  OASDIFF_SHA256: 38e86350eac8a1cb6e0dfe2e87b0fee04ebb44f552e2db693ce7284cbaed9462
 
 jobs:
   rust-port:
@@ -63,7 +70,9 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: backend/pnpm-lock.yaml
+          cache-dependency-path: |
+            backend/pnpm-lock.yaml
+            pnpm-lock.yaml
 
       - name: Install the original's dependencies
         working-directory: backend
@@ -133,16 +142,51 @@ jobs:
           rust-anything app replay .
           rust-anything app replay rust/writes
 
+      # replay.sh is `rust-anything app replay … --build front-door.sh` plus
+      # replay-routes.md: which routes Rust answered and which fell back.
       - name: Replay, the front door against the recording
         run: |
-          rust-anything app replay . --build "bash rust/scripts/replay/front-door.sh reads"
-          rust-anything app replay rust/writes --build "bash ../scripts/replay/front-door.sh writes"
+          bash rust/scripts/replay/replay.sh reads
+          bash rust/scripts/replay/replay.sh writes
 
       - name: The committed replay reports are current
-        run: git diff --exit-code -- rust/app-cases/replay-report.md rust/writes/rust/app-cases/replay-report.md
+        run: >-
+          git diff --exit-code --
+          rust/app-cases/replay-report.md rust/app-cases/replay-routes.md
+          rust/writes/rust/app-cases/replay-report.md rust/writes/rust/app-cases/replay-routes.md
 
       - name: PARITY.md is current
         run: node rust/scripts/parity/generate.mjs --check
+
+      # The contract gates last: they need a second install (the frontend
+      # workspace) that nothing above does, and they do not exercise Rust.
+      - name: Install the frontend workspace
+        run: pnpm install --frozen-lockfile
+
+      - name: Install oasdiff (pinned)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/oasdiff.tar.gz" \
+            "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          echo "${OASDIFF_SHA256}  $RUNNER_TEMP/oasdiff.tar.gz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/oasdiff"
+          tar -xzf "$RUNNER_TEMP/oasdiff.tar.gz" -C "$RUNNER_TEMP/oasdiff" oasdiff
+          echo "$RUNNER_TEMP/oasdiff" >> "$GITHUB_PATH"
+
+      # TWO WAYS THIS COULD BE GREEN AND MEAN NOTHING, both closed here.
+      # The script skips the breaking-change gate with exit 0 when oasdiff is
+      # missing, and answers "nothing to compare" with exit 0 when the base
+      # document cannot be read, which is what a shallow checkout without
+      # `origin/main` gives. So `main` (the untouched mirror of upstream) is
+      # fetched first, the base document is checked to exist, and the step
+      # passes only on the line the script prints when all four ran.
+      - name: OpenAPI contract gates (pnpm contract:check)
+        shell: bash # -o pipefail: a failing check must not hide behind `tee`
+        run: |
+          git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+          git cat-file -e origin/main:backend/openapi.json
+          oasdiff --version
+          pnpm contract:check 2>&1 | tee "$RUNNER_TEMP/contract-check.log"
+          grep -qx "all four contract checks passed." "$RUNNER_TEMP/contract-check.log"
 
       - name: Replay reports
         if: always()
@@ -151,5 +195,7 @@ jobs:
           name: replay-reports
           path: |
             rust/app-cases/replay-report.md
+            rust/app-cases/replay-routes.md
             rust/writes/rust/app-cases/replay-report.md
+            rust/writes/rust/app-cases/replay-routes.md
           if-no-files-found: ignore
