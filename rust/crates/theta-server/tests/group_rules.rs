@@ -114,6 +114,7 @@ impl World {
                 pool,
                 keys,
                 shared: theta_server::shared_state::SharedState::off(),
+                settings: Default::default(),
             },
             admin,
             table: Table::committed().unwrap(),

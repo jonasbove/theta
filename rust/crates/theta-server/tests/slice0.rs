@@ -122,6 +122,7 @@ impl World {
                 // The limiter and the session cache have tests of their own
                 // (tests/shared_state.rs); here every request asks the database.
                 shared: SharedState::off(),
+                settings: Default::default(),
             },
             admin,
         }
@@ -1231,6 +1232,77 @@ async fn contract_cases(w: &World, operation: &str) -> Vec<ContractCase> {
                         expect: if readers.contains(&who) { 200 } else { 404 },
                     });
                 }
+            }
+            cases
+        }
+        "GET /groups/{ref}" => {
+            // The page rule: a private or secret group's shell is there for a
+            // stranger by its id. The 404s are groups that EXIST: a secret
+            // group by its slug from outside, a members-only sub-group seen
+            // from outside its parent, a deleted group for its own admin.
+            let mut cases = Vec::new();
+            for group in [
+                "Haveklubben Østerbro",
+                "Digitale frivillige",
+                "Planlægning af sommerfesten",
+            ] {
+                let id = w.group(group).await.to_string();
+                for (who, headers) in [
+                    ("anonymous", HeaderMap::new()),
+                    ("mette", cookie("mette")),
+                    ("ole", cookie("ole")),
+                    ("mads", cookie("mads")),
+                    ("stig", cookie("stig")),
+                ] {
+                    cases.push(ContractCase {
+                        label: format!("{group} as {who}"),
+                        headers,
+                        path: vec![("ref", id.clone())],
+                        expect: 200,
+                    });
+                }
+            }
+            let board = w.group("Bestyrelsen").await.to_string();
+            let deleted = w.group("Nedlagt forening").await.to_string();
+            for (label, headers, group_ref, expect) in [
+                (
+                    "the sub-group as its admin",
+                    cookie("mette"),
+                    board.clone(),
+                    200,
+                ),
+                (
+                    "the sub-group as an inherited admin",
+                    cookie("asta"),
+                    board.clone(),
+                    200,
+                ),
+                (
+                    "the sub-group from outside its parent",
+                    cookie("pernille"),
+                    board,
+                    404,
+                ),
+                (
+                    "the secret group's slug as a member",
+                    cookie("mette"),
+                    "sommerfesten".to_owned(),
+                    200,
+                ),
+                (
+                    "the secret group's slug from outside",
+                    cookie("ole"),
+                    "sommerfesten".to_owned(),
+                    404,
+                ),
+                ("a deleted group as its admin", cookie("anne"), deleted, 404),
+            ] {
+                cases.push(ContractCase {
+                    label: label.to_owned(),
+                    headers,
+                    path: vec![("ref", group_ref)],
+                    expect,
+                });
             }
             cases
         }

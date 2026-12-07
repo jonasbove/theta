@@ -14,7 +14,7 @@
 //! The guard decides the status code; the predicate and RLS decide the rows.
 
 use crate::db::ViewerTx;
-use crate::groups::{group_visible, load_access, parse_group_ref};
+use crate::groups::{self, Rule, group_visible};
 use crate::problem::{Problem, ok};
 use crate::request::Caller;
 use crate::{AppState, Error};
@@ -72,13 +72,7 @@ pub async fn get_folders(
     let viewer = caller.viewer();
     let not_found = || Problem::NotFound.into_response(caller.locale, &caller.request_id);
 
-    let Some(group) = parse_group_ref(raw_ref) else {
-        return Ok(not_found());
-    };
-    let mut tx = ViewerTx::begin(&state.pool, viewer).await?;
-    let access = load_access(&mut tx, &group).await?;
-    tx.commit().await?;
-    let Some(access) = access.filter(|a| a.content_rule_allows()) else {
+    let Some(access) = groups::open(&state.pool, viewer, raw_ref, Rule::Content).await? else {
         return Ok(not_found());
     };
 

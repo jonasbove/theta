@@ -196,6 +196,44 @@ impl Document {
         )
     }
 
+    /// The literal segments the document has where `path` has a parameter:
+    /// `/groups/near` beside `/groups/{ref}` gives `("ref", "near")`. The
+    /// original's router prefers a literal segment to a parameter, so a
+    /// request for one is another route's, whatever its method.
+    pub fn literal_siblings(&self, path: &str) -> Vec<(String, String)> {
+        let param = |segment: &str| {
+            segment
+                .strip_prefix('{')
+                .and_then(|s| s.strip_suffix('}'))
+                .map(str::to_owned)
+        };
+        let wanted: Vec<&str> = path.split('/').collect();
+        let mut found = Vec::new();
+        for other in self.root["paths"].as_object().into_iter().flatten() {
+            let segments: Vec<&str> = other.0.split('/').collect();
+            if segments.len() != wanted.len() || other.0 == path {
+                continue;
+            }
+            let mut literals = Vec::new();
+            let same_route = wanted.iter().zip(&segments).all(|(mine, theirs)| {
+                match (param(mine), param(theirs)) {
+                    (Some(name), None) => {
+                        literals.push((name, (*theirs).to_owned()));
+                        true
+                    }
+                    (Some(_), Some(_)) => true,
+                    (None, _) => mine == theirs,
+                }
+            });
+            if same_route {
+                found.extend(literals);
+            }
+        }
+        found.sort();
+        found.dedup();
+        found
+    }
+
     pub fn operation(&self, method: &Method, path: &str) -> Result<Operation, Error> {
         let name = format!("{method} {path}");
         let bad = |what: &str| Error::Contract(format!("{name}: {what}"));

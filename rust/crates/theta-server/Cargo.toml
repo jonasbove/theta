@@ -11,7 +11,7 @@ publish.workspace = true
 aes-gcm = "0.10"
 axum = { version = "0.8", default-features = false, features = ["json"] }
 base64 = "0.22"
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
 fancy-regex = "0.16"
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
 hkdf = "0.12"
@@ -24,7 +24,7 @@ reqwest = { version = "0.12.4", default-features = false, features = ["rustls-tl
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = "0.10"
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "derive"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "derive", "json"] }
 thiserror = "2"
 tokio = { version = "1", features = ["fs", "rt", "sync", "time"] }
 zeroize = "1"

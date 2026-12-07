@@ -29,7 +29,7 @@
 //! not an arm of it.
 
 use crate::db::ViewerTx;
-use crate::groups::{GroupAccess, MembershipStatus, load_access, parse_group_ref};
+use crate::groups::{self, Rule};
 use crate::paging::{Cursors, Position, keep_page, limit_of, ok_page, rows_to_fetch};
 use crate::problem::Problem;
 use crate::request::Caller;
@@ -118,34 +118,6 @@ async fn list_rules_page(
     Ok((rows, has_more, last))
 }
 
-/// `canAdminister(access)`: an effective admin. The viewer's own row must be
-/// active AND an admin's; the role inherited from a group above counts
-/// whatever their own row here says.
-///
-/// The access row of `groups.rs` does not carry the viewer's role yet (the
-/// group shell, #7, brings the whole capability set), so the one column this
-/// needs is read here, in the guard's transaction like the row itself.
-async fn viewer_administers(tx: &mut ViewerTx, access: &GroupAccess) -> Result<bool, Error> {
-    if access.viewer_parent_admin {
-        return Ok(true);
-    }
-    let Some(viewer) = tx.viewer() else {
-        return Ok(false);
-    };
-    if access.status != Some(MembershipStatus::Active) {
-        return Ok(false);
-    }
-    let admin: Option<bool> = sqlx::query_scalar(
-        "SELECT memberships.role = 'admin' FROM memberships
-          WHERE memberships.group_id = $1 AND memberships.user_id = $2",
-    )
-    .bind(access.group_id)
-    .bind(viewer)
-    .fetch_optional(tx.conn())
-    .await?;
-    Ok(admin == Some(true))
-}
-
 /// The whole operation. `raw_ref` is the DECODED `{ref}` path segment;
 /// `limit` and `cursor` are the query parameters as the request wrote them,
 /// already through the operation's query schema.
@@ -161,16 +133,11 @@ pub async fn get_rules(
     let locale = caller.locale;
     let refuse = |problem: Problem| problem.into_response(locale, &request_id);
 
-    let Some(group) = parse_group_ref(raw_ref) else {
+    let Some(access) = groups::open(&state.pool, viewer, raw_ref, Rule::Exists).await? else {
         return Ok(refuse(Problem::NotFound));
     };
-    let mut tx = ViewerTx::begin(&state.pool, viewer).await?;
-    let Some(access) = load_access(&mut tx, &group).await? else {
-        tx.commit().await?;
-        return Ok(refuse(Problem::NotFound));
-    };
-    let administers = viewer_administers(&mut tx, &access).await?;
-    tx.commit().await?;
+    // `canAdminister(access)`, the rule `PATCH /groups/{ref}` asks.
+    let administers = access.can_administer();
 
     let limit = limit_of(limit);
     let cursors = Cursors::of(&state.keys, &["groupRules".into(), access.group_id.into()]);
