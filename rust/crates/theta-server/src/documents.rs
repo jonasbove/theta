@@ -12,7 +12,7 @@
 //! The guard decides the status code; the predicate and RLS decide the rows.
 
 use crate::db::ViewerTx;
-use crate::groups::{load_access, parse_group_ref};
+use crate::groups::{group_visible, load_access, parse_group_ref};
 use crate::http::cookie;
 use crate::locale::{LOCALE_COOKIE, request_locale};
 use crate::problem::{Problem, new_request_id, ok};
@@ -34,34 +34,28 @@ pub struct DocumentFolder {
     pub document_count: i32,
 }
 
-/// `groupVisible(document_folders.group_id, viewer)` inline: public and
-/// admitted by the audience, or an effective member.
-const LIST_FOLDERS: &str = r#"
+/// The list carries the content predicate (`groupVisible`) in its own WHERE
+/// clause: `$1` the viewer, `$2` the group, `$3` the cap.
+fn list_folders_sql() -> String {
+    format!(
+        r#"
     SELECT document_folders.id AS id,
            document_folders.name AS name,
            count(documents.id)::int AS document_count
       FROM document_folders
       LEFT JOIN documents ON document_folders.id = documents.folder_id
      WHERE document_folders.group_id = $2
-       AND (EXISTS (
-              SELECT 1 FROM groups g
-               WHERE g.id = document_folders.group_id
-                 AND g.deleted_at IS NULL
-                 AND g.privacy_level = 'public_group'
-                 AND (g.parent_id IS NULL OR g.audience = 'open'
-                      OR ($1::bigint IS NOT NULL AND app_user_in_group(g.parent_id, $1::bigint))))
-            OR ($1::bigint IS NOT NULL AND EXISTS (
-              SELECT 1 FROM effective_memberships em
-               WHERE em.group_id = document_folders.group_id
-                 AND em.user_id = $1::bigint
-                 AND em.is_content_visible)))
+       AND {visible}
      GROUP BY document_folders.id, document_folders.name
      ORDER BY lower(btrim(document_folders.name))
-     LIMIT $3"#;
+     LIMIT $3"#,
+        visible = group_visible("document_folders.group_id")
+    )
+}
 
 pub async fn list_folders(tx: &mut ViewerTx, group_id: i64) -> Result<Vec<DocumentFolder>, Error> {
     let viewer = tx.viewer();
-    Ok(sqlx::query_as(LIST_FOLDERS)
+    Ok(sqlx::query_as(&list_folders_sql())
         .bind(viewer)
         .bind(group_id)
         .bind(MAX_FOLDERS)
