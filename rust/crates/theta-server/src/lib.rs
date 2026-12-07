@@ -22,6 +22,7 @@ pub mod locale;
 pub mod messages;
 pub mod notification_catalogue;
 pub mod openapi;
+pub mod paging;
 pub mod problem;
 pub mod session;
 pub mod wired;

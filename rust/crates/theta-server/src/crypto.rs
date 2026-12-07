@@ -7,6 +7,11 @@
 //! info string `theta:<purpose>:v1`. Fastify wrote the rows this crate reads,
 //! so every byte of that has to match; `tests::golden_vectors` pins it against
 //! values computed by the original.
+//!
+//! Every key in the ring VERIFIES; new values are made under the ACTIVE key
+//! id (`THETA_ACTIVE_KEY_ID`, `k1` unless set). A cursor carries no key id,
+//! so its key (`purposeKey("cursor", activeKeyId())` in
+//! `backend/src/http/cursor.ts`) is the active one's only.
 
 use base64::Engine;
 use hkdf::Hkdf;
@@ -15,10 +20,15 @@ use sha2::Sha256;
 use std::collections::HashMap;
 
 pub struct KeyRing {
-    /// kid -> the derived `token-hash` key (the only purpose ported so far).
+    /// kid -> the derived `token-hash` key.
     token_hash: HashMap<String, [u8; 32]>,
+    /// The `cursor` key of the active key id.
+    cursor: [u8; 32],
     masters: Vec<[u8; 32]>,
 }
+
+/// `THETA_ACTIVE_KEY_ID`'s default.
+pub const DEFAULT_ACTIVE_KEY_ID: &str = "k1";
 
 /// `KEY_ID_PATTERN`: `/^k[0-9]+$/`.
 fn is_key_id(kid: &str) -> bool {
@@ -37,12 +47,11 @@ fn purpose_key(master: &[u8; 32], purpose: &str) -> [u8; 32] {
 }
 
 impl KeyRing {
-    /// `parseMasterKeys`: `kid:base64,kid:base64`, each key 32 bytes.
-    pub fn parse(raw: &str) -> Result<Self, String> {
-        let mut ring = Self {
-            token_hash: HashMap::new(),
-            masters: Vec::new(),
-        };
+    /// `parseMasterKeys`: `kid:base64,kid:base64`, each key 32 bytes; and
+    /// `active`, the key id new values are made under, which must be in it.
+    pub fn parse(raw: &str, active: &str) -> Result<Self, String> {
+        let mut ring = Self::empty();
+        let mut active_master = None;
         for (index, entry) in raw
             .split(',')
             .map(str::trim)
@@ -70,20 +79,35 @@ impl KeyRing {
                 )
             })?;
             ring.insert(kid, master);
+            if kid == active {
+                active_master = Some(master);
+            }
         }
         if ring.token_hash.is_empty() {
             return Err("THETA_MASTER_KEYS is empty".into());
         }
+        let Some(active_master) = active_master else {
+            return Err(format!(
+                "THETA_ACTIVE_KEY_ID={active} is not in THETA_MASTER_KEYS"
+            ));
+        };
+        ring.cursor = purpose_key(&active_master, "cursor");
         Ok(ring)
+    }
+
+    fn empty() -> Self {
+        Self {
+            token_hash: HashMap::new(),
+            cursor: [0; 32],
+            masters: Vec::new(),
+        }
     }
 
     /// The ring a fresh checkout boots on: `k1` = the published dev key.
     pub fn dev(master: &[u8; 32]) -> Self {
-        let mut ring = Self {
-            token_hash: HashMap::new(),
-            masters: Vec::new(),
-        };
-        ring.insert("k1", *master);
+        let mut ring = Self::empty();
+        ring.insert(DEFAULT_ACTIVE_KEY_ID, *master);
+        ring.cursor = purpose_key(master, "cursor");
         ring
     }
 
@@ -95,6 +119,11 @@ impl KeyRing {
 
     pub fn contains_key(&self, master: &[u8; 32]) -> bool {
         self.masters.contains(master)
+    }
+
+    /// What a cursor is signed and fingerprinted with (`paging.rs`).
+    pub(crate) fn cursor_key(&self) -> &[u8; 32] {
+        &self.cursor
     }
 
     /// `hashToken`: what a `sessions.token_hash` lookup matches on, or `None`
@@ -123,6 +152,7 @@ impl KeyRing {
 
 #[cfg(test)]
 mod tests {
+    #![allow(clippy::unwrap_used)]
     use super::*;
 
     fn dev() -> KeyRing {
@@ -165,14 +195,36 @@ mod tests {
     fn parses_the_env_format() {
         let b64 =
             base64::engine::general_purpose::STANDARD.encode(b"dev-insecure-master-key-00000000");
-        let ring = KeyRing::parse(&format!(" k1:{b64} , k2:{b64}")).map_err(|e| e.to_string());
-        assert!(ring.is_ok());
-        assert!(KeyRing::parse("").is_err());
-        assert!(KeyRing::parse("x1:AAAA").is_err());
-        assert!(KeyRing::parse("k1:AAAA").is_err(), "not 32 bytes");
+        let both = format!(" k1:{b64} , k2:{b64}");
+        assert!(KeyRing::parse(&both, "k1").is_ok());
+        assert!(KeyRing::parse(&both, "k2").is_ok());
         assert!(
-            KeyRing::parse(&format!("k1:{b64},k1:{b64}")).is_err(),
+            KeyRing::parse(&both, "k3").is_err_and(|e| e.contains("THETA_ACTIVE_KEY_ID=k3")),
+            "the active key id is not in the ring"
+        );
+        assert!(KeyRing::parse("", "k1").is_err());
+        assert!(KeyRing::parse("x1:AAAA", "k1").is_err());
+        assert!(KeyRing::parse("k1:AAAA", "k1").is_err(), "not 32 bytes");
+        assert!(
+            KeyRing::parse(&format!("k1:{b64},k1:{b64}"), "k1").is_err(),
             "twice"
         );
+    }
+
+    /// The cursor key is the ACTIVE key id's, whichever comes first in the
+    /// ring. (What it signs is pinned against the original in
+    /// `tests/paging.rs`.)
+    #[test]
+    fn the_cursor_key_is_the_active_key_ids() {
+        let b64 = |key: &[u8; 32]| base64::engine::general_purpose::STANDARD.encode(key);
+        let (one, two) = (
+            b"dev-insecure-master-key-00000000",
+            b"another-master-key-for-vectors-2",
+        );
+        let ring = format!("k1:{},k2:{}", b64(one), b64(two));
+        let under = |active: &str| *KeyRing::parse(&ring, active).unwrap().cursor_key();
+        assert_eq!(under("k1"), *KeyRing::dev(one).cursor_key());
+        assert_eq!(under("k2"), *KeyRing::dev(two).cursor_key());
+        assert_ne!(under("k1"), under("k2"));
     }
 }
