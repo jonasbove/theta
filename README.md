@@ -1,3 +1,6 @@
+<!-- Fork-only: notice that this is a modified Rust fork (AGPL-3.0 §5a). -->
+<a href="rust/docs/rust-port.md"><img src="rust/docs/assets/fork-banner.svg" alt="🦀 Rust fork of Theta. The backend is being ported to Rust and the frontend to egui, piece by piece, with parity proven by replay. Modified from osogdata/theta under the AGPL-3.0; not affiliated with Os &amp; Data." width="100%"></a>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png">
   <img src=".github/assets/banner-light.png" alt="Theta" width="100%">
