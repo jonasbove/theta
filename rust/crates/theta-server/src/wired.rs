@@ -13,6 +13,14 @@
 //!     walks this table and fails for an operation without cases for every
 //!     status it has to prove.
 //!
+//! Where the rules come from in the original: `defineRoute` validates the
+//! query with the route's schema, or a strict empty object when it has none
+//! (`NO_QUERY` in `backend/src/http/define-route.ts`), and the params with
+//! theirs; both schemas are what the document publishes. The rules for every
+//! route are find-my-way's (`maxParamLength`, its decoding), the legacy-id
+//! shim's (`backend/src/http/legacy-ids.ts`) and CORS's
+//! (`backend/src/server.ts`).
+//!
 //! The front door still has to be told which paths to route here
 //! (`rust-anything app wire`, which writes `rust/app/rust-anything.json` and
 //! `units/mod.rs`); a test in `rust/app` fails when that list and this table
@@ -65,9 +73,10 @@ pub struct Call<'a> {
 }
 
 impl Call<'_> {
-    /// A path parameter. Always present for a name the operation declares:
-    /// the table does not build unless the route's `{names}` are the
-    /// document's.
+    /// A path parameter the operation declares; the table does not build
+    /// unless the route's `{names}` are the document's. Empty for any other
+    /// name, which no accepted value is: a handler that asks for a name its
+    /// operation does not have sees no match, not somebody else's value.
     pub fn path(&self, name: &str) -> &str {
         self.path.get(name).map(String::as_str).unwrap_or_default()
     }
@@ -97,8 +106,9 @@ impl Table {
     }
 
     /// Refuses a declaration the document does not back: an operation that is
-    /// not in it, one declared twice, or a path parameter whose schema this
-    /// port cannot evaluate (the route could then never answer).
+    /// not in it, one declared twice, or a path parameter or REQUIRED query
+    /// parameter whose schema this port cannot evaluate (the route could
+    /// then never answer).
     pub fn new(doc: &Document, wired: &[Wired]) -> Result<Self, Error> {
         let prefix = doc.prefix()?;
         let mut routes: Vec<Route> = Vec::new();
@@ -125,9 +135,14 @@ impl Table {
                     "{name}: the path names {in_path:?}, the document declares {in_doc:?}"
                 )));
             }
-            if let Some(param) = operation.path_params.iter().find(|p| !p.is_read()) {
+            let always_refused = operation
+                .path_params
+                .iter()
+                .chain(operation.query_params.iter().filter(|p| p.required))
+                .find(|p| !p.is_read());
+            if let Some(param) = always_refused {
                 return Err(Error::Contract(format!(
-                    "{name}: the schema of path parameter {} uses a keyword `openapi.rs` does not evaluate",
+                    "{name}: the schema of parameter {} uses a keyword `openapi.rs` does not evaluate",
                     param.name
                 )));
             }
@@ -355,6 +370,8 @@ mod tests {
         assert!(refused(twice).contains("declared twice"));
         // {"type":"string","pattern":"^[1-9][0-9]{0,14}$"}
         assert!(refused(declare(Method::GET, "/news/{id}/image")).contains("does not evaluate"));
+        // a required query parameter with a `pattern`
+        assert!(refused(declare(Method::GET, "/conversations/with")).contains("does not evaluate"));
     }
 
     #[test]

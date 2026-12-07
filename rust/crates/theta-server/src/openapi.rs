@@ -67,6 +67,11 @@ impl Visibility {
     /// viewer may not read is the same 404 as a missing one, and a bad URL
     /// signature is a 404 from the handler.
     ///
+    /// The READ denials only. A write is also refused with 403 by the
+    /// verification write gate and by its handler (`group-scope.ts`); neither
+    /// is in the declaration, so the first slice that wires a write adds them
+    /// here before its contract cases can count.
+    ///
     /// Every operation documents the same eleven error statuses, so "the
     /// statuses it documents" cannot say which of them a visibility test owes
     /// a case for; this can.
@@ -145,6 +150,11 @@ impl Param {
     }
 }
 
+/// A method as the document keys it under a path.
+fn key(method: &Method) -> String {
+    method.as_str().to_ascii_lowercase()
+}
+
 impl Document {
     pub fn committed() -> Result<Self, Error> {
         Self::parse(COMMITTED)
@@ -182,14 +192,14 @@ impl Document {
                 .replace('/', "~1")
                 .replace('{', "%7B")
                 .replace('}', "%7D"),
-            method.as_str().to_ascii_lowercase()
+            key(method)
         )
     }
 
     pub fn operation(&self, method: &Method, path: &str) -> Result<Operation, Error> {
         let name = format!("{method} {path}");
         let bad = |what: &str| Error::Contract(format!("{name}: {what}"));
-        let node = &self.root["paths"][path][method.as_str().to_ascii_lowercase()];
+        let node = &self.root["paths"][path][key(method)];
         if !node.is_object() {
             return Err(bad("not an operation of the OpenAPI document"));
         }
@@ -306,7 +316,7 @@ impl Schema {
 }
 
 impl Operation {
-    /// `GET /groups/{ref}/documents/folders`: how the ledger names it.
+    /// `GET /groups/{ref}/documents/folders`: how its parity row names it.
     pub fn name(&self) -> String {
         format!("{} {}", self.method, self.path)
     }
@@ -338,8 +348,8 @@ impl Operation {
             "{}/responses/{status}/content/application~1json/schema",
             Document::pointer(&self.method, &self.path)
         );
-        doc.root["paths"][&self.path][self.method.as_str().to_ascii_lowercase()]["responses"]
-            [status.to_string()]["content"]["application/json"]["schema"]
+        doc.root["paths"][&self.path][key(&self.method)]["responses"][status.to_string()]["content"]
+            ["application/json"]["schema"]
             .is_object()
             .then_some(pointer)
     }

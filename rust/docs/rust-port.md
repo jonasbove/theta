@@ -174,7 +174,7 @@ spec whose blockers are all closed.
    command while the two disagree
    (`rust-anything app wire . theta-server --skip-gate --no-check --route '/api/v1/…'`,
    without a method). No fallback rule is written per route. Replay: 100%
-   passed, lower fallback rate, and the route under "Wired routes" in
+   passed, lower fallback rate, and the route under "Routes on wired paths" in
    `replay-routes.md`.
 4. Add the operation's cases to `contract_cases`; the contract test fails for
    a wired operation until they answer every status it has to prove.

@@ -14,7 +14,13 @@ use theta_server::wired::Table;
 
 use crate::original::{self, Original};
 
-static PORT: OnceLock<(AppState, Table, Original)> = OnceLock::new();
+struct Port {
+    state: AppState,
+    wired: Table,
+    original: Original,
+}
+
+static PORT: OnceLock<Port> = OnceLock::new();
 
 /// Connect the Rust side. A configuration the port refuses (no database URL,
 /// a role that bypasses row-level security, the dev key ring outside local
@@ -22,29 +28,33 @@ static PORT: OnceLock<(AppState, Table, Original)> = OnceLock::new();
 /// front door here, loudly, instead of leaving every wired route to fall back
 /// without anybody noticing.
 pub async fn init(original: Original) {
-    let (state, table) = match (AppState::from_env().await, Table::committed()) {
-        (Ok(state), Ok(table)) => (state, table),
+    let (state, wired) = match (AppState::from_env().await, Table::committed()) {
+        (Ok(state), Ok(wired)) => (state, wired),
         (Err(error), _) | (_, Err(error)) => {
             eprintln!("front door: the Rust backend cannot start: {error}");
             original.stop();
             std::process::exit(78); // EX_CONFIG
         }
     };
-    let _ = PORT.set((state, table, original));
+    let _ = PORT.set(Port {
+        state,
+        wired,
+        original,
+    });
 }
 
-fn port() -> &'static (AppState, Table, Original) {
+fn port() -> &'static Port {
     PORT.get()
         .expect("port::init runs before the listener is bound")
 }
 
 pub fn state() -> &'static AppState {
-    &port().0
+    &port().state
 }
 
 /// The wired routes, joined with the OpenAPI document at startup.
 pub fn wired() -> &'static Table {
-    &port().1
+    &port().wired
 }
 
 /// Hand a request a wired route could not answer to the original. Counted as
@@ -55,6 +65,6 @@ pub async fn to_original(why: &str, req: Request) -> Response {
         req.method(),
         req.uri().path()
     );
-    let original = port().2.clone();
+    let original = port().original.clone();
     original::proxy(State(original), req).await
 }

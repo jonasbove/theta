@@ -22,11 +22,11 @@ use crate::port;
 /// matched against the declaration: axum adds an `Allow` header to a method
 /// router's fallback, which the original does not send.
 pub async fn handle(route: &str, params: HashMap<String, String>, req: Request) -> Response {
-    let Some(wired) = port::wired().route(req.method(), route) else {
+    let Some(declared) = port::wired().route(req.method(), route) else {
         return port::to_original("no wired operation for this method", req).await;
     };
-    let answer = match wired.accept(req.uri(), &params, req.headers()) {
-        Ok(call) => wired.answer(port::state(), &call).await,
+    let answer = match declared.accept(req.uri(), &params, req.headers()) {
+        Ok(call) => declared.answer(port::state(), &call).await,
         Err(why) => return port::to_original(why, req).await,
     };
     match answer {

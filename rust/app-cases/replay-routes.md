@@ -6,7 +6,10 @@ The READS recording (`rust/app-cases`) through the front door: 936 cases,
 33 answered by Rust, 903 passed to the original (the fallbacks).
 A route is a path of `backend/openapi.json` and the method of the request.
 
-## Wired routes
+## Routes on wired paths
+
+The front door hands every method on a wired path to Rust. The wired routes are the
+methods declared in `theta-server/src/wired.rs`; any other method on the path falls back.
 
 | Route | Cases | Answered by Rust | Fell back |
 | --- | ---: | ---: | ---: |
@@ -14,8 +17,9 @@ A route is a path of `backend/openapi.json` and the method of the request.
 | `HEAD /api/v1/groups/{ref}/documents/folders` (not an operation of the document) | 1 | 0 | 1 |
 | `OPTIONS /api/v1/groups/{ref}/documents/folders` (not an operation of the document) | 1 | 0 | 1 |
 
-A wired route falls back for a request the original answers before its handler
-runs, for a method that is not ported, and when the Rust handler fails. The cases:
+A request on a wired path falls back when the original answers it before its
+handler runs, when its method is not declared, and when the Rust handler fails.
+The cases:
 
 - `s06-folders-missing-group` (`GET /api/v1/groups/{ref}/documents/folders`)
 - `s08-folders-ref-zero` (`GET /api/v1/groups/{ref}/documents/folders`)
@@ -25,7 +29,7 @@ runs, for a method that is not ported, and when the Rust handler fails. The case
 - `s17-folders-head` (`HEAD /api/v1/groups/{ref}/documents/folders`)
 - `s24-folders-options` (`OPTIONS /api/v1/groups/{ref}/documents/folders`)
 
-## Routes that are not wired
+## Routes on paths that are not wired
 
 Every case fell back: 892 cases over 113 routes.
 

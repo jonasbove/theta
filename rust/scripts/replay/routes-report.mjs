@@ -48,13 +48,19 @@ const templates = Object.keys(openapi.paths).map((path) => ({
 const literals = (t) => t.segments.filter((s) => !s.startsWith("{")).length;
 
 /** The document path a request path is an instance of; the most literal one wins. */
-function templateOf(path) {
+function templateOf(method, path) {
   const segments = path.split("/");
   let best;
   for (const t of templates) {
     if (t.segments.length !== segments.length) continue;
     const fits = t.segments.every((s, i) => (s.startsWith("{") ? segments[i] !== "" : s === segments[i]));
-    if (fits && (!best || literals(t) > literals(best))) best = t;
+    if (!fits) continue;
+    // More literal segments first; between equals, the one that has the method.
+    const better =
+      !best ||
+      literals(t) > literals(best) ||
+      (literals(t) === literals(best) && t.methods.includes(method) && !best.methods.includes(method));
+    if (better) best = t;
   }
   return best;
 }
@@ -64,7 +70,10 @@ const wired = new Set(JSON.parse(read("rust/app/rust-anything.json")).units.flat
 
 /** `key = "value"` or `key = 'value'` in the `[request]` table of a case file. */
 function requestField(toml, key) {
-  const table = toml.slice(toml.indexOf("[request]"));
+  // The table ends where the next one begins (`[request.headers]`).
+  const start = toml.indexOf("[request]\n");
+  const end = toml.indexOf("\n[", start + 1);
+  const table = toml.slice(start, end === -1 ? undefined : end);
   const found = table.match(new RegExp(`^${key} = (?:("(?:[^"\\\\]|\\\\.)*")|'([^']*)')$`, "m"));
   if (!found) throw new Error(`no request ${key}`);
   return found[1] ? JSON.parse(found[1]) : found[2];
@@ -80,7 +89,7 @@ for (const name of names) {
   const toml = read(`${casesDir}/http/${name}.toml`);
   const method = requestField(toml, "method");
   const path = requestField(toml, "path").split("?")[0];
-  const template = templateOf(path);
+  const template = templateOf(method, path);
   const kind = !template ? "unknown" : wired.has(`${prefix}${template.path}`) ? "wired" : "unwired";
   const operation = template && template.methods.includes(method);
   const label = template ? `${method} ${prefix}${template.path}` : `${method} ${path}`;
@@ -111,10 +120,13 @@ out.push(
   `${replay.total - replay.fallback.cases} answered by Rust, ${replay.fallback.cases} passed to the original (the fallbacks).`,
   "A route is a path of `backend/openapi.json` and the method of the request.",
   "",
-  "## Wired routes",
+  "## Routes on wired paths",
+  "",
+  "The front door hands every method on a wired path to Rust. The wired routes are the",
+  "methods declared in `theta-server/src/wired.rs`; any other method on the path falls back.",
   "",
 );
-if (of("wired").length === 0) out.push("No recorded request is for a wired route.", "");
+if (of("wired").length === 0) out.push("No recorded request is for a wired path.", "");
 else {
   out.push("| Route | Cases | Answered by Rust | Fell back |", "| --- | ---: | ---: | ---: |");
   for (const r of of("wired")) {
@@ -123,8 +135,9 @@ else {
   }
   out.push(
     "",
-    "A wired route falls back for a request the original answers before its handler",
-    "runs, for a method that is not ported, and when the Rust handler fails. The cases:",
+    "A request on a wired path falls back when the original answers it before its",
+    "handler runs, when its method is not declared, and when the Rust handler fails.",
+    "The cases:",
     "",
   );
   for (const r of of("wired")) for (const name of r.original) out.push(`- ${code(name)} (${code(r.label)})`);
@@ -132,7 +145,7 @@ else {
   out.push("");
 }
 out.push(
-  "## Routes that are not wired",
+  "## Routes on paths that are not wired",
   "",
   `Every case fell back: ${count(of("unwired"), "original")} cases over ${of("unwired").length} routes.`,
   "",
@@ -151,9 +164,10 @@ out.push("");
 console.log(`Passed: ${replay.passed}/${replay.total}`);
 console.log(
   `Fallback: ${replay.fallback.cases}/${replay.total} cases answered by the original; ` +
-    `${count(of("wired"), "rust")} answered by Rust over ${of("wired").filter((r) => r.rust.length).length} wired routes`,
+    `${count(of("wired"), "rust")} answered by Rust, on ${of("wired").filter((r) => r.rust.length).length} route(s)`,
 );
-for (const failure of replay.failures ?? []) console.log(`FAILED: ${failure.name ?? JSON.stringify(failure).slice(0, 200)}`);
+if (replay.passed !== replay.total)
+    console.log(`FAILED: ${replay.total - replay.passed} cases; the diff of each is in ${casesDir}/replay-report.md`);
 if (problems.length) {
   for (const problem of problems) console.error(`routes-report: ${problem}`);
   process.exit(1);

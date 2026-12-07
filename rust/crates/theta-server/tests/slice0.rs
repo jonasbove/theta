@@ -679,6 +679,10 @@ async fn responses_match_the_openapi_contract() {
             let response = route.answer(&w.state, &call).await.unwrap();
             let status = response.status().as_u16();
             let body = to_bytes(response.into_body(), 1 << 20).await.unwrap();
+            // A case says what it is there to prove: a 404 that was meant
+            // to be a 200 (or a missing group standing in for a denied one)
+            // must not count.
+            assert_eq!(status, case.expect, "{label}");
             assert!(
                 operation.documented.contains(&status),
                 "{label}: status {status} is not in the contract"
@@ -707,8 +711,9 @@ async fn responses_match_the_openapi_contract() {
     }
 
     // And a body off the contract is refused.
-    let folders = table.routes()[0].operation();
-    assert_eq!(folders.name(), "GET /groups/{ref}/documents/folders");
+    let folders = doc
+        .operation(&axum::http::Method::GET, "/groups/{ref}/documents/folders")
+        .unwrap();
     let ok = validator(folders.response_schema_ref(&doc, 200).unwrap());
     let wrong =
         serde_json::json!({"data": [{"id": "1", "name": "x"}], "meta": {"requestId": "req_x"}});
@@ -724,19 +729,28 @@ struct ContractCase {
     label: String,
     headers: HeaderMap,
     path: Vec<(&'static str, String)>,
+    /// The status this case exists to prove.
+    expect: u16,
 }
 
-/// The cases of each wired operation, by the name the ledger gives it. An
+/// The cases of each wired operation, by the name of its parity row. An
 /// operation without an arm has no cases, and the contract test fails for it.
 async fn contract_cases(w: &World, operation: &str) -> Vec<ContractCase> {
     match operation {
         "GET /groups/{ref}/documents/folders" => {
+            // Each group with who may read its content (the module comment
+            // has the memberships). Every 404 here is a DENIAL of a group
+            // that exists: karin is platform staff and still gets 404 where
+            // she is not a member.
             let mut cases = Vec::new();
-            for group in [
-                "Haveklubben Østerbro",
-                "Digitale frivillige",
-                "Planlægning af sommerfesten",
-                "Bestyrelsen",
+            for (group, readers) in [
+                (
+                    "Haveklubben Østerbro",
+                    &["anonymous", "mette", "ole", "karin"][..],
+                ),
+                ("Digitale frivillige", &["mette", "karin"]),
+                ("Planlægning af sommerfesten", &["mette", "karin"]),
+                ("Bestyrelsen", &["mette"]),
             ] {
                 let id = w.group(group).await.to_string();
                 for (who, headers) in [
@@ -749,6 +763,7 @@ async fn contract_cases(w: &World, operation: &str) -> Vec<ContractCase> {
                         label: format!("{group} as {who}"),
                         headers,
                         path: vec![("ref", id.clone())],
+                        expect: if readers.contains(&who) { 200 } else { 404 },
                     });
                 }
             }
