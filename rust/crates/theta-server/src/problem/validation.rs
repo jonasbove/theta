@@ -7,7 +7,7 @@
 //! The original's schemas are Zod's and Rust has no Zod: whatever validates a
 //! request here says what is wrong as an [`Issue`], and this module says it
 //! in the words the original would. A sentence the schema wrote itself
-//! (`.min(1, "…")`) is given with [`FieldIssue::message`] and is sent as it
+//! (`.min(1, "…")`) is given with [`FieldIssue::with_message`] and is sent as it
 //! is.
 
 use super::{Problem, ProblemDetail, ProblemField};
@@ -540,7 +540,7 @@ impl FieldIssue {
 
     /// The schema's own sentence, sent instead of Zod's.
     #[must_use]
-    pub fn message(mut self, message: impl Localized + 'static) -> Self {
+    pub fn with_message(mut self, message: impl Localized + 'static) -> Self {
         self.message = Some(Box::new(message));
         self
     }
@@ -605,18 +605,18 @@ impl ProblemDetail {
             .collect();
         match (part, unknown_keys) {
             (Part::Querystring, Some(named)) => {
-                let detail = Problem::UnknownParameter.detail().fields(fields);
+                let detail = Problem::UnknownParameter.detail().with_fields(fields);
                 match named {
                     // A 400 that does not say which parameter is a 400
                     // nobody can act on.
-                    Some(named) => detail.message(named),
+                    Some(named) => detail.with_message(named),
                     None => detail,
                 }
             }
             (Part::Params | Part::Querystring | Part::Headers, _) => {
-                Problem::BadRequest.detail().fields(fields)
+                Problem::BadRequest.detail().with_fields(fields)
             }
-            (Part::Body, _) => Problem::ValidationFailed.detail().fields(fields),
+            (Part::Body, _) => Problem::ValidationFailed.detail().with_fields(fields),
         }
     }
 }

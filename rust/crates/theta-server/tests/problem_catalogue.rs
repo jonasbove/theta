@@ -156,7 +156,7 @@ fn field_issue(raw: &Value, by_hand: bool) -> FieldIssue {
         FieldIssue::in_request(&path, issue(raw))
     };
     match raw["text"].as_str() {
-        Some(own) => field.message(own.to_owned()),
+        Some(own) => field.with_message(own.to_owned()),
         None => field,
     }
 }
@@ -179,10 +179,10 @@ fn legacy_error(recipe: &Value) -> LegacyError {
     let code = LegacyCode::from_code(recipe["code"].as_str().unwrap()).unwrap();
     let mut error = LegacyError::new(code);
     for message in recipe["messages"].as_array().unwrap() {
-        error = error.message(text(message));
+        error = error.with_message(text(message));
     }
     match recipe["retryAfterSeconds"].as_f64() {
-        Some(seconds) => error.retry_after_seconds(seconds),
+        Some(seconds) => error.with_retry_after_seconds(seconds),
         None => error,
     }
 }
@@ -196,20 +196,20 @@ fn problem(raise: &Value) -> ProblemDetail {
                 .unwrap_or_else(|| panic!("Rust has no problem `{}`", recipe["code"]));
             let mut detail = code.detail();
             if let Some(status) = recipe["status"].as_u64() {
-                detail = detail.status(StatusCode::from_u16(status as u16).unwrap());
+                detail = detail.with_status(StatusCode::from_u16(status as u16).unwrap());
             }
             if let Some(message) = recipe["message"].as_str() {
-                detail = detail.message(message.to_owned());
+                detail = detail.with_message(message.to_owned());
             }
             if let Some(fields) = recipe["fields"].as_array() {
-                detail = detail.fields(
+                detail = detail.with_fields(
                     fields
                         .iter()
                         .map(|f| {
                             let code = Problem::from_code(f["code"].as_str().unwrap()).unwrap();
                             let field = ProblemField::new(text(&f["path"]), code);
                             match f["message"].as_str() {
-                                Some(message) => field.message(message.to_owned()),
+                                Some(message) => field.with_message(message.to_owned()),
                                 None => field,
                             }
                         })
@@ -217,10 +217,10 @@ fn problem(raise: &Value) -> ProblemDetail {
                 );
             }
             if let Some(seconds) = recipe["retryAfter"].as_u64() {
-                detail = detail.retry_after(seconds);
+                detail = detail.with_retry_after(seconds);
             }
             if let Some(provider) = recipe.get("provider") {
-                detail = detail.provider(ProblemProvider {
+                detail = detail.with_provider(ProblemProvider {
                     slug: text(&provider["slug"]),
                     name: text(&provider["name"]),
                     verify_label: text(&provider["verifyLabel"]),
@@ -228,13 +228,13 @@ fn problem(raise: &Value) -> ProblemDetail {
                 });
             }
             if let Some(takeover) = recipe.get("takeover") {
-                detail = detail.takeover(ProblemTakeover {
+                detail = detail.with_takeover(ProblemTakeover {
                     masked_email: text(&takeover["maskedEmail"]),
                     token: text(&takeover["token"]),
                 });
             }
             if let Some(call_id) = recipe["callId"].as_i64() {
-                detail = detail.call_id(call_id);
+                detail = detail.with_call_id(call_id);
             }
             detail
         }

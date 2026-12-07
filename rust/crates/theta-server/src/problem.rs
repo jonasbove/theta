@@ -18,7 +18,7 @@
 //! // What a call site may add: its own sentence, fields, a retry hint.
 //! let response = Problem::ValidationFailed
 //!     .detail()
-//!     .field(ProblemField::new("attachments.1.uploadId", Problem::NotOwned))
+//!     .with_field(ProblemField::new("attachments.1.uploadId", Problem::NotOwned))
 //!     .into_response(Locale::Da, "req_1");
 //! ```
 //!
@@ -353,7 +353,7 @@ impl ProblemField {
 
     /// The same, with a sentence of the call site's own.
     #[must_use]
-    pub fn message(mut self, message: impl Localized + 'static) -> Self {
+    pub fn with_message(mut self, message: impl Localized + 'static) -> Self {
         self.message = Some(Box::new(message));
         self
     }
@@ -378,13 +378,13 @@ impl ProblemDetail {
         self.code
     }
 
-    pub fn status_code(&self) -> StatusCode {
+    pub fn status(&self) -> StatusCode {
         self.status
     }
 
     /// Something more specific than the code's default sentence.
     #[must_use]
-    pub fn message(mut self, message: impl Localized + 'static) -> Self {
+    pub fn with_message(mut self, message: impl Localized + 'static) -> Self {
         self.message = Some(Box::new(message));
         self
     }
@@ -392,21 +392,21 @@ impl ProblemDetail {
     /// The status is a DEFAULT of the code: a call site may raise a code at
     /// another status, never invent a code.
     #[must_use]
-    pub fn status(mut self, status: StatusCode) -> Self {
+    pub fn with_status(mut self, status: StatusCode) -> Self {
         self.status = status;
         self
     }
 
     /// Adds one bad field. `fields` is `null` on the wire until one is added.
     #[must_use]
-    pub fn field(mut self, field: ProblemField) -> Self {
+    pub fn with_field(mut self, field: ProblemField) -> Self {
         self.fields.get_or_insert_default().push(field);
         self
     }
 
     /// Sets the bad fields. An empty list is `[]` on the wire, not `null`.
     #[must_use]
-    pub fn fields(mut self, fields: Vec<ProblemField>) -> Self {
+    pub fn with_fields(mut self, fields: Vec<ProblemField>) -> Self {
         self.fields = Some(fields);
         self
     }
@@ -414,28 +414,28 @@ impl ProblemDetail {
     /// Seconds until the caller may retry: `retryAfter` in the body and the
     /// `Retry-After` header (D19).
     #[must_use]
-    pub fn retry_after(mut self, seconds: u64) -> Self {
+    pub fn with_retry_after(mut self, seconds: u64) -> Self {
         self.retry_after = Some(seconds);
         self
     }
 
     /// `verificationRequired` only.
     #[must_use]
-    pub fn provider(mut self, provider: ProblemProvider) -> Self {
+    pub fn with_provider(mut self, provider: ProblemProvider) -> Self {
         self.provider = Some(provider);
         self
     }
 
     /// `cprAlreadyBound` from the MitID routes only.
     #[must_use]
-    pub fn takeover(mut self, takeover: ProblemTakeover) -> Self {
+    pub fn with_takeover(mut self, takeover: ProblemTakeover) -> Self {
         self.takeover = Some(takeover);
         self
     }
 
     /// `callInProgress` only: the conversation's live call.
     #[must_use]
-    pub fn call_id(mut self, call_id: i64) -> Self {
+    pub fn with_call_id(mut self, call_id: i64) -> Self {
         self.call_id = Some(call_id);
         self
     }
@@ -448,14 +448,14 @@ impl ProblemDetail {
         match constraint {
             Some("groups_max_depth") => Problem::GroupTooDeep
                 .detail()
-                .field(on_parent(Problem::GroupTooDeep)),
+                .with_field(on_parent(Problem::GroupTooDeep)),
             Some("groups_no_cycle") => Problem::GroupCycle
                 .detail()
-                .field(on_parent(Problem::GroupCycle)),
+                .with_field(on_parent(Problem::GroupCycle)),
             Some("memberships_parent_required") => Problem::ParentMembershipRequired.detail(),
             Some("groups_parent_live") => Problem::ValidationFailed
                 .detail()
-                .field(on_parent(Problem::NotFound)),
+                .with_field(on_parent(Problem::NotFound)),
             _ => Problem::ValidationFailed.detail(),
         }
     }
@@ -496,7 +496,7 @@ impl ProblemDetail {
     /// The original's handler also reads a `Retry-After` header already on
     /// the reply back into a 429 that carries no seconds. There is no reply
     /// to read here: whoever refuses says how long with
-    /// `retry_after_seconds`, or [`Self::retry_after`].
+    /// `retry_after_seconds`, or [`Self::with_retry_after`].
     pub fn from_status(
         status: StatusCode,
         message: Option<&str>,
@@ -508,14 +508,14 @@ impl ProblemDetail {
             StatusCode::TOO_MANY_REQUESTS => {
                 let detail = Problem::RateLimited.detail();
                 match retry_after_seconds.and_then(retry_after_seconds_of) {
-                    Some(seconds) => detail.retry_after(seconds),
+                    Some(seconds) => detail.with_retry_after(seconds),
                     None => detail,
                 }
             }
             _ if status.is_client_error() => {
-                let detail = Problem::BadRequest.detail().status(status);
+                let detail = Problem::BadRequest.detail().with_status(status);
                 match message.filter(|m| !m.is_empty()) {
-                    Some(message) => detail.message(message.to_owned()),
+                    Some(message) => detail.with_message(message.to_owned()),
                     None => detail,
                 }
             }

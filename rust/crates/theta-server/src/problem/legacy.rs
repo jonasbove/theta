@@ -184,7 +184,7 @@ pub struct LegacyError {
 
 impl LegacyError {
     /// The error the original's constructor for `code` builds (`notFound()`,
-    /// `forbidden()`, …). Without a [`Self::message`] it says the code's
+    /// `forbidden()`, …). Without a [`Self::with_message`] it says the code's
     /// fallback sentence.
     pub fn new(code: LegacyCode) -> Self {
         Self {
@@ -198,7 +198,7 @@ impl LegacyError {
 
     /// Adds a line. The first one replaces the fallback sentence.
     #[must_use]
-    pub fn message(mut self, message: impl Localized + 'static) -> Self {
+    pub fn with_message(mut self, message: impl Localized + 'static) -> Self {
         self.messages.push(Box::new(message));
         self
     }
@@ -206,7 +206,7 @@ impl LegacyError {
     /// The wait the rate limiter asks for, carried into a problem made from
     /// this error.
     #[must_use]
-    pub fn retry_after_seconds(mut self, seconds: f64) -> Self {
+    pub fn with_retry_after_seconds(mut self, seconds: f64) -> Self {
         self.retry_after_seconds = Some(seconds);
         self
     }
@@ -215,13 +215,13 @@ impl LegacyError {
         self.code
     }
 
-    pub fn status_code(&self) -> StatusCode {
+    pub fn status(&self) -> StatusCode {
         self.status
     }
 
     /// The not-found handler outside `/api/v1`: a path nothing answers.
     pub fn unknown_endpoint() -> Self {
-        Self::new(LegacyCode::NotFound).message(ErrorMessage::UnknownEndpoint)
+        Self::new(LegacyCode::NotFound).with_message(ErrorMessage::UnknownEndpoint)
     }
 
     /// The handler's last two arms, for an error that is only a status: a
@@ -234,7 +234,7 @@ impl LegacyError {
         let mut error = Self::new(LegacyCode::BadRequest);
         error.status = status;
         match message.filter(|m| !m.is_empty()) {
-            Some(message) => error.message(message.to_owned()),
+            Some(message) => error.with_message(message.to_owned()),
             None => error,
         }
     }
@@ -272,7 +272,7 @@ impl LegacyError {
         let mut error = Self::new(LegacyCode::Unprocessable);
         for issue in issues {
             let path = issue.path().to_owned();
-            error = error.message(FieldLine {
+            error = error.with_message(FieldLine {
                 path,
                 message: issue.into_message(),
             });
@@ -349,15 +349,15 @@ impl From<LegacyError> for ProblemDetail {
     fn from(error: LegacyError) -> Self {
         let detail = error.code.problem().detail();
         let detail = match error.retry_after_seconds.and_then(retry_after_seconds_of) {
-            Some(seconds) => detail.retry_after(seconds),
+            Some(seconds) => detail.with_retry_after(seconds),
             None => detail,
         };
         if error.messages.is_empty() {
             // The fallback is the LEGACY sentence for the code, not the
             // problem's: `rate_limited` says "For mange forsøg …".
-            detail.message(error.code.defaults().1)
+            detail.with_message(error.code.defaults().1)
         } else {
-            detail.message(Joined(error.messages))
+            detail.with_message(Joined(error.messages))
         }
     }
 }
