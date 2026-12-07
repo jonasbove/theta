@@ -34,24 +34,15 @@ impl Config {
                 .map_err(|_| Error::Config(format!("DATABASE_POOL_MAX={raw} is not a number")))?,
         };
 
+        // `THETA_ACTIVE_KEY_ID`: what new values are signed under. Read as
+        // written: an empty one is no key id, and is refused like any other
+        // that is not in the ring.
+        let active = env("THETA_ACTIVE_KEY_ID").unwrap_or_else(|| DEFAULT_ACTIVE_KEY_ID.into());
         let keys = match set("THETA_MASTER_KEYS") {
-            // `THETA_ACTIVE_KEY_ID`: what new values are signed under.
-            Some(raw) => KeyRing::parse(
-                &raw,
-                set("THETA_ACTIVE_KEY_ID")
-                    .as_deref()
-                    .unwrap_or(DEFAULT_ACTIVE_KEY_ID),
-            )
-            .map_err(Error::Config)?,
-            None => match set("THETA_ACTIVE_KEY_ID") {
-                Some(active) if active != DEFAULT_ACTIVE_KEY_ID => {
-                    return Err(Error::Config(format!(
-                        "THETA_ACTIVE_KEY_ID={active} is not in THETA_MASTER_KEYS"
-                    )));
-                }
-                _ => KeyRing::dev(DEV_MASTER_KEY),
-            },
-        };
+            Some(raw) => KeyRing::parse(&raw, &active),
+            None => KeyRing::dev_under(DEV_MASTER_KEY, &active),
+        }
+        .map_err(Error::Config)?;
         if keys.contains_key(DEV_MASTER_KEY) {
             // `assertDevKeysAllowed`: the published key is for a process that
             // says it is not production AND is only reachable from this machine.
@@ -156,6 +147,10 @@ mod tests {
             "the dev ring"
         );
         assert!(with(&[("THETA_ACTIVE_KEY_ID", "k2")]).is_err());
+        assert!(
+            with(&[("THETA_ACTIVE_KEY_ID", "")]).is_err(),
+            "empty is not a key id"
+        );
     }
 
     #[test]

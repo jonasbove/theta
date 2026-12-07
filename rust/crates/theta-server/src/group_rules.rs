@@ -1,7 +1,8 @@
 //! `GET /api/v1/groups/{ref}/rules`: a group's numbered rules, the first
 //! cursor-paged collection. From `backend/src/routes/v1/group-rules.ts`,
-//! `listGroupRulesPage` in `backend/src/data/group-rules.ts` and
-//! `serializeGroupRule` in `backend/src/modules/groups/serialize.ts`.
+//! `listGroupRulesPage` in `backend/src/data/group-rules.ts`,
+//! `serializeGroupRule` in `backend/src/modules/groups/serialize.ts` and
+//! `canAdminister` in `backend/src/modules/groups/access.ts`.
 //!
 //! READ UNDER THE PAGE RULE (`group:exists`), not the content rule: the rules
 //! are what a prospective member reads before applying, so a stranger reads a
@@ -15,7 +16,8 @@
 //!   2. the group-scope guard: resolve `{ref}` under the page rule, as the
 //!      viewer; a miss and a denial are the same 404;
 //!   3. the cursor, which is only read once the group is known to exist for
-//!      this viewer: a bad cursor on a hidden group is the 404, not a 400;
+//!      this viewer: a bad cursor on a group the page rule refuses is the
+//!      404, not a 400;
 //!   4. the list, as the viewer, under the `group_rules_select` policy. It
 //!      has no predicate of its own beyond the group, as in the original:
 //!      the guard decides the status code, the policy decides the rows.
@@ -29,7 +31,7 @@ use crate::db::ViewerTx;
 use crate::groups::{GroupAccess, MembershipStatus, load_access, parse_group_ref};
 use crate::http::cookie;
 use crate::locale::{LOCALE_COOKIE, request_locale};
-use crate::paging::{Cursors, Position, limit_of, ok_page};
+use crate::paging::{Cursors, Position, keep_page, limit_of, ok_page, rows_to_fetch};
 use crate::problem::{Problem, new_request_id};
 use crate::session;
 use crate::{AppState, Error};
@@ -107,13 +109,11 @@ async fn list_rules_page(
     let sql = list_rules_sql(after.is_some());
     let mut query = sqlx::query_as(&sql)
         .bind(group_id)
-        .bind(i64::from(limit) + 1);
+        .bind(rows_to_fetch(limit));
     if let Some(after) = after {
         query = query.bind(&after.key).bind(after.id);
     }
-    let mut rows: Vec<Row> = query.fetch_all(tx.conn()).await?;
-    let has_more = rows.len() > limit as usize;
-    rows.truncate(limit as usize);
+    let (rows, has_more): (Vec<Row>, bool) = keep_page(query.fetch_all(tx.conn()).await?, limit);
     let last = rows
         .last()
         .map(|row| Position::unpinned(row.position.to_string(), row.id));
@@ -137,15 +137,15 @@ async fn viewer_administers(tx: &mut ViewerTx, access: &GroupAccess) -> Result<b
     if access.status != Some(MembershipStatus::Active) {
         return Ok(false);
     }
-    let role: Option<String> = sqlx::query_scalar(
-        "SELECT memberships.role::text FROM memberships
+    let admin: Option<bool> = sqlx::query_scalar(
+        "SELECT memberships.role = 'admin' FROM memberships
           WHERE memberships.group_id = $1 AND memberships.user_id = $2",
     )
     .bind(access.group_id)
     .bind(viewer)
     .fetch_optional(tx.conn())
     .await?;
-    Ok(role.as_deref() == Some("admin"))
+    Ok(admin == Some(true))
 }
 
 /// The whole operation. `raw_ref` is the DECODED `{ref}` path segment;
@@ -218,6 +218,7 @@ pub async fn get_rules(
 
 #[cfg(test)]
 mod tests {
+    #![allow(clippy::unwrap_used)]
     use super::*;
 
     #[test]
@@ -241,14 +242,14 @@ mod tests {
             title: "Tal pænt".into(),
             body: None,
             // Microseconds in the column; the wire has milliseconds, cut.
-            created_at: DateTime::from_timestamp_micros(1_796_660_660_893_999).unwrap_or_default(),
+            created_at: DateTime::from_timestamp_micros(1_796_660_660_893_999).unwrap(),
             can: GroupRuleCapabilities {
                 edit: false,
                 delete: false,
             },
         };
         assert_eq!(
-            serde_json::to_string(&rule).unwrap_or_default(),
+            serde_json::to_string(&rule).unwrap(),
             r#"{"id":7,"position":1,"title":"Tal pænt","body":null,"createdAt":"2026-12-07T16:24:20.893Z","can":{"edit":false,"delete":false}}"#
         );
     }

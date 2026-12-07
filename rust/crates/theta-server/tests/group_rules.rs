@@ -30,6 +30,7 @@ use theta_server::AppState;
 use theta_server::crypto::KeyRing;
 use theta_server::db::{self, ViewerTx};
 use theta_server::locale::Locale;
+use theta_server::openapi::Document;
 use theta_server::paging::{Cursors, Position};
 use theta_server::problem::Problem;
 use theta_server::wired::Table;
@@ -183,7 +184,7 @@ fn token(persona: &str) -> String {
     )
 }
 /// The persona's session cookie; `anon` is nobody.
-fn as_(persona: &str) -> HeaderMap {
+fn cookie(persona: &str) -> HeaderMap {
     let mut map = HeaderMap::new();
     if persona != "anon" {
         let value = format!("_t={}", token(persona));
@@ -231,7 +232,7 @@ async fn who_reads_a_groups_rules_and_who_gets_the_404() {
     // denial below must be, byte for byte.
     for missing in MISSING {
         for who in ["anon", "ole", "stig"] {
-            let (status, body) = w.rules(&as_(who), missing, "").await;
+            let (status, body) = w.rules(&cookie(who), missing, "").await;
             assert_eq!(status, StatusCode::NOT_FOUND, "{missing} as {who}");
             assert_eq!(stable(&body), NOT_FOUND, "{missing} as {who}");
         }
@@ -268,76 +269,86 @@ async fn who_reads_a_groups_rules_and_who_gets_the_404() {
         ("karin", "secret by slug", "sommerfesten", Some(1)),
         ("susanne", "secret by slug", "sommerfesten", Some(1)),
         // A MEMBERS-ONLY SUB-GROUP, from outside its parent: nobody.
-        ("anon", "private members-only child", &board, None),
-        ("pernille", "private members-only child", &board, None),
-        ("ida", "private members-only child", &board, None),
-        ("bent", "private members-only child", &board, None),
+        ("anon", "private members-only sub-group", &board, None),
+        ("pernille", "private members-only sub-group", &board, None),
+        ("ida", "private members-only sub-group", &board, None),
+        ("bent", "private members-only sub-group", &board, None),
         (
             "anon",
-            "private members-only child by slug",
+            "private members-only sub-group by slug",
             "bestyrelsen",
             None,
         ),
         (
             "pernille",
-            "private members-only child by slug",
+            "private members-only sub-group by slug",
             "bestyrelsen",
             None,
         ),
-        ("anon", "public members-only child", &keys, None),
-        ("pernille", "public members-only child", &keys, None),
-        ("ida", "public members-only child", &keys, None),
-        ("bent", "public members-only child", &keys, None),
+        ("anon", "public members-only sub-group", &keys, None),
+        ("pernille", "public members-only sub-group", &keys, None),
+        ("ida", "public members-only sub-group", &keys, None),
+        ("bent", "public members-only sub-group", &keys, None),
         (
             "anon",
-            "public members-only child by slug",
+            "public members-only sub-group by slug",
             "noegleholdet",
             None,
         ),
         (
             "pernille",
-            "public members-only child by slug",
+            "public members-only sub-group by slug",
             "noegleholdet",
             None,
         ),
         // From inside the parent, or the sub-group itself: its page.
-        ("ole", "private members-only child", &board, Some(1)),
-        ("anne", "private members-only child", &board, Some(1)),
-        ("mette", "private members-only child", &board, Some(1)),
-        ("asta", "private members-only child", &board, Some(1)),
+        ("ole", "private members-only sub-group", &board, Some(1)),
+        ("anne", "private members-only sub-group", &board, Some(1)),
+        ("mette", "private members-only sub-group", &board, Some(1)),
+        ("asta", "private members-only sub-group", &board, Some(1)),
         (
             "ole",
-            "private members-only child by slug",
+            "private members-only sub-group by slug",
             "bestyrelsen",
             Some(1),
         ),
-        ("ole", "public members-only child", &keys, Some(1)),
-        ("susanne", "public members-only child", &keys, Some(1)),
+        ("ole", "public members-only sub-group", &keys, Some(1)),
+        ("susanne", "public members-only sub-group", &keys, Some(1)),
         // Platform staff see the page of any live group by id (the page
         // rule's staff arm); a slug is the LISTED rule, which has none.
-        ("stig", "private members-only child", &board, Some(1)),
-        ("karin", "private members-only child", &board, Some(1)),
+        ("stig", "private members-only sub-group", &board, Some(1)),
+        ("karin", "private members-only sub-group", &board, Some(1)),
         (
             "karin",
-            "private members-only child by slug",
+            "private members-only sub-group by slug",
             "bestyrelsen",
             None,
         ),
-        ("stig", "public members-only child", &keys, Some(1)),
+        ("stig", "public members-only sub-group", &keys, Some(1)),
         // An open sub-group: anyone, and it has no rules.
-        ("anon", "open child", &compost, Some(0)),
-        ("pernille", "open child", &compost, Some(0)),
+        ("anon", "open sub-group", &compost, Some(0)),
+        ("pernille", "open sub-group", &compost, Some(0)),
         // A deleted group is gone for everyone, its former admin included.
         ("anon", "deleted", &gone, None),
         ("anne", "deleted", &gone, None),
         ("stig", "deleted", &gone, None),
         ("anne", "deleted by slug", "nedlagt-forening", None),
         // A session that no longer authenticates is the anonymous viewer.
-        ("jens-revoked", "private members-only child", &board, None),
-        ("soeren-expired", "public members-only child", &keys, None),
+        (
+            "jens-revoked",
+            "private members-only sub-group",
+            &board,
+            None,
+        ),
+        (
+            "soeren-expired",
+            "public members-only sub-group",
+            &keys,
+            None,
+        ),
     ];
     for (who, what, group, reads) in cases {
-        let (status, body) = w.rules(&as_(who), group, "").await;
+        let (status, body) = w.rules(&cookie(who), group, "").await;
         match reads {
             Some(count) => {
                 assert_eq!(status, StatusCode::OK, "{who} / {what}: {body}");
@@ -388,39 +399,39 @@ async fn can_is_the_admin_line() {
         ),
         ("karin", "admin / private", &private, true),
         ("karin", "admin / secret", &secret, true),
-        ("mette", "admin / members-only child", &board, true),
+        ("mette", "admin / members-only sub-group", &board, true),
         // An INHERITED admin: asta administers the parent and has no row in
         // its sub-groups.
         ("asta", "admin of the parent / public", &public, true),
         (
             "asta",
-            "inherited admin / private members-only child",
+            "inherited admin / private members-only sub-group",
             &board,
             true,
         ),
         (
             "asta",
-            "inherited admin / public members-only child",
+            "inherited admin / public members-only sub-group",
             &keys,
             true,
         ),
         (
             "asta",
-            "inherited admin / child by slug",
+            "inherited admin / sub-group by slug",
             "bestyrelsen",
             true,
         ),
         ("asta", "no role / private", &private, false),
         // PLATFORM STAFF are not an arm of it: stig is a site moderator in no
-        // group, karin a site admin outside the public group and its children.
+        // group, karin a site admin outside the public group and its sub-groups.
         ("stig", "staff / public", &public, false),
         ("stig", "staff / private", &private, false),
         ("stig", "staff / secret", &secret, false),
-        ("stig", "staff / members-only child", &board, false),
+        ("stig", "staff / members-only sub-group", &board, false),
         ("karin", "staff, not a member / public", &public, false),
         (
             "karin",
-            "staff, not a member / members-only child",
+            "staff, not a member / members-only sub-group",
             &board,
             false,
         ),
@@ -434,7 +445,7 @@ async fn can_is_the_admin_line() {
     let check = |who: &'static str, what: &'static str, group: String, admin: bool| {
         let w = &w;
         async move {
-            let page = w.page(&as_(who), &group, "").await;
+            let page = w.page(&cookie(who), &group, "").await;
             let rules = page["data"].as_array().unwrap();
             assert!(!rules.is_empty(), "{who} / {what}: the group has rules");
             for rule in rules {
@@ -481,7 +492,7 @@ async fn can_is_the_admin_line() {
     set_status("mette", board.clone(), "pending").await;
     check(
         "mette",
-        "inherited admin with a pending row / child",
+        "inherited admin with a pending row / sub-group",
         board.clone(),
         true,
     )
@@ -566,7 +577,7 @@ async fn pages_chain_to_the_end_of_the_list() {
     // By slug it is the same collection: the fingerprint is the group's id.
     let by_slug = w
         .page(
-            &as_("mette"),
+            &cookie("mette"),
             "haveklubben-oesterbro",
             &format!("limit=1&cursor={RECORDED}"),
         )
@@ -648,8 +659,13 @@ async fn a_cursor_from_elsewhere_is_refused_as_the_original_refuses_it() {
     let private = w.group("Digitale frivillige").await;
     let board = w.group("Bestyrelsen").await;
     let anon = HeaderMap::new();
-    let mismatch = stable(&Problem::CursorMismatch.body(Locale::Da, "req_AAAAAAAAAAAA"));
-    assert!(mismatch.contains(r#""code":"cursorMismatch""#));
+    // The original's own bytes for it, as it sent them through the front door
+    // (and as the catalogue's vectors hold `Problem::CursorMismatch` to).
+    let mismatch = r#"{"error":{"code":"cursorMismatch","message":"Siden kan ikke hentes igen. Prøv at genindlæse.","fields":null,"retryAfter":null},"meta":{"requestId":"…"}}"#;
+    assert_eq!(
+        stable(&Problem::CursorMismatch.body(Locale::Da, "req_AAAAAAAAAAAA")),
+        mismatch
+    );
 
     let keys = &w.state.keys;
     let of_private = Cursors::of(keys, &["groupRules".into(), private.into()]);
@@ -720,7 +736,7 @@ async fn a_cursor_from_elsewhere_is_refused_as_the_original_refuses_it() {
     ] {
         for cursor in ["x", RECORDED, &private_cursor] {
             let (status, body) = w
-                .rules(&as_(who), &group, &format!("cursor={cursor}"))
+                .rules(&cookie(who), &group, &format!("cursor={cursor}"))
                 .await;
             assert_eq!(status, StatusCode::NOT_FOUND, "{who} / {group}: {body}");
             assert_eq!(stable(&body), NOT_FOUND, "{who} / {group}");
@@ -731,9 +747,10 @@ async fn a_cursor_from_elsewhere_is_refused_as_the_original_refuses_it() {
 
 /// The list has no predicate of its own beyond the group: the rows are the
 /// `group_rules_select` policy's to decide. Asked directly, as each viewer,
-/// the database gives a members-only sub-group's rules to nobody outside it.
+/// the database gives a members-only sub-group's rules to nobody outside it,
+/// and a deleted group's to nobody.
 #[tokio::test]
-async fn the_database_itself_keeps_a_hidden_groups_rules() {
+async fn the_policy_withholds_the_rules_the_page_rule_withholds() {
     let w = World::new("rls").await;
     let board = w.group("Bestyrelsen").await;
     let keys = w.group("Nøgleholdet").await;
@@ -823,4 +840,57 @@ async fn what_stays_the_originals() {
     for method in [Method::POST, Method::PATCH, Method::DELETE, Method::HEAD] {
         assert!(table.route(&method, RULES).is_none(), "{method}");
     }
+}
+
+/// The contract test (`tests/slice0.rs`) sends no query, so it proves the
+/// first page and the 404. The answers only a query reaches are held to the
+/// operation's response schemas here: a page that hands out a cursor, a page
+/// reached by one, and the `400 cursorMismatch`.
+#[tokio::test]
+async fn paged_and_refused_answers_match_the_openapi_contract() {
+    let w = World::new("contract").await;
+    let public = w.group("Haveklubben Østerbro").await.to_string();
+    let doc = Document::committed().unwrap();
+    let operation = doc.operation(&Method::GET, "/groups/{ref}/rules").unwrap();
+    let validator = |status: u16| {
+        let mut schema = doc.root().clone();
+        schema["$ref"] = operation.response_schema_ref(&doc, status).unwrap().into();
+        jsonschema::draft202012::new(&schema).unwrap()
+    };
+
+    let mut proved = Vec::new();
+    for (query, expect) in [
+        ("limit=2".to_owned(), StatusCode::OK),
+        (format!("limit=2&cursor={RECORDED}"), StatusCode::OK),
+        (format!("limit=100&cursor={RECORDED}"), StatusCode::OK),
+        ("cursor=x".to_owned(), StatusCode::BAD_REQUEST),
+    ] {
+        let (status, body) = w.rules(&cookie("mette"), &public, &query).await;
+        assert_eq!(status, expect, "{query}: {body}");
+        assert!(operation.documented.contains(&status.as_u16()), "{query}");
+        let json: Value = serde_json::from_str(&body).unwrap();
+        let errors: Vec<String> = validator(status.as_u16())
+            .iter_errors(&json)
+            .map(|e| format!("{e} at {}", e.instance_path))
+            .collect();
+        assert!(errors.is_empty(), "{query} {status}: {errors:?}\n{json}");
+        proved.push((status, json["page"]["nextCursor"].is_string()));
+    }
+    // Both shapes of `page`, and the refusal, were among them.
+    assert_eq!(
+        proved,
+        [
+            (StatusCode::OK, true),
+            (StatusCode::OK, true),
+            (StatusCode::OK, false),
+            (StatusCode::BAD_REQUEST, false)
+        ]
+    );
+    // And the schema can refuse: a page without `hasMore` is off the contract.
+    let wrong = serde_json::json!({
+        "data": [], "page": {"nextCursor": null, "prevCursor": null, "limit": 20},
+        "meta": {"requestId": "req_x"}
+    });
+    assert!(!validator(200).is_valid(&wrong));
+    w.drop().await;
 }

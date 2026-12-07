@@ -30,7 +30,8 @@
 //!     Some(raw) => Some(cursors.decode(raw)?), // Err is the 400 to answer
 //!     None => None,
 //! };
-//! // Ask the database for `limit + 1` rows after `after`, keep `limit`.
+//! // Ask the database for `rows_to_fetch(limit)` rows after `after`, and
+//! // `keep_page(rows, limit)`: the page, and whether more follow.
 //! let (has_more, last) = (true, Position::unpinned("2", 658072372831287));
 //! let page = cursors.page(limit, has_more, Some(&last));
 //! assert_eq!(
@@ -61,9 +62,7 @@ use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use hmac::{Hmac, Mac};
 use serde::Serialize;
-use sha2::Sha256;
 
 /// `DEFAULT_LIMIT`: the page size when the request names none.
 pub const DEFAULT_LIMIT: u32 = 20;
@@ -170,7 +169,7 @@ impl<'a> Cursors<'a> {
             })
             .collect::<Vec<_>>()
             .join("\0");
-        let mut fingerprint = base64url_hmac(keys, joined.as_bytes());
+        let mut fingerprint = keys.cursor_mac(joined.as_bytes());
         fingerprint.truncate(FINGERPRINT_LENGTH);
         Self { keys, fingerprint }
     }
@@ -211,7 +210,7 @@ impl<'a> Cursors<'a> {
 
     fn read(&self, raw: &str) -> Option<Position> {
         let (body, mac) = raw.split_once('.')?;
-        if body.is_empty() || !same(self.sign(body).as_bytes(), mac.as_bytes()) {
+        if body.is_empty() || !constant_time_eq(self.sign(body).as_bytes(), mac.as_bytes()) {
             return None;
         }
         let blob = URL_SAFE_NO_PAD.decode(body).ok()?;
@@ -241,24 +240,15 @@ impl<'a> Cursors<'a> {
     }
 
     fn sign(&self, body: &str) -> String {
-        let mut mac = base64url_hmac(self.keys, body.as_bytes());
+        let mut mac = self.keys.cursor_mac(body.as_bytes());
         mac.truncate(MAC_LENGTH);
         mac
     }
 }
 
-fn base64url_hmac(keys: &KeyRing, message: &[u8]) -> String {
-    // INFALLIBLE: HMAC accepts a key of any length.
-    #[allow(clippy::expect_used)]
-    let mut mac =
-        Hmac::<Sha256>::new_from_slice(keys.cursor_key()).expect("HMAC takes any key length");
-    mac.update(message);
-    URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes())
-}
-
 /// `timingSafeEqual` after the length check: every byte is compared, so how
 /// long it takes says nothing about where two signatures part.
-fn same(expected: &[u8], given: &[u8]) -> bool {
+fn constant_time_eq(expected: &[u8], given: &[u8]) -> bool {
     expected.len() == given.len()
         && expected
             .iter()
@@ -286,6 +276,21 @@ fn positive_safe_integer(value: &serde_json::Value) -> Option<i64> {
         }
     };
     (1..=MAX_SAFE_INTEGER).contains(&integer).then_some(integer)
+}
+
+/// How many rows a page's query asks for: one more than the page, which is
+/// how `has_more` is known without a count.
+pub fn rows_to_fetch(limit: u32) -> i64 {
+    i64::from(limit) + 1
+}
+
+/// The rows of a query that asked for [`rows_to_fetch`]: the `limit` that are
+/// the page, and whether another row followed them.
+pub fn keep_page<T>(mut rows: Vec<T>, limit: u32) -> (Vec<T>, bool) {
+    let limit = limit as usize;
+    let has_more = rows.len() > limit;
+    rows.truncate(limit);
+    (rows, has_more)
 }
 
 /// The `page` object (`PageSchema`). No total: a count the product shows is a
@@ -396,6 +401,14 @@ mod tests {
             ok_page_body(&[1, 2], &page, "req_abc"),
             r#"{"data":[1,2],"page":{"nextCursor":null,"prevCursor":null,"hasMore":false,"limit":20},"meta":{"requestId":"req_abc"}}"#
         );
+    }
+
+    #[test]
+    fn a_page_is_the_limit_and_one_row_more_says_there_is_more() {
+        assert_eq!(rows_to_fetch(2), 3);
+        assert_eq!(keep_page(vec![1, 2, 3], 2), (vec![1, 2], true));
+        assert_eq!(keep_page(vec![1, 2], 2), (vec![1, 2], false));
+        assert_eq!(keep_page(Vec::<i32>::new(), 2), (vec![], false));
     }
 
     #[test]

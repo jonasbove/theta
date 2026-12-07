@@ -89,13 +89,13 @@
   },
   "rls:group_rules.group_rules_select": {
     "backend": "rust-replay-100%",
-    "gate": "done (verified by cargo test the_database_itself_keeps_a_hidden_groups_rules)",
+    "gate": "done (verified by cargo test the_policy_withholds_the_rules_the_page_rule_withholds)",
     "notes": "[#5](https://github.com/jonasbove/theta/issues/5): the rules list reads `group_rules` as the Rust viewer with no predicate of its own beyond the group, as in the original, so the rows are this policy's; replay cases `r*-groups-ref-rules-*`; asked directly as each viewer in `tests/group_rules.rs`: a members-only sub-group's and a deleted group's rules for nobody outside, a private group's for a stranger"
   },
   "vis:route:group:exists": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "[#5](https://github.com/jonasbove/theta/issues/5): one of its routes, `GET /groups/{ref}/rules` (`theta-server/src/group_rules.rs`): the ref resolved under the page rule by `load_access` in `groups.rs`, a miss and a denial the same 404, before anything else in the request is read (a bad cursor on a hidden group is the 404); replayed for every persona by id and by slug (`r*-groups-ref-rules-*`, `s44`); negative tests in `tests/group_rules.rs`: outside a members-only sub-group, a deleted group, and a secret group's slug for a stranger, each byte for byte the missing group's 404"
+    "notes": "[#5](https://github.com/jonasbove/theta/issues/5): one of its routes, `GET /groups/{ref}/rules` (`theta-server/src/group_rules.rs`): the ref resolved under the page rule by `load_access` in `groups.rs`, a miss and a denial the same 404, before anything else in the request is read (a bad cursor on a group the rule refuses is the 404); replayed by id for all seven groups and by slug for four of them, for the personas the recording has on each (`r*-groups-ref-rules-*`, `s44`); negative tests in `tests/group_rules.rs`: outside a members-only sub-group, a deleted group, and a secret group's slug for a stranger, each byte for byte the missing group's 404"
   },
   "vis:route:viewerScoped": {
     "notes": "planned: [#6](https://github.com/jonasbove/theta/issues/6)"
@@ -2066,12 +2066,12 @@
   "op:GET /groups/{ref}/rules": {
     "backend": "rust-replay-100%",
     "gate": "done (verified by cargo test responses_match_the_openapi_contract)",
-    "notes": "[#5](https://github.com/jonasbove/theta/issues/5); `theta-server/src/group_rules.rs`; replay cases `r*-groups-ref-rules-*`, `s44`, `s52`, `s53`; the page rule, `can` for a member, a moderator, an admin, an inherited admin and platform staff, and cursor chaining in `tests/group_rules.rs`; requests the original answers before its handler still go to it by design (`wired.rs`): a 1-14 digit id (legacy-id shim), a `limit` off 1..100 or not in plain decimal, an undeclared or repeated query key, an escape in the path or query; the writes on the same path stay the original's ([#51](https://github.com/jonasbove/theta/issues/51)); the egui screen is a follow-up frontend ticket"
+    "notes": "[#5](https://github.com/jonasbove/theta/issues/5); `theta-server/src/group_rules.rs`; replay cases `r*-groups-ref-rules-*`, `s44`, `s52`, `s53`; the contract test proves the first page and the 404; the page rule, `can` for a member, a moderator, an admin, an inherited admin and platform staff, cursor chaining, and the paged 200 and the `400 cursorMismatch` against the response schemas are `tests/group_rules.rs`; the original's `test/api-v1-group-rules.test.ts` passes over HTTP with its reads answered by Rust; requests the original answers before its handler still go to it by design (`wired.rs`): a 1-14 digit id (legacy-id shim), a `limit` off 1..100 or not in plain decimal, an undeclared or repeated query key, an escape in the path or query; the writes on the same path stay the original's ([#51](https://github.com/jonasbove/theta/issues/51)); the egui screen is a follow-up frontend ticket"
   },
   "http:cursor-pagination": {
-    "backend": "rust-replay-100%",
-    "gate": "done (verified by cargo test --test paging)",
-    "notes": "[#5](https://github.com/jonasbove/theta/issues/5): `theta-server/src/paging.rs` (`Cursors`: the fingerprint, encode, decode, the `page` object; `limit_of`; `ok_page`); held to the original's `cursor.ts` in both directions in `tests/paging.rs`: vectors it computes (`rust/scripts/parity/cursor-vectors.mts`: fingerprints, cursors, refusals, blobs it never mints, `pageInfo`, under the dev ring and a rotated one), and cursors Rust mints handed to its `decodeCursor`; the recording mints a cursor (`s52`, `s53`) and Rust mints the same one, but no recorded case presents one: chaining, another group's and another collection's cursor are `tests/group_rules.rs`; one route uses it so far; not ported, no ported collection needs them: `prevCursor` (always `null`), `packKey`/`unpackKey`, `sealKeyPart`/`openKeyPart` (the `cursor-enc` purpose)"
+    "backend": "rust-wired",
+    "gate": "in progress",
+    "notes": "[#5](https://github.com/jonasbove/theta/issues/5): `theta-server/src/paging.rs` (`Cursors`: the fingerprint, encode, decode, the `page` object; `limit_of`, `rows_to_fetch`, `keep_page`; `ok_page`); held to the original's `cursor.ts` in both directions in `tests/paging.rs`: vectors it computes (`rust/scripts/parity/cursor-vectors.mts`: fingerprints, cursors, refusals, blobs it never mints, `pageInfo`, under the dev ring and a rotated one), and cursors Rust mints handed to its `decodeCursor`; chaining, another group's and another collection's cursor at the route in `tests/group_rules.rs`. NOT done, by ADR 0005: the recording mints a cursor (`s52`, `s53`, and Rust mints the same one) but no recorded case PRESENTS one, and the original's own suite does not either, so the next re-record should add `rules?limit=2&cursor=…` cases (a chain, another group's cursor, a broken one); one route uses it so far; not ported, no ported collection needs them: `prevCursor` (always `null`), `packKey`/`unpackKey`, `sealKeyPart`/`openKeyPart` (the `cursor-enc` purpose)"
   },
   "op:GET /me": {
     "notes": "planned: [#6](https://github.com/jonasbove/theta/issues/6)"
