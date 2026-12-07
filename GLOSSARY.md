@@ -112,6 +112,14 @@ _Avoid_: DM thread, chat (the chat is a group's own conversation)
 One entry in a **Conversation** or in a **Group**'s chat.
 _Avoid_: DM, chat post
 
+**Sealed field**:
+A piece of a **Message**'s text (or a conversation's name, a notification's excerpt, a report's snapshot line) as it is stored: encrypted under the conversation's **Data key** and bound to the row it belongs to, so it opens nowhere else.
+_Avoid_: encrypted column, ciphertext (unqualified)
+
+**Data key**:
+The key one **Conversation**'s **Sealed fields** are sealed under. It is stored only wrapped by a key-encryption key that lives in OpenBao (or, in development and in the **Snapshot**, in a local setting), and the database hands the wrapped key only to a **Viewer** who is in the conversation.
+_Avoid_: DEK, conversation secret
+
 **Notification**:
 A note to one person that something concerning them happened.
 _Avoid_: alert, activity
