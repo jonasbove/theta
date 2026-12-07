@@ -6,16 +6,16 @@ for people and coding agents are in [AGENTS.md](AGENTS.md) and
 fork and adds what the Rust port needs on top. Upstream has no `CLAUDE.md`, so
 nothing here conflicts with an upstream merge.
 
-- The port, its architecture, gates and workflow: [docs/rust-port.md](docs/rust-port.md).
+- The port, its architecture, gates and workflow: [rust/docs/rust-port.md](rust/docs/rust-port.md).
 - What is ported and what proved it: [PARITY.md](PARITY.md).
-- Where the last run stopped: the newest file in [docs/handoffs/](docs/handoffs/).
+- Where the last run stopped: the newest file in [rust/docs/handoffs/](rust/docs/handoffs/).
 - Never push to, open a pull request against, or file an issue on
   `osogdata/theta`. Everything goes to `jonasbove/theta`.
 
 ## Agent skills
 
 The skills are in `.claude/skills/` (from mattpocock/skills). How each one is
-used in the port is in [docs/rust-port.md](docs/rust-port.md#working-method).
+used in the port is in [rust/docs/rust-port.md](rust/docs/rust-port.md#working-method).
 
 ### Issue tracker
 
@@ -27,4 +27,4 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 
 ### Domain docs
 
-Single-context: `GLOSSARY.md` at the repository root, decisions in `docs/adr/`. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` at the repository root, decisions in `rust/docs/adr/` (not `docs/adr/`: wherever a skill says `docs/adr/`, use `rust/docs/adr/`). See `docs/agents/domain.md`.
