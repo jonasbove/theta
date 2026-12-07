@@ -13,5 +13,5 @@ optional_headers = []
 content-type = "application/json; charset=utf-8"
 www-authenticate = "Bearer"
 x-ratelimit-limit = "100000"
-x-ratelimit-remaining = "99661"
+x-ratelimit-remaining = "99651"
 x-ratelimit-reset = "[..]"

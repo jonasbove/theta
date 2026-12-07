@@ -1,0 +1,17 @@
+[request]
+method = "GET"
+path = "/api/v1/sessions"
+
+[request.headers]
+Cookie = "theta_locale=en"
+
+[response]
+status = 401
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"
+www-authenticate = "Bearer"
+x-ratelimit-limit = "100000"
+x-ratelimit-remaining = "99970"
+x-ratelimit-reset = "[..]"

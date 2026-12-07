@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/api/v1/sessions?cursor=garbage"
+
+[response]
+status = 401
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"
+www-authenticate = "Bearer"
+x-ratelimit-limit = "100000"
+x-ratelimit-remaining = "99971"
+x-ratelimit-reset = "[..]"

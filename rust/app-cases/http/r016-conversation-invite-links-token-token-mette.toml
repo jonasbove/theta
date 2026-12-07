@@ -12,5 +12,5 @@ optional_headers = []
 [response.headers]
 content-type = "application/json; charset=utf-8"
 x-ratelimit-limit = "100000"
-x-ratelimit-remaining = "99961"
+x-ratelimit-remaining = "99953"
 x-ratelimit-reset = "[..]"

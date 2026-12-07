@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/586247096632357/rules?limit=2&cursor=eyJmIjoiMVZTMzI1b0xSZVJCIiwidSI6dHJ1ZSwiayI6IjQiLCJpIjozMjEyNTg1OTE5MTMxMjN9.sBGGFJkvHaxrX0l7ETrlHp"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"
+x-ratelimit-limit = "100000"
+x-ratelimit-remaining = "99499"
+x-ratelimit-reset = "[..]"
