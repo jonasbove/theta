@@ -28,7 +28,7 @@
   "http:locale": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): account, then `theta_locale` cookie, then Danish; one message ported"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): account, then `theta_locale` cookie, then Danish; one message ported; the rest: [#17](https://github.com/jonasbove/theta/issues/17)"
   },
   "http:envelope": {
     "backend": "rust-wired",
@@ -38,7 +38,7 @@
   "http:problem-catalogue": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `notFound` only"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `notFound` only; the rest: [#17](https://github.com/jonasbove/theta/issues/17)"
   },
   "http:request-ids": {
     "backend": "rust-wired",
@@ -86,6 +86,1971 @@
   "page:/login": {
     "egui": "in progress",
     "notes": "egui skeleton: `theta-egui/src/screens/login.rs`; [#2](https://github.com/jonasbove/theta/issues/2), then [#10](https://github.com/jonasbove/theta/issues/10) and [#13](https://github.com/jonasbove/theta/issues/13)"
+  },
+  "rls:group_rules.group_rules_select": {
+    "notes": "planned: [#5](https://github.com/jonasbove/theta/issues/5)"
+  },
+  "vis:route:group:exists": {
+    "notes": "planned: [#5](https://github.com/jonasbove/theta/issues/5)"
+  },
+  "vis:route:viewerScoped": {
+    "notes": "planned: [#6](https://github.com/jonasbove/theta/issues/6)"
+  },
+  "vis:route:authenticated": {
+    "notes": "planned: [#6](https://github.com/jonasbove/theta/issues/6)"
+  },
+  "http:if-changed-polling": {
+    "notes": "needed first by [#6](https://github.com/jonasbove/theta/issues/6): `/me` answers with a state token and honours `ifChanged`; the pollable lists follow in their own slices"
+  },
+  "http:serialization": {
+    "notes": "needed first by [#6](https://github.com/jonasbove/theta/issues/6) (the avatar object on `/me`) and [#8](https://github.com/jonasbove/theta/issues/8) (media URLs signed per viewer)"
+  },
+  "rls:groups.groups_select": {
+    "notes": "planned: [#7](https://github.com/jonasbove/theta/issues/7)"
+  },
+  "rls:documents.documents_all": {
+    "notes": "planned: [#8](https://github.com/jonasbove/theta/issues/8)"
+  },
+  "effect:mail-outbox": {
+    "notes": "planned: [#11](https://github.com/jonasbove/theta/issues/11)"
+  },
+  "effect:mail-layout": {
+    "notes": "planned: [#11](https://github.com/jonasbove/theta/issues/11)"
+  },
+  "effect:mail-password-reset": {
+    "notes": "planned: [#11](https://github.com/jonasbove/theta/issues/11)"
+  },
+  "http:read-replica-fallback": {
+    "notes": "planned: [#13](https://github.com/jonasbove/theta/issues/13)"
+  },
+  "http:markdown-rendering": {
+    "notes": "planned: [#19](https://github.com/jonasbove/theta/issues/19)"
+  },
+  "http:dm-encryption": {
+    "notes": "planned: [#20](https://github.com/jonasbove/theta/issues/20)"
+  },
+  "effect:http-openbao": {
+    "notes": "planned: [#20](https://github.com/jonasbove/theta/issues/20)"
+  },
+  "cmd:kek-probe": {
+    "notes": "planned: [#20](https://github.com/jonasbove/theta/issues/20)"
+  },
+  "effect:notification-catalogue": {
+    "notes": "planned: [#21](https://github.com/jonasbove/theta/issues/21)"
+  },
+  "op:GET /legacy-ids/{kind}/{old}": {
+    "notes": "planned: [#18](https://github.com/jonasbove/theta/issues/18)"
+  },
+  "op:GET /email-preferences/{token}": {
+    "notes": "planned: [#22](https://github.com/jonasbove/theta/issues/22)"
+  },
+  "vis:route:signed": {
+    "notes": "planned: [#22](https://github.com/jonasbove/theta/issues/22)"
+  },
+  "op:GET /events/{id}/host-groups": {
+    "notes": "planned: [#23](https://github.com/jonasbove/theta/issues/23)"
+  },
+  "op:GET /group-count": {
+    "notes": "planned: [#24](https://github.com/jonasbove/theta/issues/24)"
+  },
+  "vis:route:public": {
+    "notes": "planned: [#24](https://github.com/jonasbove/theta/issues/24)"
+  },
+  "http:nul-byte-guard": {
+    "notes": "planned: [#25](https://github.com/jonasbove/theta/issues/25)"
+  },
+  "http:body-parsing": {
+    "notes": "planned: [#25](https://github.com/jonasbove/theta/issues/25)"
+  },
+  "http:trust-proxy": {
+    "notes": "planned: [#25](https://github.com/jonasbove/theta/issues/25)"
+  },
+  "op:GET /places/areas/{token}/shape": {
+    "notes": "planned: [#26](https://github.com/jonasbove/theta/issues/26)"
+  },
+  "op:GET /groups/{ref}/members": {
+    "notes": "planned: [#27](https://github.com/jonasbove/theta/issues/27)"
+  },
+  "op:GET /groups/{ref}/members/export": {
+    "notes": "planned: [#27](https://github.com/jonasbove/theta/issues/27)"
+  },
+  "op:GET /groups/{ref}/members/{userId}": {
+    "notes": "planned: [#27](https://github.com/jonasbove/theta/issues/27)"
+  },
+  "vis:route:group:people": {
+    "notes": "planned: [#27](https://github.com/jonasbove/theta/issues/27)"
+  },
+  "rls:memberships.memberships_select": {
+    "notes": "planned: [#27](https://github.com/jonasbove/theta/issues/27)"
+  },
+  "rls:effective_memberships.effective_memberships_select": {
+    "notes": "planned: [#27](https://github.com/jonasbove/theta/issues/27)"
+  },
+  "vis:predicate:effectiveMembership": {
+    "notes": "planned: [#27](https://github.com/jonasbove/theta/issues/27)"
+  },
+  "vis:predicate:activeMembership": {
+    "notes": "planned: [#27](https://github.com/jonasbove/theta/issues/27)"
+  },
+  "vis:predicate:inEffectiveMemberships": {
+    "notes": "planned: [#27](https://github.com/jonasbove/theta/issues/27)"
+  },
+  "vis:predicate:moderatesGroup": {
+    "notes": "planned: [#27](https://github.com/jonasbove/theta/issues/27)"
+  },
+  "vis:predicate:suspensionInForce": {
+    "notes": "planned: [#27](https://github.com/jonasbove/theta/issues/27)"
+  },
+  "op:GET /groups": {
+    "notes": "planned: [#28](https://github.com/jonasbove/theta/issues/28)"
+  },
+  "op:GET /groups/near": {
+    "notes": "planned: [#28](https://github.com/jonasbove/theta/issues/28)"
+  },
+  "op:GET /group-locations": {
+    "notes": "planned: [#28](https://github.com/jonasbove/theta/issues/28)"
+  },
+  "op:GET /group-points": {
+    "notes": "planned: [#28](https://github.com/jonasbove/theta/issues/28)"
+  },
+  "rls:group_ranks.group_ranks_select": {
+    "notes": "planned: [#28](https://github.com/jonasbove/theta/issues/28)"
+  },
+  "op:GET /groups/{ref}/audience-preview": {
+    "notes": "planned: [#29](https://github.com/jonasbove/theta/issues/29)"
+  },
+  "op:GET /groups/{ref}/members/{userId}/removal-preview": {
+    "notes": "planned: [#29](https://github.com/jonasbove/theta/issues/29)"
+  },
+  "op:GET /groups/{ref}/membership/leave-preview": {
+    "notes": "planned: [#29](https://github.com/jonasbove/theta/issues/29)"
+  },
+  "op:GET /groups/{ref}/move-preview": {
+    "notes": "planned: [#29](https://github.com/jonasbove/theta/issues/29)"
+  },
+  "op:GET /groups/{ref}/move-targets": {
+    "notes": "planned: [#29](https://github.com/jonasbove/theta/issues/29)"
+  },
+  "op:GET /posts/{id}": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "op:GET /posts/{id}/participants": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "vis:predicate:postVisible": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "vis:predicate:postReadable": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "vis:predicate:postContainerVisible": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "vis:predicate:publicPost": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "vis:predicate:publishedRow": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "vis:predicate:publishedSql": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "vis:predicate:heldPostVisible": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "vis:predicate:heldPostVisibleSql": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "rls:posts.posts_all": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "rls:posts.posts_public_select": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "rls:post_attachments.post_attachments_all": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "rls:polls.polls_all": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "rls:polls.polls_public_select": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "rls:poll_options.poll_options_all": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "rls:poll_votes.poll_votes_all": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "rls:reactions.reactions_all": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "rls:post_mutes.post_mutes_select": {
+    "notes": "planned: [#30](https://github.com/jonasbove/theta/issues/30)"
+  },
+  "op:GET /posts/{id}/comments": {
+    "notes": "planned: [#31](https://github.com/jonasbove/theta/issues/31)"
+  },
+  "op:GET /posts/{id}/reactions": {
+    "notes": "planned: [#31](https://github.com/jonasbove/theta/issues/31)"
+  },
+  "op:GET /groups/{ref}/posts": {
+    "notes": "planned: [#32](https://github.com/jonasbove/theta/issues/32)"
+  },
+  "op:GET /groups/{ref}/attachments": {
+    "notes": "planned: [#32](https://github.com/jonasbove/theta/issues/32)"
+  },
+  "op:GET /groups/{ref}/stats": {
+    "notes": "planned: [#32](https://github.com/jonasbove/theta/issues/32)"
+  },
+  "op:GET /feed": {
+    "notes": "planned: [#33](https://github.com/jonasbove/theta/issues/33)"
+  },
+  "rls:group_feed_versions.group_feed_versions_select": {
+    "notes": "planned: [#33](https://github.com/jonasbove/theta/issues/33)"
+  },
+  "rls:post_reads.post_reads_all": {
+    "notes": "planned: [#33](https://github.com/jonasbove/theta/issues/33)"
+  },
+  "vis:predicate:ownPostExcluded": {
+    "notes": "planned: [#33](https://github.com/jonasbove/theta/issues/33)"
+  },
+  "op:GET /events/{id}": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "vis:predicate:eventVisible": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "vis:predicate:eventPublic": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "vis:predicate:eventListed": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "vis:predicate:eventAttendee": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "vis:predicate:eventInvited": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "vis:predicate:grouplessEvent": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "vis:predicate:grouplessOrganizer": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "vis:predicate:removedFromEvent": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "vis:predicate:moderatesEvent": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "vis:predicate:eventRowSql": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "rls:events.events_all": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "rls:event_groups.event_groups_all": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "rls:event_editors.event_editors_all": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "rls:event_rsvps.event_rsvps_all": {
+    "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
+  },
+  "op:GET /events": {
+    "notes": "planned: [#35](https://github.com/jonasbove/theta/issues/35)"
+  },
+  "op:GET /events/{id}/rsvps": {
+    "notes": "planned: [#35](https://github.com/jonasbove/theta/issues/35)"
+  },
+  "op:GET /events/{id}/posts": {
+    "notes": "planned: [#35](https://github.com/jonasbove/theta/issues/35)"
+  },
+  "op:GET /events/{id}/posts/{postId}": {
+    "notes": "planned: [#35](https://github.com/jonasbove/theta/issues/35)"
+  },
+  "vis:predicate:eventFindable": {
+    "notes": "planned: [#35](https://github.com/jonasbove/theta/issues/35)"
+  },
+  "op:GET /events/{id}/attendance-requests": {
+    "notes": "planned: [#36](https://github.com/jonasbove/theta/issues/36)"
+  },
+  "op:GET /events/{id}/invitees": {
+    "notes": "planned: [#36](https://github.com/jonasbove/theta/issues/36)"
+  },
+  "op:GET /events/{id}/mention-candidates": {
+    "notes": "planned: [#36](https://github.com/jonasbove/theta/issues/36)"
+  },
+  "op:GET /events/{id}/removals": {
+    "notes": "planned: [#36](https://github.com/jonasbove/theta/issues/36)"
+  },
+  "rls:event_invitees.event_invitees_select": {
+    "notes": "planned: [#36](https://github.com/jonasbove/theta/issues/36)"
+  },
+  "rls:event_removals.event_removals_select": {
+    "notes": "planned: [#36](https://github.com/jonasbove/theta/issues/36)"
+  },
+  "rls:event_mutes.event_mutes_select": {
+    "notes": "planned: [#36](https://github.com/jonasbove/theta/issues/36)"
+  },
+  "op:GET /me/notification-preferences": {
+    "notes": "planned: [#37](https://github.com/jonasbove/theta/issues/37)"
+  },
+  "op:GET /me/push-subscriptions": {
+    "notes": "planned: [#37](https://github.com/jonasbove/theta/issues/37)"
+  },
+  "op:GET /notifications": {
+    "notes": "planned: [#37](https://github.com/jonasbove/theta/issues/37)"
+  },
+  "op:GET /notifications/{id}": {
+    "notes": "planned: [#37](https://github.com/jonasbove/theta/issues/37)"
+  },
+  "op:GET /notifications/{id}/mute-options": {
+    "notes": "planned: [#37](https://github.com/jonasbove/theta/issues/37)"
+  },
+  "rls:notifications.notifications_select": {
+    "notes": "planned: [#37](https://github.com/jonasbove/theta/issues/37)"
+  },
+  "rls:notification_preferences.notification_preferences_select": {
+    "notes": "planned: [#37](https://github.com/jonasbove/theta/issues/37)"
+  },
+  "rls:group_notification_overrides.group_notification_overrides_select": {
+    "notes": "planned: [#37](https://github.com/jonasbove/theta/issues/37)"
+  },
+  "op:GET /conversations": {
+    "notes": "planned: [#38](https://github.com/jonasbove/theta/issues/38)"
+  },
+  "op:GET /conversations/{id}": {
+    "notes": "planned: [#38](https://github.com/jonasbove/theta/issues/38)"
+  },
+  "op:GET /conversations/with": {
+    "notes": "planned: [#38](https://github.com/jonasbove/theta/issues/38)"
+  },
+  "vis:predicate:conversationVisible": {
+    "notes": "planned: [#38](https://github.com/jonasbove/theta/issues/38)"
+  },
+  "vis:predicate:conversationReadable": {
+    "notes": "planned: [#38](https://github.com/jonasbove/theta/issues/38)"
+  },
+  "rls:conversations.conversations_select": {
+    "notes": "planned: [#38](https://github.com/jonasbove/theta/issues/38)"
+  },
+  "rls:conversation_participants.conversation_participants_select": {
+    "notes": "planned: [#38](https://github.com/jonasbove/theta/issues/38)"
+  },
+  "op:GET /conversations/{id}/messages": {
+    "notes": "planned: [#39](https://github.com/jonasbove/theta/issues/39)"
+  },
+  "op:GET /conversations/search": {
+    "notes": "planned: [#39](https://github.com/jonasbove/theta/issues/39)"
+  },
+  "op:GET /conversations/{id}/report-targets": {
+    "notes": "planned: [#39](https://github.com/jonasbove/theta/issues/39)"
+  },
+  "op:GET /messages/{id}/reactions": {
+    "notes": "planned: [#39](https://github.com/jonasbove/theta/issues/39)"
+  },
+  "rls:messages.messages_all": {
+    "notes": "planned: [#39](https://github.com/jonasbove/theta/issues/39)"
+  },
+  "op:GET /users": {
+    "notes": "planned: [#40](https://github.com/jonasbove/theta/issues/40)"
+  },
+  "op:GET /users/{id}": {
+    "notes": "planned: [#40](https://github.com/jonasbove/theta/issues/40)"
+  },
+  "op:GET /users/{id}/messaging": {
+    "notes": "planned: [#40](https://github.com/jonasbove/theta/issues/40)"
+  },
+  "rls:user_profiles.user_profiles_select": {
+    "notes": "planned: [#40](https://github.com/jonasbove/theta/issues/40)"
+  },
+  "op:GET /me/blocks": {
+    "notes": "planned: [#41](https://github.com/jonasbove/theta/issues/41)"
+  },
+  "op:GET /me/deletion-preview": {
+    "notes": "planned: [#41](https://github.com/jonasbove/theta/issues/41)"
+  },
+  "op:GET /me/verification": {
+    "notes": "planned: [#41](https://github.com/jonasbove/theta/issues/41)"
+  },
+  "op:GET /me/data-exports": {
+    "notes": "planned: [#41](https://github.com/jonasbove/theta/issues/41)"
+  },
+  "rls:data_exports.data_exports_own": {
+    "notes": "planned: [#41](https://github.com/jonasbove/theta/issues/41)"
+  },
+  "op:GET /groups/{ref}/emojis": {
+    "notes": "planned: [#42](https://github.com/jonasbove/theta/issues/42)"
+  },
+  "op:GET /groups/{ref}/emojis/{shortcode}": {
+    "notes": "planned: [#42](https://github.com/jonasbove/theta/issues/42)"
+  },
+  "op:GET /me/emoji-frequencies": {
+    "notes": "planned: [#42](https://github.com/jonasbove/theta/issues/42)"
+  },
+  "op:GET /me/emojis": {
+    "notes": "planned: [#42](https://github.com/jonasbove/theta/issues/42)"
+  },
+  "rls:custom_emojis.custom_emojis_all": {
+    "notes": "planned: [#42](https://github.com/jonasbove/theta/issues/42)"
+  },
+  "rls:user_emoji_frequencies.user_emoji_frequencies_all": {
+    "notes": "planned: [#42](https://github.com/jonasbove/theta/issues/42)"
+  },
+  "op:GET /invites/token/{token}": {
+    "notes": "planned: [#43](https://github.com/jonasbove/theta/issues/43)"
+  },
+  "op:GET /invite-links/token/{token}": {
+    "notes": "planned: [#43](https://github.com/jonasbove/theta/issues/43)"
+  },
+  "op:GET /personal-invite-links/token/{token}": {
+    "notes": "planned: [#43](https://github.com/jonasbove/theta/issues/43)"
+  },
+  "op:GET /conversation-invite-links/token/{token}": {
+    "notes": "planned: [#43](https://github.com/jonasbove/theta/issues/43)"
+  },
+  "op:GET /me/welcome": {
+    "notes": "planned: [#43](https://github.com/jonasbove/theta/issues/43)"
+  },
+  "rls:invites.invites_all": {
+    "notes": "planned: [#43](https://github.com/jonasbove/theta/issues/43)"
+  },
+  "rls:group_invite_links.group_invite_links_all": {
+    "notes": "planned: [#43](https://github.com/jonasbove/theta/issues/43)"
+  },
+  "rls:personal_invite_links.personal_invite_links_own": {
+    "notes": "planned: [#43](https://github.com/jonasbove/theta/issues/43)"
+  },
+  "rls:conversation_invite_links.conversation_invite_links_all": {
+    "notes": "planned: [#43](https://github.com/jonasbove/theta/issues/43)"
+  },
+  "op:GET /groups/{ref}/invite-link": {
+    "notes": "planned: [#44](https://github.com/jonasbove/theta/issues/44)"
+  },
+  "op:GET /groups/{ref}/invites": {
+    "notes": "planned: [#44](https://github.com/jonasbove/theta/issues/44)"
+  },
+  "op:GET /me/invite-links": {
+    "notes": "planned: [#44](https://github.com/jonasbove/theta/issues/44)"
+  },
+  "op:GET /conversations/{id}/invite-link": {
+    "notes": "planned: [#44](https://github.com/jonasbove/theta/issues/44)"
+  },
+  "rls:group_invite_link_joins.group_invite_link_joins_all": {
+    "notes": "planned: [#44](https://github.com/jonasbove/theta/issues/44)"
+  },
+  "rls:conversation_invite_link_joins.conversation_invite_link_joins_select": {
+    "notes": "planned: [#44](https://github.com/jonasbove/theta/issues/44)"
+  },
+  "op:GET /groups/{ref}/chat": {
+    "notes": "planned: [#45](https://github.com/jonasbove/theta/issues/45)"
+  },
+  "op:GET /groups/{ref}/broadcasts": {
+    "notes": "planned: [#45](https://github.com/jonasbove/theta/issues/45)"
+  },
+  "op:GET /groups/{ref}/broadcasts/{id}": {
+    "notes": "planned: [#45](https://github.com/jonasbove/theta/issues/45)"
+  },
+  "rls:broadcasts.broadcasts_read": {
+    "notes": "planned: [#45](https://github.com/jonasbove/theta/issues/45)"
+  },
+  "op:GET /groups/{ref}/flags": {
+    "notes": "planned: [#46](https://github.com/jonasbove/theta/issues/46)"
+  },
+  "op:GET /groups/{ref}/banned-words": {
+    "notes": "planned: [#46](https://github.com/jonasbove/theta/issues/46)"
+  },
+  "op:GET /groups/{ref}/dm-reports": {
+    "notes": "planned: [#46](https://github.com/jonasbove/theta/issues/46)"
+  },
+  "vis:predicate:flagInGroupQueue": {
+    "notes": "planned: [#46](https://github.com/jonasbove/theta/issues/46)"
+  },
+  "rls:moderation_flags.moderation_flags_select": {
+    "notes": "planned: [#46](https://github.com/jonasbove/theta/issues/46)"
+  },
+  "rls:moderation_words.moderation_words_select": {
+    "notes": "planned: [#46](https://github.com/jonasbove/theta/issues/46)"
+  },
+  "op:GET /admin/feedbacks": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "op:GET /admin/feedbacks/counts": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "op:GET /admin/groups/{ref}/features": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "op:GET /admin/stats": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "op:GET /admin/users/lookup": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "op:GET /admin/users/{id}/features": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "vis:route:staff": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "http:page-pagination": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "rls:feedbacks.feedbacks_read": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "rls:feedback_uploads.feedback_uploads_read": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "rls:feedback_replies.feedback_replies_admin": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "rls:group_features.group_features_read": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "rls:user_features.user_features_read": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "rls:stats.daily_stats.daily_stats_stats_reader": {
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+  },
+  "op:GET /admin/content-reports": {
+    "notes": "planned: [#48](https://github.com/jonasbove/theta/issues/48)"
+  },
+  "op:GET /admin/dm-reports": {
+    "notes": "planned: [#48](https://github.com/jonasbove/theta/issues/48)"
+  },
+  "op:GET /admin/dm-reports/counts": {
+    "notes": "planned: [#48](https://github.com/jonasbove/theta/issues/48)"
+  },
+  "op:GET /admin/group-reports": {
+    "notes": "planned: [#48](https://github.com/jonasbove/theta/issues/48)"
+  },
+  "op:GET /admin/group-reports/counts": {
+    "notes": "planned: [#48](https://github.com/jonasbove/theta/issues/48)"
+  },
+  "op:GET /admin/verification": {
+    "notes": "planned: [#48](https://github.com/jonasbove/theta/issues/48)"
+  },
+  "op:GET /admin/verification-requests": {
+    "notes": "planned: [#48](https://github.com/jonasbove/theta/issues/48)"
+  },
+  "rls:content_reports.content_reports_admin": {
+    "notes": "planned: [#48](https://github.com/jonasbove/theta/issues/48)"
+  },
+  "rls:group_reports.group_reports_admin": {
+    "notes": "planned: [#48](https://github.com/jonasbove/theta/issues/48)"
+  },
+  "op:GET /search": {
+    "notes": "planned: [#49](https://github.com/jonasbove/theta/issues/49)"
+  },
+  "route:GET /health/live": {
+    "notes": "planned: [#50](https://github.com/jonasbove/theta/issues/50)"
+  },
+  "route:GET /health": {
+    "notes": "planned: [#50](https://github.com/jonasbove/theta/issues/50)"
+  },
+  "route:GET /api/v1/openapi.json": {
+    "notes": "planned: [#50](https://github.com/jonasbove/theta/issues/50)"
+  },
+  "http:openapi-document": {
+    "notes": "planned: [#50](https://github.com/jonasbove/theta/issues/50)"
+  },
+  "http:root-error-shape": {
+    "notes": "planned: [#50](https://github.com/jonasbove/theta/issues/50)"
+  },
+  "op:POST /groups/{ref}/rules": {
+    "notes": "planned: [#51](https://github.com/jonasbove/theta/issues/51)"
+  },
+  "op:DELETE /groups/{ref}/rules/{id}": {
+    "notes": "planned: [#51](https://github.com/jonasbove/theta/issues/51)"
+  },
+  "op:PATCH /groups/{ref}/rules/{id}": {
+    "notes": "planned: [#51](https://github.com/jonasbove/theta/issues/51)"
+  },
+  "http:idempotency-keys": {
+    "notes": "planned: [#51](https://github.com/jonasbove/theta/issues/51)"
+  },
+  "rls:idempotency_keys.idempotency_keys_all": {
+    "notes": "planned: [#51](https://github.com/jonasbove/theta/issues/51)"
+  },
+  "rls:group_rules.group_rules_insert": {
+    "notes": "planned: [#51](https://github.com/jonasbove/theta/issues/51)"
+  },
+  "rls:group_rules.group_rules_update": {
+    "notes": "planned: [#51](https://github.com/jonasbove/theta/issues/51)"
+  },
+  "rls:group_rules.group_rules_delete": {
+    "notes": "planned: [#51](https://github.com/jonasbove/theta/issues/51)"
+  },
+  "op:POST /me/password": {
+    "notes": "planned: [#52](https://github.com/jonasbove/theta/issues/52)"
+  },
+  "op:POST /password-resets/redeem": {
+    "notes": "planned: [#52](https://github.com/jonasbove/theta/issues/52)"
+  },
+  "op:POST /login-codes": {
+    "notes": "planned: [#53](https://github.com/jonasbove/theta/issues/53)"
+  },
+  "op:POST /login-codes/redeem": {
+    "notes": "planned: [#53](https://github.com/jonasbove/theta/issues/53)"
+  },
+  "op:POST /login-links/redeem": {
+    "notes": "planned: [#53](https://github.com/jonasbove/theta/issues/53)"
+  },
+  "effect:mail-login-code": {
+    "notes": "planned: [#53](https://github.com/jonasbove/theta/issues/53)"
+  },
+  "op:PATCH /me": {
+    "notes": "planned: [#54](https://github.com/jonasbove/theta/issues/54)"
+  },
+  "op:PUT /me/blocks/{userId}": {
+    "notes": "planned: [#54](https://github.com/jonasbove/theta/issues/54)"
+  },
+  "op:DELETE /me/blocks/{userId}": {
+    "notes": "planned: [#54](https://github.com/jonasbove/theta/issues/54)"
+  },
+  "op:PUT /me/experiments/{feature}": {
+    "notes": "planned: [#54](https://github.com/jonasbove/theta/issues/54)"
+  },
+  "rls:user_profiles.user_profiles_insert": {
+    "notes": "planned: [#54](https://github.com/jonasbove/theta/issues/54)"
+  },
+  "rls:user_profiles.user_profiles_update": {
+    "notes": "planned: [#54](https://github.com/jonasbove/theta/issues/54)"
+  },
+  "rls:user_profiles.user_profiles_delete": {
+    "notes": "planned: [#54](https://github.com/jonasbove/theta/issues/54)"
+  },
+  "op:POST /posts/{id}/comments": {
+    "notes": "planned: [#55](https://github.com/jonasbove/theta/issues/55)"
+  },
+  "rls:notifications.notifications_insert": {
+    "notes": "planned: [#55](https://github.com/jonasbove/theta/issues/55)"
+  },
+  "rls:pending_notification_emails.pending_notification_emails_insert": {
+    "notes": "planned: [#55](https://github.com/jonasbove/theta/issues/55)"
+  },
+  "op:POST /groups/{ref}/posts": {
+    "notes": "planned: [#56](https://github.com/jonasbove/theta/issues/56)"
+  },
+  "op:PATCH /posts/{id}": {
+    "notes": "planned: [#56](https://github.com/jonasbove/theta/issues/56)"
+  },
+  "op:DELETE /posts/{id}": {
+    "notes": "planned: [#56](https://github.com/jonasbove/theta/issues/56)"
+  },
+  "rls:post_attachments.post_attachments_insert_members": {
+    "notes": "planned: [#56](https://github.com/jonasbove/theta/issues/56)"
+  },
+  "rls:post_attachments.post_attachments_update_members": {
+    "notes": "planned: [#56](https://github.com/jonasbove/theta/issues/56)"
+  },
+  "rls:post_attachments.post_attachments_delete_members": {
+    "notes": "planned: [#56](https://github.com/jonasbove/theta/issues/56)"
+  },
+  "op:PUT /groups/{ref}/membership": {
+    "notes": "planned: [#57](https://github.com/jonasbove/theta/issues/57)"
+  },
+  "op:PATCH /groups/{ref}/membership": {
+    "notes": "planned: [#57](https://github.com/jonasbove/theta/issues/57)"
+  },
+  "op:DELETE /groups/{ref}/membership": {
+    "notes": "planned: [#57](https://github.com/jonasbove/theta/issues/57)"
+  },
+  "rls:memberships.memberships_insert": {
+    "notes": "planned: [#57](https://github.com/jonasbove/theta/issues/57)"
+  },
+  "rls:memberships.memberships_update": {
+    "notes": "planned: [#57](https://github.com/jonasbove/theta/issues/57)"
+  },
+  "rls:memberships.memberships_delete": {
+    "notes": "planned: [#57](https://github.com/jonasbove/theta/issues/57)"
+  },
+  "op:POST /notifications/read": {
+    "notes": "planned: [#58](https://github.com/jonasbove/theta/issues/58)"
+  },
+  "op:POST /notifications/unread": {
+    "notes": "planned: [#58](https://github.com/jonasbove/theta/issues/58)"
+  },
+  "op:POST /notifications/delete": {
+    "notes": "planned: [#58](https://github.com/jonasbove/theta/issues/58)"
+  },
+  "op:PATCH /notifications/{id}/mute-options": {
+    "notes": "planned: [#58](https://github.com/jonasbove/theta/issues/58)"
+  },
+  "rls:notifications.notifications_update": {
+    "notes": "planned: [#58](https://github.com/jonasbove/theta/issues/58)"
+  },
+  "rls:notifications.notifications_delete": {
+    "notes": "planned: [#58](https://github.com/jonasbove/theta/issues/58)"
+  },
+  "op:POST /conversations": {
+    "notes": "planned: [#59](https://github.com/jonasbove/theta/issues/59)"
+  },
+  "op:POST /conversations/{id}/messages": {
+    "notes": "planned: [#59](https://github.com/jonasbove/theta/issues/59)"
+  },
+  "rls:conversations.conversations_insert": {
+    "notes": "planned: [#59](https://github.com/jonasbove/theta/issues/59)"
+  },
+  "rls:conversation_participants.conversation_participants_insert": {
+    "notes": "planned: [#59](https://github.com/jonasbove/theta/issues/59)"
+  },
+  "op:PUT /events/{id}/rsvp": {
+    "notes": "planned: [#60](https://github.com/jonasbove/theta/issues/60)"
+  },
+  "op:DELETE /events/{id}/rsvp": {
+    "notes": "planned: [#60](https://github.com/jonasbove/theta/issues/60)"
+  },
+  "cmd:worker-process": {
+    "notes": "planned: [#61](https://github.com/jonasbove/theta/issues/61)"
+  },
+  "job:theta.mail": {
+    "notes": "planned: [#61](https://github.com/jonasbove/theta/issues/61)"
+  },
+  "effect:mail-transport-smtp": {
+    "notes": "planned: [#61](https://github.com/jonasbove/theta/issues/61)"
+  },
+  "effect:mail-transport-resend-api": {
+    "notes": "planned: [#61](https://github.com/jonasbove/theta/issues/61)"
+  },
+  "effect:mail-transport-log": {
+    "notes": "planned: [#61](https://github.com/jonasbove/theta/issues/61)"
+  },
+  "effect:mail-kill-switch": {
+    "notes": "planned: [#61](https://github.com/jonasbove/theta/issues/61)"
+  },
+  "effect:mail-legacy-kinds": {
+    "notes": "planned: [#61](https://github.com/jonasbove/theta/issues/61)"
+  },
+  "op:POST /signup-requests": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "op:POST /signup-requests/redeem-code": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "op:POST /registrations": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "op:POST /registrations/activate": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "op:POST /registrations/activation-resend": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "op:POST /registrations/activation-status": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "op:POST /me/account-code": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "op:POST /me/email-change": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "op:POST /me/email-change/confirm": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "op:DELETE /me": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "op:POST /me/welcome/seen": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "op:POST /me/data-exports": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "op:GET /me/data-exports/{id}/download": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "effect:mail-signup-code": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "effect:mail-activation": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "effect:mail-email-change-code": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "effect:mail-account-code": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "effect:mail-email-changed": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "effect:mail-account-deleted": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "effect:mail-data-export-ready": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "effect:storage-data-export-zip": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "job:theta.data-export": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "job:theta.expire-data-exports": {
+    "notes": "planned: [#62](https://github.com/jonasbove/theta/issues/62) (to be split)"
+  },
+  "op:DELETE /admin/users/{id}/theta-verification": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "op:PUT /admin/users/{id}/theta-verification": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "op:POST /admin/verification-requests/{id}/dismiss": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "op:POST /admin/verification/announcement": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "op:DELETE /me/held-group-creations/{id}": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "op:POST /me/verification-request": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "op:POST /me/verification/complete-held": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "op:POST /me/identity-verification": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "op:DELETE /me/identity-verification": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "op:POST /me/identity-verification/app-flow": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "op:POST /me/identity-verification/app-flow/complete": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "op:POST /me/identity-verification/takeover": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "http:verification-write-gate": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "effect:identity-mitid-idura": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "effect:mail-mitid-moved": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "effect:mail-theta-verified": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "effect:mail-verification-announcement": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "job:theta.verification-announcement": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "job:theta.complete-held": {
+    "notes": "planned: [#63](https://github.com/jonasbove/theta/issues/63) (to be split)"
+  },
+  "op:POST /groups": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:PATCH /groups/{ref}": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:DELETE /groups/{ref}": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:POST /groups/{ref}/move": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:POST /group-creation-requests": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:POST /group-creation-requests/preview": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:POST /group-creation-requests/redeem": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:POST /group-creation-requests/redeem-code": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:PATCH /groups/{ref}/members/{userId}": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:POST /groups/{ref}/members/{userId}/approve": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:POST /groups/{ref}/members/{userId}/reject": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:POST /groups/{ref}/members/{userId}/ban": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:POST /groups/{ref}/members/{userId}/expel": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:DELETE /groups/{ref}/members/{userId}/suspension": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:PUT /me/group-order": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:DELETE /groups/{ref}/follow": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:PATCH /groups/{ref}/follow": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:PUT /groups/{ref}/follow": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "rls:groups.groups_insert": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "rls:groups.groups_update": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "rls:groups.groups_delete": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "rls:group_follows.group_follows_own": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "effect:mail-group-creation-confirm": {
+    "notes": "planned: [#64](https://github.com/jonasbove/theta/issues/64) (to be split)"
+  },
+  "op:PUT /posts/{id}/reaction": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:DELETE /posts/{id}/reaction": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:DELETE /posts/{id}/polls/{pollId}/vote": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:PUT /posts/{id}/polls/{pollId}/vote": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:POST /posts/{id}/pin": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:POST /posts/{id}/unpin": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:POST /posts/{id}/hide": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:POST /posts/{id}/unhide": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:POST /posts/{id}/make-private": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:POST /posts/{id}/make-public": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:PUT /posts/{id}/mute": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:DELETE /posts/{id}/mute": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:POST /posts/read": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:POST /posts/{id}/share-in-chat": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "rls:reactions.reactions_delete_members": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "rls:reactions.reactions_update_members": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "rls:poll_votes.poll_votes_insert_members": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "rls:poll_votes.poll_votes_update_members": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "rls:poll_votes.poll_votes_delete_members": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "rls:poll_options.poll_options_insert_members": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "rls:poll_options.poll_options_update_members": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "rls:poll_options.poll_options_delete_members": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "rls:post_mutes.post_mutes_insert": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "rls:post_mutes.post_mutes_delete": {
+    "notes": "planned: [#65](https://github.com/jonasbove/theta/issues/65) (to be split)"
+  },
+  "op:POST /events": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:PATCH /events/{id}": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:DELETE /events/{id}": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:POST /events/{id}/posts": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:DELETE /events/{id}/attendance-request": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:PUT /events/{id}/attendance-request": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:POST /events/{id}/attendance-requests/decisions": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:PUT /events/{id}/invitees": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:DELETE /events/{id}/editors/{userId}": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:PUT /events/{id}/editors/{userId}": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:DELETE /events/{id}/mute": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:PUT /events/{id}/mute": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:DELETE /events/{id}/removals/{userId}": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:PUT /events/{id}/removals/{userId}": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:POST /event-signups/redeem": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:POST /events/{id}/signups": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "rls:event_invitees.event_invitees_insert": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "rls:event_invitees.event_invitees_update": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "rls:event_invitees.event_invitees_delete": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "rls:event_mutes.event_mutes_insert": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "rls:event_mutes.event_mutes_delete": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "rls:event_removals.event_removals_insert": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "rls:event_removals.event_removals_delete": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "effect:mail-event-signup": {
+    "notes": "planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split)"
+  },
+  "op:PATCH /me/notification-preferences": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "op:PUT /me/notification-preferences/groups/{ref}": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "op:DELETE /me/notification-preferences/groups/{ref}": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "op:POST /me/notification-preferences/unsubscribe": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "op:POST /me/push-subscriptions": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "op:DELETE /me/push-subscriptions/{id}": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "op:PATCH /email-preferences/{token}": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "op:POST /email-preferences/{token}/unsubscribe": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "rls:notification_preferences.notification_preferences_insert": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "rls:notification_preferences.notification_preferences_update": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "rls:notification_preferences.notification_preferences_delete": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "rls:group_notification_overrides.group_notification_overrides_insert": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "rls:group_notification_overrides.group_notification_overrides_update": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "rls:group_notification_overrides.group_notification_overrides_delete": {
+    "notes": "planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split)"
+  },
+  "op:PATCH /conversations/{id}": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:POST /conversations/{id}/accept": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:POST /conversations/{id}/decline": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:POST /conversations/{id}/leave": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:POST /conversations/{id}/participants": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:DELETE /conversations/{id}/participants/{userId}": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:PATCH /conversations/{id}/participation": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:POST /conversations/{id}/read": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:POST /conversations/{id}/rejoin": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:POST /conversations/{id}/reports": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:POST /conversations/{id}/unread": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:DELETE /messages/{id}": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:PATCH /messages/{id}": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:DELETE /messages/{id}/reactions/{emoji}": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:PUT /messages/{id}/reactions/{emoji}": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:PATCH /groups/{ref}/dm-reports/{id}": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:PATCH /admin/dm-reports/{id}": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "rls:conversations.conversations_update": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "rls:conversations.conversations_delete": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "rls:conversation_participants.conversation_participants_update": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "rls:conversation_participants.conversation_participants_delete": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "effect:mail-staff-dm-report": {
+    "notes": "planned: [#68](https://github.com/jonasbove/theta/issues/68) (to be split)"
+  },
+  "op:POST /groups/{ref}/invites": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /invites/token/{token}/accept": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /invites/token/{token}/decline": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:DELETE /invites/{id}": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /invites/{id}/link": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /invites/{id}/resend": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /groups/{ref}/invite-link": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /invite-links/token/{token}/join": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /invite-links/token/{token}/registrations": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:DELETE /invite-links/{id}": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /invite-links/{id}/link": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /me/invite-links": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:DELETE /me/invite-links/{id}": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:PATCH /me/invite-links/{id}": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /me/invite-links/{id}/link": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /personal-invite-links/token/{token}/registrations": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /conversation-invite-links/token/{token}/join": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /conversation-invite-links/token/{token}/registrations": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:DELETE /conversations/{id}/invite-link": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /conversations/{id}/invite-link": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /conversations/{id}/invite-link/link": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:DELETE /me/verification/held-conversation-joins/{conversationId}": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "rls:memberships.memberships_insert_invited": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "effect:mail-invite": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "effect:mail-invite-existing-user": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "effect:mail-group-link-activation": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "effect:mail-group-link-existing-user": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "effect:mail-conversation-link-activation": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "effect:mail-conversation-link-existing-user": {
+    "notes": "planned: [#69](https://github.com/jonasbove/theta/issues/69) (to be split)"
+  },
+  "op:POST /flags/{id}/delete-post": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "op:POST /flags/{id}/dismiss": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "op:POST /flags/{id}/hide-post": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "op:POST /groups/{ref}/banned-words": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "op:DELETE /groups/{ref}/banned-words/{id}": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "op:POST /posts/{id}/flags": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "op:POST /admin/content-reports/{id}/delete": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "op:POST /admin/content-reports/{id}/dismiss": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "op:POST /admin/content-reports/{id}/hide": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "op:POST /admin/content-reports/{id}/unhide": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "op:POST /posts/{id}/reports": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "op:POST /groups/{ref}/reports": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "op:PATCH /admin/group-reports/{id}": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "rls:moderation_flags.moderation_flags_insert": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "rls:moderation_flags.moderation_flags_update": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "rls:moderation_flags.moderation_flags_delete": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "rls:moderation_words.moderation_words_insert": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "rls:moderation_words.moderation_words_update": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "rls:moderation_words.moderation_words_delete": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "rls:content_reports.content_reports_reporter_insert": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "rls:content_reports.content_reports_reporter_select": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "rls:group_reports.group_reports_reporter_insert": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "rls:group_reports.group_reports_reporter_select": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "effect:mail-content-removed": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "effect:mail-illegal-content-report": {
+    "notes": "planned: [#70](https://github.com/jonasbove/theta/issues/70) (to be split)"
+  },
+  "op:POST /groups/{ref}/documents": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:PATCH /documents/{id}": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:DELETE /documents/{id}": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:POST /groups/{ref}/emojis": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:DELETE /groups/{ref}/emojis/{shortcode}": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:POST /groups/{ref}/broadcasts": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:PUT /groups/{ref}/chat": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:DELETE /groups/{ref}/chat": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:GET /groups/{ref}/bot": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:PATCH /groups/{ref}/bot": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:POST /groups/{ref}/bot": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:POST /groups/{ref}/bot/disable": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:POST /groups/{ref}/bot/enable": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:GET /groups/{ref}/bot/traces": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:GET /posts/{id}/bot/trace": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:GET /messages/{id}/bot/trace": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "rls:broadcasts.broadcasts_insert": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "rls:broadcasts.broadcasts_update": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "rls:posts.posts_broadcast_insert": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "rls:group_bots.group_bots_all": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "rls:group_bot_traces.group_bot_traces_all": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "job:theta.broadcast-fanout": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "job:theta.bot-reply": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "effect:http-llm-bot": {
+    "notes": "planned: [#72](https://github.com/jonasbove/theta/issues/72) (to be split)"
+  },
+  "op:POST /admin/feedbacks/sync-linear": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "op:PATCH /admin/feedbacks/{id}": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "op:POST /admin/feedbacks/{id}/linear-issue": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "op:POST /admin/feedbacks/{id}/linear-issue/link": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "op:POST /admin/feedbacks/{id}/reply": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "op:POST /admin/feedbacks/{id}/transcribe": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "op:PUT /admin/groups/{ref}/features/{feature}": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "op:PUT /admin/users/{id}/can-invite": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "op:PUT /admin/users/{id}/dm-strangers-revoked": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "op:PUT /admin/users/{id}/features/{feature}": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "op:PUT /admin/users/{id}/review-account": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "op:POST /feedback": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "rls:feedbacks.feedbacks_insert": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "rls:feedbacks.feedbacks_update": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "rls:feedback_uploads.feedback_uploads_insert": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "rls:group_features.group_features_write": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "rls:user_features.user_features_write": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "effect:mail-feedback-reply": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "effect:http-linear": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "effect:http-transcription": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "job:theta.feedback-linear-sync": {
+    "notes": "planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split)"
+  },
+  "op:GET /media/deleted-person-avatars/{file}": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "op:GET /media/group-avatars/{a}/{b}/{file}": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "op:GET /media/letter-avatars/{letter}/{colour}/{file}": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "op:GET /media/letter-avatars/{letter}/{file}": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "op:GET /media/{id}/{rendition}": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "op:POST /uploads": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "op:GET /uploads/{id}": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "op:GET /uploads/{id}/content": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "route:GET /uploads/*": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "op:GET /link-previews": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "op:GET /link-previews/image": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "op:GET /link-previews/youtube-thumbnail/{videoId}": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "op:GET /link-previews/youtube/{videoId}": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "op:GET /places/search": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "effect:storage-drivers": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "effect:storage-image-hygiene": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "effect:storage-variants": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "effect:storage-letter-avatars": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "effect:storage-compat-uploads": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "effect:http-link-previews": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "effect:http-link-preview-images": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "effect:http-places-bifrost": {
+    "notes": "planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split)"
+  },
+  "op:POST /uploads/video": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "op:GET /media/{id}/hls": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "op:GET /media/{id}/hls/{*}": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "op:GET /media/{id}/mp4": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "op:GET /media/{id}/poster.jpg": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "route:POST /api/v1/uploads/tus": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "route:HEAD /api/v1/uploads/tus/:id": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "route:PATCH /api/v1/uploads/tus/:id": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "route:DELETE /api/v1/uploads/tus/:id": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "route:POST /hooks/bunny-stream": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "effect:storage-video-transcode": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "effect:storage-tus": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "effect:storage-audio-wave": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "effect:storage-bunny-stream": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "effect:webhook-in-bunny": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "job:theta.transcode": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "job:theta.audio-wave": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "job:theta.reap-stuck-uploads": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "job:theta.bunny-migration": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "cmd:bunny-migration-enqueue": {
+    "notes": "planned: [#74](https://github.com/jonasbove/theta/issues/74) (to be split)"
+  },
+  "job:theta.email": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "job:theta.digest": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "job:theta.push": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "job:theta.push-summary": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "job:theta.push-summary-send": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "job:theta.badge-sync": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "job:theta.event-reminder": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "job:theta.expire-temp-bans": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "job:theta.group-rank": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "job:theta.member-snapshot": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "job:theta.daily-stats": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "job:theta.purge-expired-data": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "job:theta.operator-digest": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "effect:mail-notification": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "effect:mail-digest": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "effect:mail-unsubscribe": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "effect:mail-operator-digest": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "effect:push-web": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "effect:push-expo": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "effect:push-payloads": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "effect:push-hold": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "effect:http-daily-stats-heartbeat": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "rls:pending_notification_emails.pending_notification_emails_select": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "rls:pending_notification_emails.pending_notification_emails_delete": {
+    "notes": "planned: [#75](https://github.com/jonasbove/theta/issues/75) (to be split)"
+  },
+  "op:GET /admin/calls": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:GET /calls/{id}": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:POST /calls/{id}/answer": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:POST /calls/{id}/cancel": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:POST /calls/{id}/decline": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:POST /calls/{id}/feedback": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:POST /calls/{id}/join": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:POST /calls/{id}/stats": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:POST /conversations/{id}/calls": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:GET /me/incoming-call": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:GET /groups/{ref}/messenger-import": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:POST /groups/{ref}/messenger-import": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:GET /messenger-claims/{token}": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:POST /messenger-claims/{token}": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:POST /messenger-claims/{token}/registrations": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:DELETE /messenger-imports/{id}": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:PUT /messenger-imports/{id}/authors/{authorId}": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:POST /messenger-imports/{id}/authors/{authorId}/link": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:POST /messenger-imports/{id}/commit": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:PUT /messenger-imports/{id}/items": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:PUT /messenger-imports/{id}/media": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:GET /news": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:GET /news/prefs": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:PUT /news/prefs": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:GET /news/sources": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:GET /news/sources/{id}/icon": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:GET /news/{id}/image": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "route:POST /hooks/livekit": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "rls:calls.calls_participant": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "rls:calls.calls_platform_admin_read": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "rls:call_participants.call_participants_participant": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "rls:call_participants.call_participants_platform_admin_read": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "rls:messenger_imports.messenger_imports_admins": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "rls:messenger_import_authors.messenger_import_authors_admins": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "rls:messenger_import_items.messenger_import_items_admins": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "rls:messenger_import_media.messenger_import_media_admins": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "rls:news_items.news_items_all": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "rls:news_prefs.news_prefs_own": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "job:theta.call-sweep": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "job:theta.messenger-import": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "job:theta.news-ingest": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "effect:push-apns-voip": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "effect:webhook-in-livekit": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "effect:http-livekit-api": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "effect:http-news-rss": {
+    "notes": "planned: [#76](https://github.com/jonasbove/theta/issues/76) (to be split)"
+  },
+  "op:GET /me/connected-apps": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "op:DELETE /me/connected-apps/{slug}": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "op:POST /posts/{postId}/card/actions/{actionId}": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "op:GET /me/verifications": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "op:DELETE /me/verifications/{slug}": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "op:GET /me/verifications/{slug}/callback": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "op:GET /me/verifications/{slug}/start": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "op:GET /verification-providers": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:GET /api/v1/app/groups": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:POST /api/v1/app/posts": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:GET /api/v1/app/groups/:ref/posts": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:GET /api/v1/app/posts/:id/comments": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:POST /api/v1/app/posts/:id/comments": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:PUT /api/v1/app/cards/:externalId": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:POST /api/v1/app/notifications": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:ALL /oidc": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:ALL /oidc/*": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:GET /oidc/interaction/:uid": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:GET /oidc/interaction/:uid/app": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:GET /oidc/interaction/:uid/details": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:POST /oidc/interaction/:uid/confirm": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:POST /oidc/interaction/:uid/abort": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:POST /hooks/verification/:slug": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "vis:route:app": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "rls:app_cards.app_cards_all": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "rls:app_cards.app_cards_public_select": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "rls:connected_apps.connected_apps_select": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "rls:connected_apps.connected_apps_write": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "rls:connected_app_consents.connected_app_consents_app_select": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "rls:connected_app_consents.connected_app_consents_own": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "rls:connected_app_groups.connected_app_groups_select": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "rls:connected_app_groups.connected_app_groups_write": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "rls:verification_providers.verification_providers_select": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "rls:verification_providers.verification_providers_write": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "rls:user_verifications.user_verifications_own": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "rls:group_verification_rules.group_verification_rules_select": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "rls:group_verification_rules.group_verification_rules_write": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "job:theta.app-webhook": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "effect:webhook-in-verification-provider": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "effect:webhook-out-app-events": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "effect:identity-verification-providers": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "effect:identity-oidc-provider": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "cmd:interop-admin": {
+    "notes": "planned: [#77](https://github.com/jonasbove/theta/issues/77) (to be split)"
+  },
+  "route:GET /metrics": {
+    "notes": "planned: [#78](https://github.com/jonasbove/theta/issues/78) (to be split)"
+  },
+  "effect:obs-sentry": {
+    "notes": "planned: [#78](https://github.com/jonasbove/theta/issues/78) (to be split)"
+  },
+  "effect:obs-metrics": {
+    "notes": "planned: [#78](https://github.com/jonasbove/theta/issues/78) (to be split)"
+  },
+  "effect:obs-request-log": {
+    "notes": "planned: [#78](https://github.com/jonasbove/theta/issues/78) (to be split)"
+  },
+  "cmd:dm-rewrap": {
+    "notes": "planned: [#78](https://github.com/jonasbove/theta/issues/78) (to be split)"
+  },
+  "cmd:db-migrate": {
+    "notes": "planned: [#78](https://github.com/jonasbove/theta/issues/78) (to be split)"
   },
   "op:GET /groups/{ref}/rules": {
     "notes": "planned: [#5](https://github.com/jonasbove/theta/issues/5)"
@@ -158,7 +2123,7 @@
     "notes": "egui skeleton: folders view only ([#2](https://github.com/jonasbove/theta/issues/2)); files in [#8](https://github.com/jonasbove/theta/issues/8)"
   },
   "http:cors": {
-    "notes": "the recording runs with `CORS_ORIGINS` empty, so CORS is unrecorded; wired routes send a request with `Origin` to the original when it is configured"
+    "notes": "the recording runs with `CORS_ORIGINS` empty, so CORS is unrecorded; wired routes send a request with `Origin` to the original when it is configured; the rest: [#25](https://github.com/jonasbove/theta/issues/25)"
   },
   "http:legacy-id-shim": {
     "notes": "not ported: wired routes send 1-14 digit path ids to the original"
