@@ -4,7 +4,7 @@ Nothing in the port counts as done because somebody says so. `PARITY.md` has one
 
 ## Considered Options
 
-- **Port the existing backend test suite and run it against Rust.** Kept as a later option, not the gate: 123 of its test files drive Fastify in-process with per-test databases, so they cannot target another process without a bridge.
+- **Run the existing backend test suite against Rust.** Not the only gate, because its test files drive Fastify in-process and half of them reach into the process. It became a gate beside the replay once the suite could send its requests over HTTP: [ADR 0007](0007-the-originals-test-suite-runs-over-http.md).
 
 ## Consequences
 

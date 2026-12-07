@@ -43,7 +43,14 @@ export default defineConfig({
     globalSetup: ["./test/global-setup.ts"],
     // Runs once per test FILE, before that file's own hooks: it empties the
     // database so no file inherits another's rows. See test/setup-file.ts.
-    setupFiles: ["./test/setup-file.ts"],
+    setupFiles: [
+      "./test/setup-file.ts",
+      // FORK-ONLY (jonasbove/theta, the Rust port; rust/docs/adr/0007). Unset,
+      // which is the default and all upstream ever runs, this adds nothing.
+      // Set, `buildServer()` in a test starts the Rust front door and
+      // `app.inject()` sends its request there over HTTP.
+      ...(process.env.THETA_SUITE_OVER_HTTP ? ["./test/fork-over-http/setup.ts"] : []),
+    ],
     // One fork: the suite shares one database, and this host runs several
     // agents at once. Parallel workers would fight over the same rows and
     // triple the memory for no wall-clock gain on a suite this size.

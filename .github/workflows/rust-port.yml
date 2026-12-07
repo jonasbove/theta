@@ -14,6 +14,10 @@
 #   6. the repository's own four OpenAPI contract gates (`pnpm contract:check`)
 #      still pass. Upstream's ci-contract.yml runs them on pull requests and on
 #      `main` only, so nothing else runs them for a push to `rust-port`.
+#
+# A second job, beside the first: the original's own backend test suite with
+# every request sent to a front door over HTTP (rust/docs/adr/0007), so the
+# tests upstream wrote for a wired route test the Rust that answers it.
 name: Rust port
 
 on:
@@ -199,3 +203,75 @@ jobs:
             rust/writes/rust/app-cases/replay-report.md
             rust/writes/rust/app-cases/replay-routes.md
           if-no-files-found: ignore
+
+  # The suite over HTTP (rust/docs/adr/0007, rust/scripts/suite/over-http.sh).
+  # A job of its own so it runs beside the gates above instead of after them.
+  suite-over-http:
+    name: The original's test suite over HTTP
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: theta
+          POSTGRES_PASSWORD: theta
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U theta"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: backend/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: |
+            backend/pnpm-lock.yaml
+            pnpm-lock.yaml
+
+      - name: Install the original's dependencies
+        working-directory: backend
+        run: pnpm install --frozen-lockfile
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      # Its own cache: this job builds the front door only, and must not
+      # replace the first job's larger one under the same key.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/app/target
+          key: rust-port-suite-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust/app/Cargo.lock') }}
+          restore-keys: rust-port-suite-${{ runner.os }}-
+
+      - name: Build the front door
+        working-directory: rust/app
+        run: cargo build --release
+
+      # Every file listed `http` in rust/scripts/suite/files.tsv, in three
+      # shards, each on its own throwaway database. Fails when a test fails,
+      # when the list and backend/test disagree (a new upstream test file), or
+      # when no request on a wired route was answered by Rust.
+      - name: The original's test suite, over HTTP against the front door
+        run: bash rust/scripts/suite/over-http.sh all
+        env:
+          # As upstream's ci-backend.yml gives the suite: one vitest worker
+          # per shard holds every file's modules.
+          NODE_OPTIONS: --max-old-space-size=4096

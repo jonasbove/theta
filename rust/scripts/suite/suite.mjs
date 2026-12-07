@@ -1,0 +1,258 @@
+#!/usr/bin/env node
+// The bookkeeping of the suite-over-HTTP gate (ADR 0007). `over-http.sh` runs
+// it; it starts nothing itself.
+//
+//   node rust/scripts/suite/suite.mjs check
+//       files.tsv and backend/test agree: every `*.test.ts` has exactly one
+//       row, no row names a missing file, and a file is `in-process` exactly
+//       when it never calls `buildServer()`. (`cannot`: it calls it, but
+//       needs the Fastify instance itself; never run.)
+//   node rust/scripts/suite/suite.mjs select wired|all|fails
+//       the test files of that selection, one per line, relative to backend/.
+//   node rust/scripts/suite/suite.mjs report wired|all|fails <dir>
+//       reads what the run left in <dir> (vitest's JSON per shard, the
+//       requests the tests sent, the requests the front door passed to the
+//       original) and prints the result. Exits non-zero when a file failed,
+//       a selected file did not run, or a wired route was never answered by
+//       Rust.
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = join(here, "../../..");
+const backend = join(repo, "backend");
+const STATUSES = ["http", "fails", "cannot", "in-process"];
+
+function fail(message) {
+  console.error(`suite over HTTP: ${message}`);
+  process.exit(1);
+}
+
+/** files.tsv: `status<TAB>file<TAB>note`, `#` comments and blank lines. */
+function list() {
+  const rows = [];
+  const lines = readFileSync(join(here, "files.tsv"), "utf8").split("\n");
+  lines.forEach((line, i) => {
+    if (!line.trim() || line.startsWith("#")) return;
+    const [status, file, note = ""] = line.split("\t");
+    if (!STATUSES.includes(status) || !file) fail(`files.tsv line ${i + 1} is not "status<TAB>file<TAB>note": ${line}`);
+    if (status !== "http" && !note.trim()) fail(`files.tsv line ${i + 1}: a ${status} row says why in its note`);
+    rows.push({ status, file, note });
+  });
+  return rows;
+}
+
+function testFilesOnDisk(dir = join(backend, "test")) {
+  const found = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...testFilesOnDisk(path));
+    else if (entry.name.endsWith(".test.ts")) found.push(relative(backend, path));
+  }
+  return found.sort();
+}
+
+/** A call outside a comment line; a file that only writes about it does not count. */
+const callsBuildServer = (file) =>
+  readFileSync(join(backend, file), "utf8")
+    .split("\n")
+    .some((line) => !/^\s*(\*|\/\/|\/\*)/.test(line) && /\bbuildServer\(/.test(line));
+
+function check() {
+  const rows = list();
+  const listed = new Map();
+  const problems = [];
+  for (const row of rows) {
+    if (listed.has(row.file)) problems.push(`${row.file} has two rows`);
+    listed.set(row.file, row);
+  }
+  const onDisk = testFilesOnDisk();
+  for (const file of onDisk) {
+    if (!listed.has(file)) {
+      problems.push(`${file} has no row: a new test file. Run it (over-http.sh, see rust/docs/rust-port.md) and add it as http, fails, cannot or in-process`);
+    }
+  }
+  for (const row of rows) {
+    if (!onDisk.includes(row.file)) {
+      problems.push(`${row.file} is listed but gone: remove its row`);
+      continue;
+    }
+    const builds = callsBuildServer(row.file);
+    if (row.status === "in-process" && builds) {
+      problems.push(`${row.file} is listed in-process but calls buildServer(): it sends requests, so it is http or fails`);
+    }
+    if (row.status !== "in-process" && !builds) {
+      problems.push(`${row.file} is listed ${row.status} but never calls buildServer(): it sends nothing to the front door, so it is in-process`);
+    }
+  }
+  if (problems.length) fail(`files.tsv and backend/test disagree:\n  ${problems.join("\n  ")}`);
+  return rows;
+}
+
+/** The wired routes, as the front door's manifest has them. */
+function wiredRoutes() {
+  const manifest = JSON.parse(readFileSync(join(repo, "rust/app/rust-anything.json"), "utf8"));
+  const routes = [...new Set(manifest.units.flatMap((unit) => unit.routes ?? []))];
+  return routes.map((template) => {
+    const parts = template.split(/\{[^}]+\}/);
+    const escaped = parts.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    return {
+      template,
+      // The literal stretches of the path, for finding test files that ask for it.
+      literals: parts.filter((part) => part.length > 1),
+      matches: new RegExp(`^${escaped.join("[^/]+")}$`),
+    };
+  });
+}
+
+/**
+ * `wired`: the http files that mention every literal stretch of some wired
+ * route. Loose on purpose (a file that builds the path from pieces still
+ * counts); the report fails when a wired route got no answer from Rust, so a
+ * selection that misses a route's tests does not pass quietly.
+ */
+function select(mode) {
+  const rows = check();
+  if (mode === "all") return rows.filter((row) => row.status === "http").map((row) => row.file);
+  if (mode === "fails") return rows.filter((row) => row.status === "fails").map((row) => row.file);
+  if (mode !== "wired") fail("usage: suite.mjs select wired|all|fails");
+  const routes = wiredRoutes();
+  return rows
+    .filter((row) => row.status === "http")
+    .map((row) => row.file)
+    .filter((file) => {
+      const source = readFileSync(join(backend, file), "utf8");
+      return routes.some((route) => route.literals.every((literal) => source.includes(literal)));
+    });
+}
+
+/** The lines of every `<prefix><shard>.log` in the run's folder. */
+function lines(dir, prefix) {
+  return readdirSync(dir)
+    .filter((name) => name.startsWith(prefix) && name.endsWith(".log"))
+    .flatMap((name) => readFileSync(join(dir, name), "utf8").split("\n").filter(Boolean));
+}
+
+function report(mode, dir) {
+  const selected = select(mode);
+  const ran = new Map();
+  let tests = { passed: 0, failed: 0, skipped: 0 };
+  for (const name of readdirSync(dir).filter((n) => /^shard\d+\.json$/.test(n))) {
+    let shard;
+    try {
+      shard = JSON.parse(readFileSync(join(dir, name), "utf8"));
+    } catch (error) {
+      fail(`${name} is not vitest's JSON report (${error.message}); did the run start?`);
+    }
+    for (const result of shard.testResults) {
+      ran.set(relative(backend, result.name), result.status);
+      for (const assertion of result.assertionResults) {
+        if (assertion.status === "passed") tests.passed += 1;
+        else if (assertion.status === "failed") tests.failed += 1;
+        else tests.skipped += 1;
+      }
+    }
+  }
+  const passed = selected.filter((file) => ran.get(file) === "passed");
+  const failed = selected.filter((file) => ran.has(file) && ran.get(file) !== "passed");
+  const missing = selected.filter((file) => !ran.has(file));
+
+  // Who answered: every request the tests sent, minus the ones the front door
+  // passed to the original (its fallback log; that one also has the harness's
+  // own `GET /health` polls, which are not in the first).
+  const byRustOf = new Map(); // request line -> how many of it Rust answered
+  const filesThatAsked = new Set();
+  for (const logged of lines(dir, "requests")) {
+    const [line, file = ""] = logged.split("\t");
+    byRustOf.set(line, (byRustOf.get(line) ?? 0) + 1);
+    filesThatAsked.add(relative(backend, file));
+  }
+  // An `http` file that sent nothing passed without the front door.
+  const silent = selected.filter((file) => ran.has(file) && !filesThatAsked.has(file));
+  const sentOf = new Map(byRustOf);
+  for (const line of lines(dir, "fallbacks")) {
+    if (byRustOf.get(line) > 0) byRustOf.set(line, byRustOf.get(line) - 1);
+  }
+  const routes = wiredRoutes().map((route) => ({ ...route, rust: 0, original: 0 }));
+  let total = 0;
+  let byRust = 0;
+  const stray = [];
+  for (const [line, count] of sentOf) {
+    const answeredByRust = byRustOf.get(line);
+    total += count;
+    byRust += answeredByRust;
+    const path = line.slice(line.indexOf(" ") + 1).split("?")[0];
+    const route = routes.find((r) => r.matches.test(path));
+    if (route) {
+      route.rust += answeredByRust;
+      route.original += count - answeredByRust;
+    } else if (answeredByRust > 0) {
+      stray.push(`${line} (${answeredByRust})`);
+    }
+  }
+
+  const switchedOff = [...Object.entries(process.env)].some(
+    ([name, value]) => name.startsWith("RUST_ANYTHING_UNIT_") && value === "original",
+  );
+  console.log(`\nSuite over HTTP (${mode}): ${selected.length} files selected`);
+  for (const file of failed) console.log(`  FAILED  ${file}`);
+  for (const file of missing) console.log(`  DID NOT RUN  ${file}`);
+  for (const file of silent) console.log(`  SENT NO REQUEST  ${file}`);
+  console.log("Wired routes, by who answered the suite's requests:");
+  for (const route of routes) {
+    console.log(`  ${route.template}: ${route.rust} by Rust, ${route.original} fell back to the original`);
+  }
+  console.log(
+    `Passed: ${passed.length}/${selected.length} files over HTTP, ${tests.passed} tests passed, ${tests.failed} failed, ` +
+      `${tests.skipped} skipped; ${total} requests, ${byRust} answered by Rust`,
+  );
+
+  if (mode === "fails") {
+    // Not a gate: these files are listed as not passing. Say which pass now.
+    const now = passed.filter((file) => !silent.includes(file));
+    if (now.length) {
+      console.log(`These pass over HTTP now; move them to http in files.tsv:\n  ${now.join("\n  ")}`);
+    }
+    return;
+  }
+  const problems = [];
+  if (failed.length) problems.push(`${failed.length} file(s) failed`);
+  if (missing.length) problems.push(`${missing.length} selected file(s) did not run`);
+  if (silent.length) {
+    problems.push(`${silent.length} file(s) sent no request to a front door: they prove nothing over HTTP, list them in-process`);
+  }
+  if (stray.length) {
+    // Not Rust (the path is not wired) and not the original: the front door
+    // answered it itself, or logged another target than the test sent.
+    problems.push(
+      `${stray.length} request(s) outside the wired routes did not reach the original:\n    ${stray.join("\n    ")}`,
+    );
+  }
+  if (switchedOff) {
+    console.log("A RUST_ANYTHING_UNIT_* switch is set to `original`: this run did not test Rust (a control run).");
+  } else {
+    for (const route of routes.filter((r) => r.rust === 0)) {
+      problems.push(
+        `no request of this run was answered by Rust on ${route.template}: the gate proves nothing about it ` +
+          `(does a selected file ask for it? does every request fall back?)`,
+      );
+    }
+  }
+  if (problems.length) fail(problems.join("\n  "));
+}
+
+const [command, mode, dir] = process.argv.slice(2);
+if (command === "check") {
+  const rows = check();
+  const count = (status) => rows.filter((row) => row.status === status).length;
+  console.log(
+    `files.tsv: ${rows.length} test files; ${count("http")} http, ${count("fails")} fails, ${count("cannot")} cannot, ${count("in-process")} in-process`,
+  );
+} else if (command === "select" && mode) {
+  console.log(select(mode).join("\n"));
+} else if (command === "report" && mode && dir) {
+  report(mode, dir);
+} else {
+  fail("usage: suite.mjs check | select wired|all|fails | report wired|all|fails <dir>");
+}

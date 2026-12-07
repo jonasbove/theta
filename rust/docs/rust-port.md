@@ -10,7 +10,10 @@ Baseline: upstream `v2026.12.01` (`1baff45`). `main` on the fork stays a clean
 mirror of upstream; everything here lives on `rust-port`, in new top-level
 paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
 `rust/docs/` (this file, `adr/`, `handoffs/`), `docs/agents/`,
-`.github/workflows/rust-port.yml`). No upstream file is edited.
+`.github/workflows/rust-port.yml`, `backend/test/fork-over-http/`). One upstream
+file is edited: `backend/vitest.config.ts` gets one more `setupFiles` entry,
+and only when `THETA_SUITE_OVER_HTTP` is set
+([ADR 0007](adr/0007-the-originals-test-suite-runs-over-http.md)).
 
 ## Architecture
 
@@ -74,6 +77,8 @@ paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
 | `rust/app-cases/` | The READS recording: `inputs.jsonl`, `http/*` cases, `fixtures/` (the database snapshot), `replay-report.md`, `replay-routes.md` |
 | `rust/writes/` | The WRITES recording (paced, with mail and push effects) |
 | `rust/scripts/replay/` | Snapshot, reset, dump, record and launch scripts |
+| `rust/scripts/suite/` | The original's test suite over HTTP: the gate (`over-http.sh`), the list of test files and what each is (`files.tsv`), the original's launcher for it |
+| `backend/test/fork-over-http/` | Fork-only: what `buildServer()` is in a test when `THETA_SUITE_OVER_HTTP` is set (a front door, and `inject()` over a socket) |
 | `rust/scripts/parity/` | The generator and inventories behind `PARITY.md`, and `problem-vectors.mts`: the original's problem catalogue, messages and locale rule as vectors (`theta-server/tests/vectors/problem-catalogue.json`), which the catalogue test runs to hold Rust to them |
 | `rust/scripts/dm/` | The original's DM cipher as a filter (`original-cipher.mts`): the DM crypto tests run it to compare Rust with the TypeScript it was ported from |
 | `rust/scripts/body/` | The scripts that have the original compute the body renderer's vectors (`rust/crates/theta-server/tests/body/`) and data tables |
@@ -86,6 +91,7 @@ paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
 | --- | --- | --- |
 | Canary | `rust-anything app replay .` and `… replay rust/writes` | The original still answers its own recording. If this fails, the recording is stale; fix that before reading anything else. |
 | Replay | `bash rust/scripts/replay/replay.sh reads` and `… replay.sh writes` (each is `rust-anything app replay <recording> --build "bash …/front-door.sh <mode>"` plus the routes file) | The front door answers every recorded request with the same status, headers, body, outbound mail/HTTP and database state. `replay-report.md` has the fallback rate, the share still answered by Fastify; `replay-routes.md` beside it names the routes: which were answered by Rust, which fell back, and which cases of a wired route fell back. |
+| Suite over HTTP | `bash rust/scripts/suite/over-http.sh wired` while porting, `… over-http.sh all` before a pull request and in CI | The original's own backend tests pass with every `app.inject()` sent to a front door, each test file on the suite's usual throwaway database. `files.tsv` has a row per test file and says what each is (`http` files are the gate; see [The suite over HTTP](#the-suite-over-http)). The run refuses to start when the list and `backend/test` disagree, and fails when a wired route got no answer from Rust; it prints, per wired route, how many of the suite's requests Rust answered and how many fell back. `wired` runs the `http` files that ask for a wired route. |
 | Slice tests | `cd rust && cargo test --workspace` | The problem catalogue, every message in three languages and the locale rule against vectors the original computes (needs `node` and `backend/node_modules`); session carriers and edge cases, the RLS viewer not outliving its transaction, the visibility matrix (who gets 404), RLS as a backstop without the handler's predicate, the wired routes' fallback rules, and the contract test below. `cd rust/app && cargo test` checks that the paths the front door routes to Rust are the declared ones. |
 | Contract (responses) | part of `cargo test -p theta-server` (`responses_match_the_openapi_contract`) | Walks the wired routes: each handler's real responses validate against its operation's response schemas in `backend/openapi.json`. It fails for a wired operation whose cases (`contract_cases`) do not answer every status it has to prove: each success the operation documents, and each status its rule of visibility denies with (`x-theta-visibility`: 404 for a group rule, 401 for `authenticated`, 401 and 403 for `staff`). The document lists the same eleven error statuses on every operation, so "every documented status" is not a usable bar. |
 | Contract (document) | `pnpm contract:check` | The repository's own four gates. They compare documents generated from the Zod schemas, so they guard the contract the Rust side is held to; they do not exercise Rust. |
@@ -98,7 +104,8 @@ CI (`.github/workflows/rust-port.yml`, fork only) runs all of them, on pushes
 to `rust-port` and pull requests into it. For `pnpm contract:check` it
 installs a pinned oasdiff, fetches `main` to compare against, and passes only
 when the script says all four gates ran: without oasdiff, or without a base
-document, the script itself exits 0. CI also fails when a committed
+document, the script itself exits 0. The suite over HTTP is a job of its own (`suite-over-http`, the whole `http`
+list in three shards), beside the first, so it adds no time to it. CI also fails when a committed
 `replay-report.md` or `replay-routes.md` is not the one its own replay writes,
 so run the replay through `replay.sh` and commit all four files.
 
@@ -172,6 +179,23 @@ cache are switched off (both are per-process memory), routes that call third
 parties are not requested, and the `pgboss` schema is not dumped. Those have
 their own rows in `PARITY.md`.
 
+## The suite over HTTP
+
+Set `THETA_SUITE_OVER_HTTP` and the original's backend tests send every
+`app.inject()` to a front door ([ADR 0007](adr/0007-the-originals-test-suite-runs-over-http.md)).
+`bash rust/scripts/suite/over-http.sh` is the way to run it.
+
+- **One front door per `buildServer()` call**, started with the test process's environment as it is at that moment, stopped by `app.close()` or at the end of the file. Not one per run: the suite truncates the database between files and resets identities, and an original that outlived a file would answer the next one from its caches; a test that sets a variable and builds a second app must get a server that has it. The price is a few seconds per file.
+- **The upstream edit is one `setupFiles` entry in `backend/vitest.config.ts`**, present only when the variable is set, **and nothing else.** The setup file replaces the `buildServer` export of `src/server.ts` for the test files (`vi.mock`); no test file and no source file is edited. The code is in `backend/test/fork-over-http/`, which has to be inside `backend/` to resolve `vitest` and `fastify`.
+- **`inject()` is still light-my-request**, the library behind Fastify's own `inject()`, with a dispatch function that forwards to the front door. The options a test passes and the response object it reads are therefore the same code as in-process.
+- **The front door starts the original through `rust/scripts/suite/original.sh`** when the variable is set (`rust/app/src/original.rs`). The recording's `original.sh` fixes the database, `NODE_ENV` and the limiter; the suite's original must keep what the test set.
+- **The database is the suite's own**: one `theta_test_<pid>` per vitest process, created, migrated and dropped by upstream's `global-setup.ts`, emptied before every file by upstream's `setup-file.ts`. The Rust side and the original both get its URL from the test's environment. Shards are separate vitest processes, so each has its own database.
+- **Which files run is a committed list**, `rust/scripts/suite/files.tsv`, one row per test file: `http` (runs over HTTP and passes: the gate), `fails` (calls `buildServer()` but does not pass over HTTP, with the reason) or `in-process` (never calls `buildServer()`, so it sends nothing). The gate refuses to start when the list and `backend/test` disagree.
+- **That Rust answered is measured, not assumed**: the harness logs every request it sends and the front door logs every request it passes to the original; the difference is what Rust answered, reported per wired route. The gate fails when a wired route got no answer from Rust.
+- **The statuses of `files.tsv`**: `http` (calls `buildServer()` and passes over HTTP: the gate), `fails` (sends requests but does not pass; the note names the test-process seams found in the file and its first failure), `cannot` (needs the Fastify instance itself: `listen`, `register`, the server's log; it never reaches a front door) and `in-process` (never calls `buildServer()`). An `http` row with a note also checks something through a seam of the test process; that part proves nothing about the server.
+- **A new upstream test file** stops the gate until it has a row: run it (`THETA_SUITE_OVER_HTTP=1 TEST_PG_PORT=… pnpm exec vitest run test/<file>` in `backend/`, or add it as `fails` and run `over-http.sh fails`) and list it as what it turned out to be.
+- **What it costs**: the `http` list (68 files, about 1650 tests) takes 3 to 4 minutes in three shards on a developer machine, against about 5 s more per file than in-process. CI runs it as its own job.
+
 ## Working method
 
 Two toolsets, each for what it is good at. [Rust Anything](https://rustanything.ai)
@@ -185,7 +209,7 @@ labels, one `GLOSSARY.md` and ADRs in `rust/docs/adr/`.
 | Skill | Where it is used in the port |
 | --- | --- |
 | `domain-modeling` | [`GLOSSARY.md`](../../GLOSSARY.md) holds Theta's domain words (group, membership, viewer, shell, content, the rules of visibility) and the port's own (front door, wired route, fallback, slice, recording, replay, canary). [`rust/docs/adr/`](adr/) holds the decisions: the strangler front door, reusing Fastify's session and RLS viewer, Drizzle as the only migration owner, the wasm-first egui client, parity by gates. A new term or a hard-to-reverse decision is written down when it is settled, not afterwards. |
-| `to-spec`, then `to-tickets` | The port's spec is [issue #1](https://github.com/jonasbove/theta/issues/1). `PARITY.md` rows are cut into tracer-bullet tickets, one issue per slice, each a sub-issue of the spec with its blocking edges. **Every ticket's acceptance criteria are the gates**: canary, `app replay` at 100% with its routes no longer falling back, the contract test and `pnpm contract:check`, `cargo fmt`/`clippy`/`test` and the wasm build, the ledger updated; plus negative visibility tests wherever a viewer could see something they should not. `PARITY.md` rows link to their issue. |
+| `to-spec`, then `to-tickets` | The port's spec is [issue #1](https://github.com/jonasbove/theta/issues/1). `PARITY.md` rows are cut into tracer-bullet tickets, one issue per slice, each a sub-issue of the spec with its blocking edges. **Every ticket's acceptance criteria are the gates**: canary, `app replay` at 100% with its routes no longer falling back, the original's suite over HTTP with Rust answering its routes, the contract test and `pnpm contract:check`, `cargo fmt`/`clippy`/`test` and the wasm build, the ledger updated; plus negative visibility tests wherever a viewer could see something they should not. `PARITY.md` rows link to their issue. |
 | `tdd` with `implement` / `implement-spec` | A slice is red, green, refactor. The red tests exist before any Rust does: the recorded cases the route still answers by fallback, and the negative visibility and RLS tests written for the slice. Wire the route and the replay goes red wherever Rust differs from the original; make it green; then refactor under it. |
 | `codebase-design` | The seams of `theta-server`: deep modules with small interfaces (who is asking; a transaction as this viewer; one module per domain area with its SQL and rules; the wire envelope). |
 | `diagnosing-bugs` | A replay mismatch. The report names the case, the field and the first differing byte; `app replay --case <name>` is the fast loop. Slice 0's examples: the original stamps `users.updated_at` with `last_seen_at` (found by the database dump, invisible in the response), and Fastify's router answers an over-long path parameter with a 414 before any handler runs. |
@@ -212,6 +236,13 @@ spec whose blockers are all closed.
    without a method). No fallback rule is written per route. Replay: 100%
    passed, lower fallback rate, and the route under "Routes on wired paths" in
    `replay-routes.md`.
+   Then the original's tests for the route: `bash rust/scripts/suite/over-http.sh wired`
+   must pass and count requests answered by Rust on the new route. A `fails`
+   row in `rust/scripts/suite/files.tsv` that asks for the route is worth a
+   look (`over-http.sh fails` says which pass now); a test of the route that
+   fails only over HTTP is a difference between Rust and the original until
+   shown otherwise (`RUST_ANYTHING_UNIT_THETA_SERVER=original bash … over-http.sh wired`
+   is the control run).
 4. Add the operation's cases to `contract_cases`; the contract test fails for
    a wired operation until they answer every status it has to prove.
 5. Set the rows in `rust/scripts/parity/overrides.json` (with the issue link),

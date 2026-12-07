@@ -16,6 +16,13 @@ const ROOT: &str = match option_env!("RUST_ANYTHING_REPO") {
     None => concat!(env!("CARGO_MANIFEST_DIR"), "/../.."),
 };
 const RUN: &[&str] = &["bash", "rust/scripts/replay/original.sh", "reads"];
+/// The original for its own test suite sent over HTTP (ADR 0007): started with
+/// the environment the test built, not the recording's. `original.sh` fixes
+/// the database, `NODE_ENV` and the limiter for the recording, and the suite
+/// needs its own. The variable is the one `backend/vitest.config.ts` is gated
+/// on; nothing else sets it.
+const SUITE_SWITCH: &str = "THETA_SUITE_OVER_HTTP";
+const SUITE_RUN: &[&str] = &["bash", "rust/scripts/suite/original.sh"];
 const FALLBACK_LOG: &str = "RUST_ANYTHING_FALLBACK_LOG";
 const READY: Option<&str> = Some("GET /health");
 
@@ -127,7 +134,11 @@ impl Original {
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .expect("an HTTP client");
-        let (program, rest) = RUN.split_first().expect("the original's command");
+        let run = match std::env::var_os(SUITE_SWITCH) {
+            Some(on) if !on.is_empty() => SUITE_RUN,
+            _ => RUN,
+        };
+        let (program, rest) = run.split_first().expect("the original's command");
         let mut attempt = 0;
         'start: loop {
             attempt += 1;
@@ -264,7 +275,10 @@ pub async fn proxy(State(original): State<Original>, req: Request) -> Response {
         .map_or("/", |p| p.as_str())
         .to_string();
     if let Some(mut file) = log() {
-        let _ = writeln!(file, "{} {target}", parts.method);
+        // One write per line: `writeln!` writes the pieces one by one, and
+        // requests answered at the same moment then mix their lines in the
+        // log, which the suite-over-HTTP gate counts line by line.
+        let _ = file.write_all(format!("{} {target}\n", parts.method).as_bytes());
     }
     let Ok(body) = axum::body::to_bytes(body, 64 * 1024 * 1024).await else {
         return (

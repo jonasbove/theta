@@ -1,0 +1,265 @@
+# The original's backend test files, and what each is to the suite-over-HTTP
+# gate (rust/docs/adr/0007, rust/scripts/suite/over-http.sh).
+#
+#   status<TAB>file (relative to backend/)<TAB>note
+#
+#   http        calls buildServer(), and passes with its requests sent to a
+#               front door. These are the gate. A note says what the file
+#               checks through a seam of the test process (a recorder, a spy,
+#               a stub, a call into src/): that part passes without proving
+#               anything about the server, which is another process.
+#   fails       calls buildServer(), sends requests, and does not pass over
+#               HTTP. The note names the seams of the test process a static
+#               scan found in the file and the file's first failure.
+#               `over-http.sh fails` reruns them and says which pass now.
+#   cannot      calls buildServer() but needs the Fastify instance itself
+#               (listen, register, a route of its own, the server's log, a
+#               mocked module): it sends no request to a front door at all.
+#   in-process  never calls buildServer(): it sends no request, so there is
+#               nothing to send to a front door.
+#
+# One row per test file; the gate refuses to run when backend/test and this
+# list disagree. Keep it sorted by file.
+fails	test/account-deletion.test.ts	uses the in-process mail outbox or job queue recorder; calls into src/ in the test process (setJobQueue). 8 of 19 tests fail, first: AssertionError: expected [] to deeply equal [ 'user-…@example.test' ]
+http	test/acl-attacks.test.ts	
+http	test/acl-matrix.test.ts	
+cannot	test/acl-rls-backstop.test.ts	uses app.get. over HTTP: app.get reaches into the Fastify instance; only inject(), ready() and close() exist against the front door
+cannot	test/acl-viewer-pinned.test.ts	uses vi.mock on the repository layer to capture every route's calls in the test process; over HTTP it captures none ("no routes were captured").
+in-process	test/active-users-metric.test.ts	never calls buildServer()
+in-process	test/activity-push.test.ts	never calls buildServer()
+fails	test/adaptive-poll-floor.test.ts	uses environment set in the test process; calls into src/ in the test process (resetConfig). 1 of 9 tests fail, first: AssertionError: expected 974 to be greater than or equal to 4500
+in-process	test/after-commit.test.ts	never calls buildServer()
+in-process	test/alt-text-twin.test.ts	never calls buildServer()
+fails	test/api-v1-activation-links.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetAuthRateLimits, resetConfig). 4 of 11 tests fail, first: AssertionError: expected [] to have a length of 1 but got +0
+fails	test/api-v1-admin.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetConfig, setAudioTranscoder, runFeedbackLinearSyncJob, runOperatorDigestJob, …). 51 of 145 tests fail, first: AssertionError: expected <id> to be null
+http	test/api-v1-alt-text.test.ts	
+http	test/api-v1-anonymous-post-author.test.ts	
+http	test/api-v1-attachment-scope.test.ts	
+fails	test/api-v1-auth.test.ts	uses the in-process mail outbox or job queue recorder; vi.spyOn; a stubbed fetch/global; environment set in the test process; inject({ remoteAddress }); calls into src/ in the test process (resetConfig, resetAuthRateLimits, clearJwksCache, resetAuthEnv). 29 of 118 tests fail, first: AssertionError: {"error":{"code":"clientHeaderRequired","message":"Anmodningen kommer fra et ukendt sted.","fields":null,"retryAfter":null},"meta":{"r A FINDING among them (issue #87): the front door drops the client's Host, so the original refuses a same-origin Origin (4 tests, "a browser gets the cookie and no token").
+fails	test/api-v1-broadcasts.test.ts	uses calls into src/ in the test process (resetBroadcastDispatcher, runBroadcastFanout, setBroadcastDispatcher). 6 of 30 tests fail, first: AssertionError: expected [] to have a length of 1 but got +0
+fails	test/api-v1-conversation-invite-links.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; app.log; calls into src/ in the test process (resetConfig, runCompleteHeldJob). 3 of 29 tests fail, first: TypeError: Cannot read properties of undefined (reading 'kind')
+fails	test/api-v1-dms.test.ts	uses the in-process mail outbox or job queue recorder; app.register; calls into src/ in the test process (installClientHeaderGuard, installRouteGuard, installProblemHandler, setJobQueue). 1 of 218 tests fail, first: AssertionError: expected [] to deeply equal [ { userId: <id> } ]
+http	test/api-v1-documents.test.ts	
+http	test/api-v1-email-preferences.test.ts	
+http	test/api-v1-emojis.test.ts	
+in-process	test/api-v1-error-report.test.ts	never calls buildServer()
+http	test/api-v1-event-cards.test.ts	
+http	test/api-v1-event-editors.test.ts	
+http	test/api-v1-event-pins.test.ts	
+http	test/api-v1-event-series.test.ts	
+fails	test/api-v1-event-signups.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetAuthRateLimits, resetConfig). 20 of 23 tests fail, first: AssertionError: expected undefined to be truthy
+http	test/api-v1-events.test.ts	
+http	test/api-v1-feed.test.ts	
+http	test/api-v1-group-bots.test.ts	
+http	test/api-v1-group-chat-delete.test.ts	
+fails	test/api-v1-group-creation-requests.test.ts	uses the in-process mail outbox or job queue recorder; vi.spyOn; environment set in the test process; inject({ remoteAddress }); calls into src/ in the test process (resetAuthRateLimits, resetConfig). 22 of 28 tests fail, first: AssertionError: expected [] to deeply equal [ 'group_creation_confirm', …(2) ]
+http	test/api-v1-group-follows.test.ts	
+http	test/api-v1-group-pins.test.ts	not proven over HTTP: what it checks through calls into src/ in the test process (forgetGroupLocationFacets)
+http	test/api-v1-group-points.test.ts	not proven over HTTP: what it checks through calls into src/ in the test process (forgetGroupLocationFacets)
+http	test/api-v1-group-reports.test.ts	
+http	test/api-v1-group-rules.test.ts	
+http	test/api-v1-group-slice.test.ts	
+fails	test/api-v1-groups-near.test.ts	uses buildServer({ logStream }). 1 of 11 tests fail, first: Error: over HTTP: buildServer({ logStream }) reads the server's log in-process; it cannot run against the front door
+http	test/api-v1-groups-recommended.test.ts	not proven over HTTP: what it checks through calls into src/ in the test process (forgetGroupLocationFacets, runGroupRankJob)
+fails	test/api-v1-groups.test.ts	uses calls into src/ in the test process (forgetGroupLocationFacets). 2 of 102 tests fail, first: AssertionError: expected null not to be null
+fails	test/api-v1-illegal-content-reports.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetConfig). 7 of 30 tests fail, first: AssertionError: expected [] to have a length of 1 but got +0
+fails	test/api-v1-invite-links.test.ts	uses the in-process mail outbox or job queue recorder. 8 of 25 tests fail, first: AssertionError: expected [] to have a length of 1 but got +0
+fails	test/api-v1-invite-only-events.test.ts	uses the in-process mail outbox or job queue recorder; calls into src/ in the test process (resetAuthRateLimits). 1 of 17 tests fail, first: TypeError: Cannot read properties of undefined (reading 'text')
+fails	test/api-v1-invite-parents.test.ts	uses the in-process mail outbox or job queue recorder. 2 of 11 tests fail, first: TypeError: Cannot read properties of undefined (reading 'text')
+fails	test/api-v1-invites.test.ts	uses the in-process mail outbox or job queue recorder. 6 of 50 tests fail, first: AssertionError: expected [] to have a length of 1 but got +0
+http	test/api-v1-link-previews.test.ts	
+fails	test/api-v1-login-codes.test.ts	uses the in-process mail outbox or job queue recorder; calls into src/ in the test process (resetAuthRateLimits). 33 of 45 tests fail, first: AssertionError: expected [] to have a length of 1 but got +0
+fails	test/api-v1-media-urls.test.ts	uses vi.spyOn; environment set in the test process; calls into src/ in the test process (resetConfig, forgetPublicMedia, resetUploadStore). 5 of 53 tests fail, first: AssertionError: one batched tier statement per page: expected +0 to be 1 // Object.is equality
+http	test/api-v1-memberships.test.ts	not proven over HTTP: what it checks through calls into src/ in the test process (runExpireTempBansJob)
+http	test/api-v1-moderation.test.ts	
+http	test/api-v1-notification-mutes.test.ts	
+fails	test/api-v1-notifications.test.ts	uses the in-process mail outbox or job queue recorder; vi.spyOn; calls into src/ in the test process (setJobQueue). 2 of 133 tests fail, first: AssertionError: expected [] to deeply equal [ { userId: <id> } ]
+fails	test/api-v1-personal-invite-links.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetConfig, resetAuthRateLimits). 5 of 16 tests fail, first: TypeError: Cannot read properties of undefined (reading 'kind')
+http	test/api-v1-pins.test.ts	
+http	test/api-v1-polls.test.ts	
+fails	test/api-v1-post-cards.test.ts	uses the in-process mail outbox or job queue recorder; calls into src/ in the test process (resetBroadcastDispatcher, runBroadcastFanout, setBroadcastDispatcher, setJobQueue). 11 of 43 tests fail, first: AssertionError: expected [] to have a length of 1 but got +0
+http	test/api-v1-post-participants.test.ts	
+http	test/api-v1-post-reads.test.ts	
+http	test/api-v1-posts.test.ts	
+http	test/api-v1-public-events.test.ts	
+fails	test/api-v1-public-posts.test.ts	uses calls into src/ in the test process (forgetPublicMedia). 1 of 34 tests fail, first: AssertionError: expected 200 to be 404 // Object.is equality
+fails	test/api-v1-review-account.test.ts	uses the in-process mail outbox or job queue recorder; vi.mock. 1 of 20 tests fail, first: TypeError: Cannot read properties of undefined (reading 'text')
+http	test/api-v1-search.test.ts	
+fails	test/api-v1-signup-requests.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; inject({ remoteAddress }); calls into src/ in the test process (resetAuthRateLimits, resetConfig). 13 of 20 tests fail, first: AssertionError: expected [] to deeply equal [ 'signup_code', 'signup_code', …(1) ]
+fails	test/api-v1-staff-content-report-actions.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetConfig). 1 of 8 tests fail, first: AssertionError: expected [] to have a length of 1 but got +0
+fails	test/api-v1-staff-dm-reports.test.ts	uses the in-process mail outbox or job queue recorder. 2 of 19 tests fail, first: AssertionError: user-…@example.test: expected undefined to be 'staff_dm_report' // Object.is equality
+http	test/api-v1-subgroups.test.ts	not proven over HTTP: what it checks through the in-process mail outbox or job queue recorder; calls into src/ in the test process (setJobQueue)
+http	test/api-v1-suspensions.test.ts	not proven over HTTP: what it checks through calls into src/ in the test process (runExpireTempBansJob)
+http	test/api-v1.test.ts	not proven over HTTP: what it checks through environment set in the test process; calls into src/ in the test process (installRouteGuard, installProblemHandler, resetConfig)
+cannot	test/api-v1-uploads.test.ts	uses environment set in the test process; app.listen, app.server; calls into src/ in the test process (resetConfig, installRouteGuard, installProblemHandler, forgetPublicMedia, …). over HTTP: app.listen reaches into the Fastify instance; only inject(), ready() and close() exist against the front door
+http	test/api-v1-users.test.ts	not proven over HTTP: what it checks through app.register; calls into src/ in the test process (installClientHeaderGuard, installRouteGuard, installProblemHandler)
+fails	test/api-v1-welcome.test.ts	uses the in-process mail outbox or job queue recorder. 2 of 3 tests fail, first: TypeError: Cannot read properties of undefined (reading 'text')
+http	test/attachment-kind.test.ts	
+in-process	test/audio-wave.test.ts	never calls buildServer()
+in-process	test/auth-mitid.test.ts	never calls buildServer()
+http	test/author-delete-scrub.test.ts	
+in-process	test/auth.test.ts	never calls buildServer()
+in-process	test/body-blocks.test.ts	never calls buildServer()
+http	test/body-blocks-writes.test.ts	
+in-process	test/boot-smoke.test.ts	never calls buildServer()
+in-process	test/build-identity.test.ts	never calls buildServer()
+fails	test/bunny-delivery.test.ts	uses the in-process mail outbox or job queue recorder; a stubbed fetch/global; environment set in the test process; calls into src/ in the test process (resetConfig, setJobQueue). 3 of 10 tests fail, first: AssertionError: expected 404 to be 200 // Object.is equality
+http	test/bunny-migration.test.ts	not proven over HTTP: what it checks through the in-process mail outbox or job queue recorder; vi.mock; a stubbed fetch/global; environment set in the test process; calls into src/ in the test process (resetConfig, setBunnyLeftSource, setJobQueue, setBunnyApi, …)
+fails	test/bunny.test.ts	uses the in-process mail outbox or job queue recorder; vi.spyOn; environment set in the test process; calls into src/ in the test process (resetConfig, runBunnySweepJob, setBunnyApi, setJobQueue). 14 of 31 tests fail, first: AssertionError: expected 502 to be 201 // Object.is equality
+in-process	test/chokepoint.test.ts	never calls buildServer()
+http	test/concurrency.test.ts	
+in-process	test/config-dev-keys.test.ts	never calls buildServer()
+in-process	test/config-dm-keys.test.ts	never calls buildServer()
+in-process	test/config-key-ring.test.ts	never calls buildServer()
+in-process	test/content-legacy.test.ts	never calls buildServer()
+in-process	test/crypto-keys.test.ts	never calls buildServer()
+in-process	test/cutover-new-cluster.test.ts	never calls buildServer()
+in-process	test/daily-stats.test.ts	never calls buildServer()
+fails	test/data-export.test.ts	uses the in-process mail outbox or job queue recorder; vi.spyOn; environment set in the test process; calls into src/ in the test process (resetConfig, runDataExportJob, runExpireDataExportsJob, resetUploadStore). 3 of 19 tests fail, first: AssertionError: expected [] to deeply equal [ { exportId: <id> } ]
+in-process	test/db-tls.test.ts	never calls buildServer()
+fails	test/discovery-groups.test.ts	uses calls into src/ in the test process (resetBroadcastDispatcher, runBroadcastFanout, setBroadcastDispatcher). 2 of 9 tests fail, first: AssertionError: expected [] to have a length of 2 but got +0
+fails	test/dm-at-rest.test.ts	uses the in-process mail outbox or job queue recorder; calls into src/ in the test process (setLlmClient, runBotReplyJob, setJobQueue). 1 of 21 tests fail, first: AssertionError: expected 0 to be greater than 0
+in-process	test/dm-cipher.test.ts	never calls buildServer()
+in-process	test/dm-contract.test.ts	never calls buildServer()
+in-process	test/dm-excerpt.test.ts	never calls buildServer()
+in-process	test/dm-jobs.test.ts	never calls buildServer()
+in-process	test/dm-kek.test.ts	never calls buildServer()
+in-process	test/dm-keys.test.ts	never calls buildServer()
+http	test/dm-no-plaintext.test.ts	not proven over HTTP: what it checks through the in-process mail outbox or job queue recorder; a stubbed fetch/global; calls into src/ in the test process (setLlmClient, runBotReplyJob, runPushJob, setJobQueue)
+in-process	test/dm-openbao.test.ts	never calls buildServer()
+in-process	test/dm-push.test.ts	never calls buildServer()
+in-process	test/dm-sealed.test.ts	never calls buildServer()
+in-process	test/dm-search-text.test.ts	never calls buildServer()
+fails	test/dm-unavailable.test.ts	uses calls into src/ in the test process (setKeyProviderForTest, forgetDmKeys, startMetricsServer). 1 of 6 tests fail, first: AssertionError: expected 200 to be 503 // Object.is equality
+in-process	test/drizzle-column-rendering.test.ts	never calls buildServer()
+in-process	test/effective-memberships.test.ts	never calls buildServer()
+in-process	test/emoji-url-backfill.test.ts	never calls buildServer()
+in-process	test/enqueue-in-tx.test.ts	never calls buildServer()
+in-process	test/event-attendance-notifications.test.ts	never calls buildServer()
+http	test/event-posts-belong-to-event.test.ts	
+in-process	test/excerpt-mention-cut.test.ts	never calls buildServer()
+in-process	test/excerpt-surrogate.test.ts	never calls buildServer()
+fails	test/experiments/calls/api-calls.test.ts	uses vi.mock; environment set in the test process; calls into src/ in the test process (resetConfig, setLivekitForTest, setRingTransportsForTest). 28 of 61 tests fail, first: AssertionError: expected { id: <id>, …(14) } to match object { …(9) } (6 matching properties omitted from actual)
+in-process	test/experiments/calls/apns-voip.test.ts	never calls buildServer()
+fails	test/experiments/calls/call-items.test.ts	uses environment set in the test process; calls into src/ in the test process (resetConfig, setLivekitForTest, setRingTransportsForTest). 11 of 13 tests fail, first: AssertionError: {"error":{"code":"callEnded","message":"Opkaldet er slut.","fields":null,"retryAfter":null},"meta":{"requestId":"req_…"}}: expected 41
+in-process	test/experiments/calls/call-ring.test.ts	never calls buildServer()
+in-process	test/experiments/calls/calls-repo.test.ts	never calls buildServer()
+fails	test/experiments/calls/call-sweep.test.ts	uses environment set in the test process; calls into src/ in the test process (resetConfig, setLivekitForTest, setRingTransportsForTest, runCallSweep). 17 of 18 tests fail, first: AssertionError: expected 'invited' to be 'ringing' // Object.is equality
+http	test/experiments/calls/eligibility.test.ts	
+in-process	test/experiments/calls/livekit.test.ts	never calls buildServer()
+fails	test/experiments/calls/livekit-webhook.test.ts	uses vi.mock; environment set in the test process; calls into src/ in the test process (resetConfig, setLivekitForTest, setRingTransportsForTest). 17 of 19 tests fail, first: AssertionError: expected 'ended' to be 'ringing' // Object.is equality
+fails	test/experiments/calls/voip-registration.test.ts	uses environment set in the test process; calls into src/ in the test process (resetConfig). 2 of 6 tests fail, first: AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+fails	test/experiments/messenger-import/api.test.ts	uses the in-process mail outbox or job queue recorder; calls into src/ in the test process (runMessengerImportJob). 1 of 20 tests fail, first: AssertionError: expected undefined to match object { kind: 'group_link_activation', …(1) }
+fails	test/experiments/news/api.test.ts	uses vi.mock; a stubbed fetch/global. 3 of 24 tests fail, first: AssertionError: expected 404 to be 200 // Object.is equality
+in-process	test/experiments/news/areas.test.ts	never calls buildServer()
+in-process	test/experiments/news/feed.test.ts	never calls buildServer()
+in-process	test/experiments/news/ingest-local.test.ts	never calls buildServer()
+in-process	test/experiments/news/ingest.test.ts	never calls buildServer()
+http	test/experiments/news/prefs.test.ts	
+in-process	test/expo-push.test.ts	never calls buildServer()
+in-process	test/feedback-closed-at.test.ts	never calls buildServer()
+in-process	test/feed-comment-previews.test.ts	never calls buildServer()
+in-process	test/feed-plan.test.ts	never calls buildServer()
+in-process	test/find-session-user.test.ts	never calls buildServer()
+in-process	test/glued-mentions.test.ts	never calls buildServer()
+in-process	test/group-fanout.test.ts	never calls buildServer()
+http	test/groupless-events.test.ts	not proven over HTTP: what it checks through environment set in the test process; calls into src/ in the test process (resetConfig)
+in-process	test/groups-access.test.ts	never calls buildServer()
+http	test/group-welcome.test.ts	
+fails	test/harness-file-boundary.test.ts	the harness's own test: test/setup-file.ts clears the caches of the test process between files, and the server's caches are another process's. 1 of 2 tests fail, first: AssertionError: expected { location: 'kommune:9999', …(2) } to be undefined
+in-process	test/harness.test.ts	never calls buildServer()
+in-process	test/hot-statements-raw.test.ts	never calls buildServer()
+cannot	test/http-error-after-headers.test.ts	uses app.get, app.listen, app.server, app.register; calls into src/ in the test process (installProblemHandler). The file builds its own route on the instance and listens on its own socket.
+in-process	test/http-policy-refusal.test.ts	never calls buildServer()
+http	test/i18n-delivery-labels.test.ts	not proven over HTTP: what it checks through a stubbed fetch/global; calls into src/ in the test process (resetNotificationsConfig, runPushJob)
+in-process	test/i18n-delivery.test.ts	never calls buildServer()
+cannot	test/i18n-locale.test.ts	uses the in-process mail outbox or job queue recorder; app.register, app.listen, app.server. over HTTP: app.register reaches into the Fastify instance; only inject(), ready() and close() exist against the front door
+fails	test/i18n-routes.test.ts	uses the in-process mail outbox or job queue recorder. 1 of 7 tests fail, first: AssertionError: expected undefined to be 'Your Theta account has been deleted' // Object.is equality
+in-process	test/interop-admin.test.ts	never calls buildServer()
+fails	test/interop-app-api.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetConfig, setJobQueue). 1 of 25 tests fail, first: AssertionError: {"id":"<id>","url":"https://theta.example.test/grupper/<id>/opslag/<id>"}: expected 201 to be 403 // Object.is equality
+fails	test/interop-app-comments.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetConfig, setJobQueue). 1 of 12 tests fail, first: AssertionError: expected [] to include '<id>'
+fails	test/interop-app-events.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetConfig, runAppWebhookJob, setJobQueue). 11 of 16 tests fail, first: AssertionError: one job on theta.app-webhook: expected undefined to be defined
+http	test/interop-app-reads.test.ts	not proven over HTTP: what it checks through the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetConfig, setJobQueue)
+http	test/interop-card-actions.test.ts	not proven over HTTP: what it checks through the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetConfig, setJobQueue)
+cannot	test/interop-oidc.test.ts	uses environment set in the test process; app.register; calls into src/ in the test process (resetConfig, installProblemHandler). over HTTP: app.register reaches into the Fastify instance; only inject(), ready() and close() exist against the front door
+http	test/interop-rules.test.ts	not proven over HTTP: what it checks through vi.mock; environment set in the test process; calls into src/ in the test process (resetConfig)
+in-process	test/interop-schema.test.ts	never calls buildServer()
+in-process	test/interop-signature.test.ts	never calls buildServer()
+fails	test/interop-verification.test.ts	uses a stubbed fetch/global; environment set in the test process; app.hasRoute; calls into src/ in the test process (resetConfig, clearProviderCaches). 10 of 29 tests fail, first: AssertionError: expected 'https://theta.example.test/grupper/69…' to be 'https://idp.example.test/oidc/auth' // Object.is equality
+in-process	test/job-failure-report.test.ts	never calls buildServer()
+in-process	test/job-pool.test.ts	never calls buildServer()
+fails	test/latency-metrics.test.ts	uses app.get, app.listen, app.server; calls into src/ in the test process (setQueueSource, startMetricsServer, startOutboundMetrics). 3 of 13 tests fail, first: AssertionError: expected undefined to be 1 // Object.is equality
+http	test/legacy-ids.test.ts	
+in-process	test/letter-avatar.test.ts	never calls buildServer()
+in-process	test/link-preview-connect-guard.test.ts	never calls buildServer()
+in-process	test/link-preview-fetch-guarded.test.ts	never calls buildServer()
+fails	test/link-preview-image-proxy.test.ts	uses vi.mock; a stubbed fetch/global. 10 of 24 tests fail, first: TypeError: Cannot read properties of null (reading 'kind')
+in-process	test/link-preview-ssrf.test.ts	never calls buildServer()
+in-process	test/llm-bot-address.test.ts	never calls buildServer()
+fails	test/llm-bot-job.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetConfig, setJobQueue, setLlmClient, runBotReplyJob). 6 of 37 tests fail, first: AssertionError: expected [] to have a length of 1 but got +0
+in-process	test/llm-bot-tools.test.ts	never calls buildServer()
+in-process	test/llm-client.test.ts	never calls buildServer()
+in-process	test/location-facet-cache.test.ts	never calls buildServer()
+fails	test/mail-in-tx.test.ts	uses calls into src/ in the test process (resetAuthRateLimits, startNotificationJobs, stopNotificationJobs). 16 of 25 tests fail, first: AssertionError: expected [] to have a length of 1 but got +0
+in-process	test/mail.test.ts	never calls buildServer()
+in-process	test/markdown.test.ts	never calls buildServer()
+http	test/media-attacks.test.ts	
+fails	test/media-matrix.test.ts	uses environment set in the test process; calls into src/ in the test process (resetConfig, forgetPublicMedia, resetUploadStore). It turns the request limiter on (RATE_LIMIT_ENABLED) before buildServer(), with the counters in the original's memory. That passes over HTTP only until #9 lands: the Rust side then refuses to start beside a limiter it cannot share (exit 78), and with THETA_SHARED_STATE=postgres the counters outlive the file. Checked against PR #82.
+fails	test/media.test.ts	uses environment set in the test process; calls into src/ in the test process (resetConfig, forgetPublicMedia, resetUploadStore). 9 of 59 tests fail, first: AssertionError: expected 404 to be 200 // Object.is equality
+in-process	test/migration-journal.test.ts	never calls buildServer()
+in-process	test/minimise-ip-ua.test.ts	never calls buildServer()
+fails	test/mitid-app-flow.test.ts	uses vi.mock; a stubbed fetch/global; environment set in the test process; calls into src/ in the test process (resetAuthRateLimits, resetConfig, resetAuthEnv, clearJwksCache). 7 of 16 tests fail, first: AssertionError: expected 422 to be 201 // Object.is equality
+in-process	test/mitid-takeover.test.ts	never calls buildServer()
+fails	test/mitid-unconfigured.test.ts	uses vi.mock; environment set in the test process; calls into src/ in the test process (resetAuthEnv). 1 of 8 tests fail, first: AssertionError: expected "spy" to be called 1 times, but got 0 times
+http	test/moderation-snapshots.test.ts	
+in-process	test/notification-jobs.test.ts	never calls buildServer()
+in-process	test/notification-policy.test.ts	never calls buildServer()
+fails	test/notification-producers.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetNotificationsConfig, setJobQueue). 9 of 126 tests fail, first: AssertionError: expected [] to have a length of 1 but got +0
+in-process	test/openapi-dump.test.ts	never calls buildServer()
+in-process	test/parent-chain.test.ts	never calls buildServer()
+cannot	test/password-work-socket.test.ts	uses vi.spyOn; app.listen, app.server. over HTTP: app.listen reaches into the Fastify instance; only inject(), ready() and close() exist against the front door
+in-process	test/password-work.test.ts	never calls buildServer()
+http	test/places-area-shape.test.ts	
+in-process	test/places-areas.test.ts	never calls buildServer()
+in-process	test/places-boundaries.test.ts	never calls buildServer()
+in-process	test/place-search.test.ts	never calls buildServer()
+fails	test/places-search.test.ts	uses vi.mock; a stubbed fetch/global; environment set in the test process; buildServer({ logStream }); calls into src/ in the test process (resetConfig). 3 of 14 tests fail, first: AssertionError: expected 503 to be 200 // Object.is equality
+http	test/poll-after-floor.test.ts	not proven over HTTP: what it checks through environment set in the test process; calls into src/ in the test process (resetConfig)
+in-process	test/prepared-statements.test.ts	never calls buildServer()
+http	test/published-visibility.test.ts	
+http	test/publish-invariant.test.ts	
+in-process	test/purge-expired-data.test.ts	never calls buildServer()
+fails	test/rate-limit.test.ts	uses environment set in the test process; calls into src/ in the test process (resetConfig). It turns the request limiter on (RATE_LIMIT_ENABLED) before buildServer(), with the counters in the original's memory. That passes over HTTP only until #9 lands: the Rust side then refuses to start beside a limiter it cannot share (exit 78), and with THETA_SHARED_STATE=postgres the counters outlive the file. Checked against PR #82.
+in-process	test/redact-position.test.ts	never calls buildServer()
+in-process	test/repository.test.ts	never calls buildServer()
+cannot	test/request-log.test.ts	uses buildServer({ logStream }). over HTTP: buildServer({ logStream }) reads the server's log in-process; it cannot run against the front door
+in-process	test/rls-coverage.test.ts	never calls buildServer()
+in-process	test/rls.test.ts	never calls buildServer()
+in-process	test/rls-viewer-sets.test.ts	never calls buildServer()
+in-process	test/schema-drift.test.ts	never calls buildServer()
+http	test/seed-local.test.ts	
+in-process	test/sentry-scrub.test.ts	never calls buildServer()
+http	test/server.test.ts	
+fails	test/session-cache.test.ts	uses environment set in the test process; calls into src/ in the test process (clearSessionCache, forgetSessionsOf, resetConfig). 3 of 11 tests fail, first: AssertionError: expected +0 to be 1 // Object.is equality
+in-process	test/signed-urls-key-ring.test.ts	never calls buildServer()
+http	test/skjult-parent.test.ts	
+in-process	test/stats-live-counts.test.ts	never calls buildServer()
+in-process	test/subgroup-audience-backfill.test.ts	never calls buildServer()
+in-process	test/subgroups-tree.test.ts	never calls buildServer()
+fails	test/token-key-ring.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; calls into src/ in the test process (resetConfig). 5 of 15 tests fail, first: AssertionError: expected 200 to be 401 // Object.is equality
+in-process	test/transcode-ffmpeg.test.ts	never calls buildServer()
+fails	test/transcode.test.ts	uses the in-process mail outbox or job queue recorder; calls into src/ in the test process (setJobQueue, runRepairUnpublishedJob, processVideoFile, runReapStuckUploadsJob, …). 2 of 66 tests fail, first: AssertionError: expected [] to have a length of 1 but got +0
+in-process	test/transcription-client.test.ts	never calls buildServer()
+http	test/upload-processing.test.ts	
+in-process	test/upload-reaper.test.ts	never calls buildServer()
+in-process	test/uploads-store.test.ts	never calls buildServer()
+cannot	test/uploads-tus.test.ts	uses the in-process mail outbox or job queue recorder; environment set in the test process; app.listen, app.server; calls into src/ in the test process (resetConfig, setJobQueue, resetUploadStore, runReapStuckUploadsJob, …). over HTTP: app.listen reaches into the Fastify instance; only inject(), ready() and close() exist against the front door
+cannot	test/upload-video-stream.test.ts	uses the in-process mail outbox or job queue recorder; vi.spyOn; environment set in the test process; app.listen, app.server; calls into src/ in the test process (resetConfig, setJobQueue, resetUploadStore, runSweepQuarantineJob). over HTTP: app.listen reaches into the Fastify instance; only inject(), ready() and close() exist against the front door
+http	test/user-appearance.test.ts	
+fails	test/verification-required.test.ts	uses the in-process mail outbox or job queue recorder; a stubbed fetch/global; environment set in the test process; app.route, app.routeTable, app.log; calls into src/ in the test process (resetAuthRateLimits, resetConfig, clearJwksCache, runCompleteHeldJob, …). 33 of 54 tests fail, first: AssertionError: expected { requiredFrom: null, enforced: false } to deeply equal { requiredFrom: '2999-01-01', …(1) }
+in-process	test/video-duration-backfill.test.ts	never calls buildServer()
+in-process	test/webpush.test.ts	never calls buildServer()
+in-process	test/worker-entrypoint.test.ts	never calls buildServer()
+in-process	test/worker-horizontal-scaling.test.ts	never calls buildServer()
+in-process	test/zz-adv-f8.test.ts	never calls buildServer()
+http	test/zz-adv-rls.test.ts	
