@@ -1,0 +1,9 @@
+# `trunk serve` from this directory. The API is proxied so the page and
+# /api/v1 share an origin: the session cookie is then first-party and no CORS
+# preflight is involved (see README.md for why cross-origin does not work).
+[serve]
+address = "127.0.0.1"
+port = 8080
+
+[[proxy]]
+backend = "http://localhost:4000/api/"

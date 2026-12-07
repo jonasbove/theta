@@ -1,0 +1,18 @@
+[package]
+name = "theta-types"
+description = "Wire types for Theta's /api/v1, hand-written from backend/openapi.json."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true
