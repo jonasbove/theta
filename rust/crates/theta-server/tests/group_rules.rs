@@ -110,7 +110,11 @@ impl World {
         let keys = std::sync::Arc::new(KeyRing::dev(b"dev-insecure-master-key-00000000"));
         Self {
             name,
-            state: AppState { pool, keys },
+            state: AppState {
+                pool,
+                keys,
+                shared: theta_server::shared_state::SharedState::off(),
+            },
             admin,
             table: Table::committed().unwrap(),
         }
@@ -148,7 +152,10 @@ impl World {
         let call = route
             .accept(&target.parse().unwrap(), &path, headers)
             .unwrap_or_else(|why| panic!("{target}: goes to the original: {why}"));
-        let response = route.answer(&self.state, &call).await.unwrap();
+        let response = route
+            .answer(&self.state, &call, std::net::Ipv4Addr::LOCALHOST.into())
+            .await
+            .unwrap();
         let status = response.status();
         let body = to_bytes(response.into_body(), 1 << 20).await.unwrap();
         (status, String::from_utf8(body.to_vec()).unwrap())

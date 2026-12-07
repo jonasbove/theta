@@ -12,7 +12,8 @@
 //! anyone who is not in it.
 //!
 //! The steps are the original's, each in its own transaction as there:
-//!   1. resolve the session (as the anonymous viewer);
+//!   1. resolve the session (as the anonymous viewer) and count the request
+//!      against the caller's allowance: `request::answer`, before this handler;
 //!   2. the group-scope guard: resolve `{ref}` under the page rule, as the
 //!      viewer; a miss and a denial are the same 404;
 //!   3. the cursor, which is only read once the group is known to exist for
@@ -29,13 +30,10 @@
 
 use crate::db::ViewerTx;
 use crate::groups::{GroupAccess, MembershipStatus, load_access, parse_group_ref};
-use crate::http::cookie;
-use crate::locale::{LOCALE_COOKIE, request_locale};
 use crate::paging::{Cursors, Position, keep_page, limit_of, ok_page, rows_to_fetch};
-use crate::problem::{Problem, new_request_id};
-use crate::session;
+use crate::problem::Problem;
+use crate::request::Caller;
 use crate::{AppState, Error};
-use axum::http::HeaderMap;
 use axum::response::Response;
 use chrono::{DateTime, Utc};
 use serde::{Serialize, Serializer};
@@ -153,18 +151,14 @@ async fn viewer_administers(tx: &mut ViewerTx, access: &GroupAccess) -> Result<b
 /// already through the operation's query schema.
 pub async fn get_rules(
     state: &AppState,
-    headers: &HeaderMap,
+    caller: Caller,
     raw_ref: &str,
     limit: Option<&str>,
     cursor: Option<&str>,
 ) -> Result<Response, Error> {
-    let request_id = new_request_id();
-    let session = session::resolve(state, headers).await?;
-    let viewer = session.as_ref().map(|s| s.user_id);
-    let locale = request_locale(
-        session.as_ref().and_then(|s| s.locale),
-        cookie(headers, LOCALE_COOKIE).as_deref(),
-    );
+    let viewer = caller.viewer();
+    let request_id = caller.request_id;
+    let locale = caller.locale;
     let refuse = |problem: Problem| problem.into_response(locale, &request_id);
 
     let Some(group) = parse_group_ref(raw_ref) else {

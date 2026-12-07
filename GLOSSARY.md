@@ -166,6 +166,10 @@ _Avoid_: ported endpoint, migrated route
 A request the **Front door** passed to the **Original**, because its route is not wired or because the Rust code declined it.
 _Avoid_: passthrough, miss
 
+**Shared state**:
+What the **Original** keeps in one process's memory and the Rust side must agree with it on while both answer: how much of a caller's allowance is spent, and which **Sessions** to forget.
+_Avoid_: distributed cache, global state
+
 **Slice**:
 One unit of the port: a set of **Parity rows** moved to Rust together, proven by the **Gates**, and small enough for one working session.
 _Avoid_: milestone, phase, batch

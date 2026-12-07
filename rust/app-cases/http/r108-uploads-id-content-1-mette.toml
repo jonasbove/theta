@@ -12,3 +12,6 @@ optional_headers = []
 [response.headers]
 cache-control = "private, max-age=1800"
 location = "/api/v1/media/177673465885888/full"
+x-ratelimit-limit = "100000"
+x-ratelimit-remaining = "99406"
+x-ratelimit-reset = "[..]"

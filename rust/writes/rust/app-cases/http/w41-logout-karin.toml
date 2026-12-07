@@ -1,0 +1,17 @@
+[request]
+method = "DELETE"
+path = "/api/v1/sessions/current"
+
+[request.headers]
+Cookie = "_t=k1.kmHspOWN3eAu73udfW4Ql4ePjgH6JskoOVoCuUNfLq8"
+X-Theta-Client = "theta-replay/1.0"
+
+[response]
+status = 204
+optional_headers = []
+
+[response.headers]
+set-cookie = "_t=; Max-Age=0; Path=/; [..]; HttpOnly; SameSite=Lax"
+x-ratelimit-limit = "20"
+x-ratelimit-remaining = "18"
+x-ratelimit-reset = "[..]"

@@ -14,7 +14,9 @@ SELECT format(
        FROM (SELECT pg_temp.stable(to_jsonb(t), %L::timestamptz)::text AS r FROM %I.%I t) s$q$,
   schemaname || '.' || tablename, schemaname || '.' || tablename, :'cutoff', schemaname, tablename)
   FROM pg_tables
- WHERE schemaname IN ('public', 'stats')
+ -- `shared_state`: the request limiter's counters (migration 0183), so a
+ -- request counted twice, or not at all, shows as a different row.
+ WHERE schemaname IN ('public', 'stats', 'shared_state')
    -- Rewritten by the worker at boot and on the hour, not by any request.
    AND tablename <> 'group_ranks'
    -- Filled by the worker at twenty past every hour from the news feeds of

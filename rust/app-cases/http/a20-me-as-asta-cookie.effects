@@ -1,3 +1,5 @@
 db
 public.sessions md5 5de478568540d87104955c73fdc7cf2d
 public.users md5 057ea0c802e77effa6acfb7092fd7459
+shared_state.rate_limit_counters rows=5
+shared_state.rate_limit_counters md5 cdbb21d514a48be24676883cc592390b

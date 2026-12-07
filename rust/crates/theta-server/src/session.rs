@@ -11,14 +11,18 @@
 //! service worker's background polls). A port that only read would leave
 //! "last active" frozen for every request it serves.
 //!
-//! NOT PORTED: the in-process session cache (`session-cache.ts`). Without it
-//! every request looks the session up, which is slower but never staler.
+//! A GET or HEAD may be answered from the session cache instead
+//! (`shared_state::session_cache`, where the rules are), unless its route
+//! needs the truth (`Freshness::Fresh`, the original's `freshSession`). A hit
+//! still stamps a last-seen that is due: it goes to the database like a miss,
+//! so the throttles hold either way.
 
 use crate::db::ViewerTx;
 use crate::http::{bearer_token, cookie, header_str};
 use crate::locale::Locale;
+use crate::shared_state::session_cache::CachedSession;
 use crate::{AppState, Error};
-use axum::http::HeaderMap;
+use axum::http::{HeaderMap, Method};
 use chrono::{DateTime, Utc};
 
 pub const SESSION_COOKIE: &str = "_t";
@@ -41,9 +45,20 @@ pub struct Session {
     pub locale: Option<Locale>,
 }
 
+/// May this request be answered from the session cache?
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Freshness {
+    /// Yes, if it is a GET or HEAD.
+    MayBeCached,
+    /// Never: the route's answer must show a revocation or a verification at
+    /// once. `freshSession` on the original's route (`GET /me`).
+    Fresh,
+}
+
 #[derive(sqlx::FromRow)]
 struct Row {
     session_id: i64,
+    session_expires_at: DateTime<Utc>,
     session_last_seen_at: Option<DateTime<Utc>>,
     user_last_seen_at: Option<DateTime<Utc>>,
     id: i64,
@@ -57,6 +72,7 @@ struct Row {
 /// "a session that still authenticates".
 const FIND_SESSION_USER: &str = r#"
     SELECT s.id AS session_id,
+           s.expires_at AS session_expires_at,
            s.last_seen_at AS session_last_seen_at,
            users.last_seen_at AS user_last_seen_at,
            users.id AS id,
@@ -72,7 +88,12 @@ const FIND_SESSION_USER: &str = r#"
        AND (users.suspended_till IS NULL OR users.suspended_till < now())
      LIMIT 1"#;
 
-pub async fn resolve(state: &AppState, headers: &HeaderMap) -> Result<Option<Session>, Error> {
+pub async fn resolve(
+    state: &AppState,
+    method: &Method,
+    headers: &HeaderMap,
+    freshness: Freshness,
+) -> Result<Option<Session>, Error> {
     let bearer = bearer_token(headers);
     let carrier = if bearer.is_some() {
         Carrier::Bearer
@@ -87,6 +108,31 @@ pub async fn resolve(state: &AppState, headers: &HeaderMap) -> Result<Option<Ses
     };
     let service_worker =
         header_str(headers, "x-theta-client").is_some_and(|c| c.starts_with("theta-web-sw/"));
+    let due = |session_seen: i64, user_seen: i64, now: i64| {
+        (
+            now - session_seen >= SESSION_TOUCH_INTERVAL_MS,
+            now - user_seen >= USER_TOUCH_INTERVAL_MS && !service_worker,
+        )
+    };
+    let session = |cached: &CachedSession| Session {
+        session_id: cached.session_id,
+        user_id: cached.user_id,
+        carrier,
+        is_staff: cached.is_staff,
+        locale: cached.locale,
+    };
+
+    let cache = &state.shared.sessions;
+    let cacheable = (method == Method::GET || method == Method::HEAD) && cache.enabled();
+    if cacheable && freshness == Freshness::MayBeCached {
+        let now = Utc::now().timestamp_millis();
+        if let Some(hit) = cache.get(&token_hash, now)
+            && due(hit.session_seen_at, hit.user_seen_at, now) == (false, false)
+        {
+            return Ok(Some(session(&hit)));
+        }
+    }
+    let since = cache.epoch();
 
     // Looked up as the ANONYMOUS viewer, like the original: nobody is signed
     // in until this query says so.
@@ -102,17 +148,21 @@ pub async fn resolve(state: &AppState, headers: &HeaderMap) -> Result<Option<Ses
         return Ok(None);
     };
 
-    let since = |seen: Option<DateTime<Utc>>| {
-        now.timestamp_millis() - seen.map_or(0, |t| t.timestamp_millis())
-    };
-    if since(row.session_last_seen_at) >= SESSION_TOUCH_INTERVAL_MS {
+    let now_ms = now.timestamp_millis();
+    let seen = |at: Option<DateTime<Utc>>| at.map_or(0, |t| t.timestamp_millis());
+    let (session_due, user_due) = due(
+        seen(row.session_last_seen_at),
+        seen(row.user_last_seen_at),
+        now_ms,
+    );
+    if session_due {
         sqlx::query("update sessions set last_seen_at = $1 where id = $2")
             .bind(Utc::now())
             .bind(row.session_id)
             .execute(tx.conn())
             .await?;
     }
-    if since(row.user_last_seen_at) >= USER_TOUCH_INTERVAL_MS && !service_worker {
+    if user_due {
         // `updated_at` too: the original's Drizzle schema stamps it on every
         // UPDATE (`$onUpdate` in schema/_shared.ts), so its statement sets both.
         // Found by the replay's database dump, not by reading `touchLastSeen`.
@@ -124,11 +174,31 @@ pub async fn resolve(state: &AppState, headers: &HeaderMap) -> Result<Option<Ses
     }
     tx.commit().await?;
 
-    Ok(Some(Session {
+    let resolved = CachedSession {
         session_id: row.session_id,
         user_id: row.id,
-        carrier,
         is_staff: row.admin || row.moderator,
         locale: row.locale.as_deref().and_then(Locale::parse),
-    }))
+        session_seen_at: if session_due {
+            now_ms
+        } else {
+            seen(row.session_last_seen_at)
+        },
+        user_seen_at: if user_due {
+            now_ms
+        } else {
+            seen(row.user_last_seen_at)
+        },
+    };
+    let answer = session(&resolved);
+    if cacheable {
+        cache.remember(
+            &token_hash,
+            resolved,
+            row.session_expires_at.timestamp_millis(),
+            since,
+            Utc::now().timestamp_millis(),
+        );
+    }
+    Ok(Some(answer))
 }

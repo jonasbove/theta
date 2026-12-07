@@ -31,3 +31,30 @@
 {"name":"w31-login-legacy-password-hash","method":"POST","path":"/api/v1/sessions","headers":{"Content-Type":"application/json","X-Theta-Client":"theta-replay/1.0"},"body":"{\"login\":\"gorm@theta.test\",\"password\":\"theta-test-1234\"}"}
 {"name":"w32-create-folder-plain-member","method":"POST","path":"/api/v1/groups/586247096632357/documents/folders","headers":{"Content-Type":"application/json","X-Theta-Client":"theta-replay/1.0","Cookie":"_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"},"body":"{\"name\":\"Fra et medlem\"}"}
 {"name":"w33-create-folder-staff-outside","method":"POST","path":"/api/v1/groups/900194175677628/documents/folders","headers":{"Content-Type":"application/json","X-Theta-Client":"theta-replay/1.0","Cookie":"_t=k1.gx--HLk3OilLujQVaz0e6sLfE-1H79gKssj39iAAPUs"},"body":"{\"name\":\"Fra en platformsmoderator\"}"}
+{"name":"w40-folders-private-before-logout","method":"GET","path":"/api/v1/groups/900194175677628/documents/folders","headers":{"Cookie":"_t=k1.kmHspOWN3eAu73udfW4Ql4ePjgH6JskoOVoCuUNfLq8"}}
+{"name":"w41-logout-karin","method":"DELETE","path":"/api/v1/sessions/current","headers":{"X-Theta-Client":"theta-replay/1.0","Cookie":"_t=k1.kmHspOWN3eAu73udfW4Ql4ePjgH6JskoOVoCuUNfLq8"}}
+{"name":"w42-folders-private-after-logout","method":"GET","path":"/api/v1/groups/900194175677628/documents/folders","headers":{"Cookie":"_t=k1.kmHspOWN3eAu73udfW4Ql4ePjgH6JskoOVoCuUNfLq8"}}
+{"name":"w50-limit-01-rust","method":"GET","path":"/api/v1/groups/586247096632357/documents/folders","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-02-original","method":"GET","path":"/api/v1/me","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-03-rust","method":"GET","path":"/api/v1/groups/586247096632357/documents/folders","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-04-original","method":"GET","path":"/api/v1/me","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-05-rust","method":"GET","path":"/api/v1/groups/586247096632357/documents/folders","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-06-original","method":"GET","path":"/api/v1/me","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-07-rust","method":"GET","path":"/api/v1/groups/586247096632357/documents/folders","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-08-original","method":"GET","path":"/api/v1/me","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-09-rust","method":"GET","path":"/api/v1/groups/586247096632357/documents/folders","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-10-original","method":"GET","path":"/api/v1/me","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-11-rust","method":"GET","path":"/api/v1/groups/586247096632357/documents/folders","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-12-original","method":"GET","path":"/api/v1/me","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-13-rust","method":"GET","path":"/api/v1/groups/586247096632357/documents/folders","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-14-original","method":"GET","path":"/api/v1/me","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-15-rust","method":"GET","path":"/api/v1/groups/586247096632357/documents/folders","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-16-original","method":"GET","path":"/api/v1/me","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-17-rust","method":"GET","path":"/api/v1/groups/586247096632357/documents/folders","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-18-original","method":"GET","path":"/api/v1/me","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-19-rust","method":"GET","path":"/api/v1/groups/586247096632357/documents/folders","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-20-original","method":"GET","path":"/api/v1/me","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-21-rust-refused","method":"GET","path":"/api/v1/groups/586247096632357/documents/folders","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-22-original-refused","method":"GET","path":"/api/v1/me","headers":{"X-Forwarded-For":"203.0.113.9"}}
+{"name":"w50-limit-23-rust-refused","method":"GET","path":"/api/v1/groups/586247096632357/documents/folders","headers":{"X-Forwarded-For":"203.0.113.9","Cookie":"theta_locale=en"}}
+{"name":"w50-limit-24-original-refused","method":"GET","path":"/api/v1/me","headers":{"X-Forwarded-For":"203.0.113.9","Cookie":"theta_locale=en"}}

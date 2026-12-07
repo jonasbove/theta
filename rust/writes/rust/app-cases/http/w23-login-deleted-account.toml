@@ -14,3 +14,6 @@ optional_headers = []
 [response.headers]
 content-type = "application/json; charset=utf-8"
 www-authenticate = "Bearer"
+x-ratelimit-limit = "20"
+x-ratelimit-remaining = "13"
+x-ratelimit-reset = "[..]"

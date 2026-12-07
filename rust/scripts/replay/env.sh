@@ -28,3 +28,36 @@ replay_psql() { # $1 = database, rest = psql args
   PGPASSWORD="$REPLAY_ADMIN_PASSWORD" psql -X -q -v ON_ERROR_STOP=1 \
     -h "$REPLAY_PGHOST" -p "$REPLAY_PGPORT" -U "$REPLAY_ADMIN_USER" -d "$db" "$@"
 }
+
+# What the original AND the Rust side must be started with, so the two cannot
+# disagree: both read these names (backend/src/config.ts,
+# rust/crates/theta-server/src/config.rs). original.sh and front-door.sh call
+# this; nothing else sets them.
+#
+#   THETA_SHARED_STATE=postgres    the limiter's counters and the session
+#                                  cache's invalidation are shared through
+#                                  Postgres (ADR 0006); without it the original
+#                                  keeps both in its own memory, as upstream.
+#   RATE_LIMIT_WINDOW_MS, an hour  longer than any recording, so a counter
+#                                  never starts over mid-run and
+#                                  `x-ratelimit-remaining` depends on the order
+#                                  of the requests alone.
+#   RATE_LIMIT_MAX                 reads: far above what any one key sends, so
+#                                  adding cases never turns a recorded answer
+#                                  into a 429. writes: 20, so the `w50` cases
+#                                  can run one key out of allowance in two dozen
+#                                  requests (gen-inputs.mjs checks that no
+#                                  other key gets near it).
+#   THETA_SESSION_CACHE_TTL_MS, a  the longest the original allows, so a read
+#   minute                         three paced requests after a sign-out is
+#                                  still inside it: answered right only if the
+#                                  sign-out reached the other process's cache.
+replay_shared_settings() { # $1 = reads|writes
+  export THETA_SHARED_STATE=postgres
+  export RATE_LIMIT_ENABLED=1 RATE_LIMIT_WINDOW_MS=3600000
+  export THETA_SESSION_CACHE_TTL_MS=60000
+  case "$1" in
+    writes) export RATE_LIMIT_MAX=20 ;;
+    *) export RATE_LIMIT_MAX=100000 ;;
+  esac
+}

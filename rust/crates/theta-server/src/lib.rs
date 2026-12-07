@@ -25,7 +25,9 @@ pub mod notification_catalogue;
 pub mod openapi;
 pub mod paging;
 pub mod problem;
+pub mod request;
 pub mod session;
+pub mod shared_state;
 pub mod wired;
 
 use sqlx::PgPool;
@@ -35,6 +37,8 @@ use sqlx::PgPool;
 pub struct AppState {
     pub pool: PgPool,
     pub keys: std::sync::Arc<crypto::KeyRing>,
+    /// The request limiter and the session cache, shared with the original.
+    pub shared: shared_state::SharedState,
 }
 
 /// Why a ported handler could not answer. The front door treats any of these
@@ -49,6 +53,9 @@ pub enum Error {
     Contract(String),
     #[error("database: {0}")]
     Db(#[from] sqlx::Error),
+    /// Something the original decides in a way this port does not reproduce.
+    #[error("not ported: {0}")]
+    Unported(&'static str),
 }
 
 impl AppState {
@@ -57,9 +64,11 @@ impl AppState {
     pub async fn from_env() -> Result<Self, Error> {
         let cfg = config::Config::from_env()?;
         let pool = db::connect(&cfg).await?;
+        let shared = shared_state::SharedState::start(&pool, cfg.shared);
         Ok(Self {
             pool,
             keys: std::sync::Arc::new(cfg.keys),
+            shared,
         })
     }
 }

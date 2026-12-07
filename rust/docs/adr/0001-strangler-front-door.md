@@ -12,5 +12,5 @@ A wired route also falls back when the original would have answered before its h
 
 ## Consequences
 
-- State that lives in one process's memory (the rate limiter, the session cache) is not shared between the two. Each needs its own slice before the routes that depend on it can be served by Rust in production.
+- State that lives in one process's memory (the rate limiter, the sign-in limits, the session cache, the poll floor) is not shared between the two by itself. It is shared through Postgres: [ADR 0006](0006-shared-state-lives-in-postgres.md).
 - The generated front door starts the original as a child process. A deployment needs it to proxy to an already-running original instead; that is not built yet.

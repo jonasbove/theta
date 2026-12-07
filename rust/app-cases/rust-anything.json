@@ -10,6 +10,8 @@
     "last_seen": "\"lastSeenAt\":\"[0-9T:.Z-]+\"",
     "latency": "\"database_latency_ms\":[0-9.e-]+",
     "request_id": "\"requestId\":\"req_[A-Za-z0-9_-]+\"",
+    "retry_after": "\"retryAfter\":[0-9]+",
+    "retry_sentence": "(igen om|again in|Sekundit) [0-9.]+",
     "signed_url": "exp=[0-9]+&sig=k[0-9]+\\.[A-Za-z0-9_-]+",
     "uptime": "\"uptime_s\":[0-9]+"
   },

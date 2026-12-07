@@ -4,6 +4,7 @@
 # clones it before every server start, which takes a fraction of a second.
 #
 # Run once per machine/CI job, and again after pulling new migrations.
+#   setup-template.sh [--refresh-dump]
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; repo="$(cd "$here/../../.." && pwd)"
 . "$here/env.sh"
@@ -28,9 +29,23 @@ replay_psql postgres -c "DROP DATABASE IF EXISTS $tpl WITH (FORCE)" -c "CREATE D
 replay_psql "$tpl" -c "ANALYZE" 
 # The rebuilt template must BE the snapshot: if a new migration changed what
 # the loaded rows look like, every recorded case is suspect, so say so here.
-if ! REPLAY_DUMP_DB="$tpl" bash "$here/db-dump.sh" --full | cmp -s - "$repo/rust/app-cases/fixtures/snapshot-dump.txt"; then
+#
+# `--refresh-dump`: for a migration that only ADDS tables the dump covers (a
+# new, empty table is two new lines). It rewrites snapshot-dump.txt, and only
+# if every line of the committed one is still there unchanged, so it cannot
+# paper over a migration that changed the snapshot's rows.
+dump="$repo/rust/app-cases/fixtures/snapshot-dump.txt"
+now="$(REPLAY_DUMP_DB="$tpl" bash "$here/db-dump.sh" --full)"
+if [ "${1:-}" = "--refresh-dump" ]; then
+  if grep -vxFf <(printf '%s\n' "$now") "$dump" | grep -q .; then
+    echo "template $tpl changed rows the snapshot already had; --refresh-dump only accepts added tables" >&2
+    exit 1
+  fi
+  printf '%s\n' "$now" > "$dump"
+elif ! printf '%s\n' "$now" | cmp -s - "$dump"; then
   echo "template $tpl does not match rust/app-cases/fixtures/snapshot-dump.txt" >&2
-  echo "(a migration changed the data? rebuild with make-snapshot.sh and record again)" >&2
+  echo "(a migration changed the data? rebuild with make-snapshot.sh and record again;" >&2
+  echo " one that only added tables: setup-template.sh --refresh-dump, then record again)" >&2
   exit 1
 fi
 echo "template $tpl ready: $(replay_psql "$tpl" -At -c 'select count(*) from users') users, $(replay_psql "$tpl" -At -c 'select count(*) from sessions') sessions"

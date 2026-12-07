@@ -12,3 +12,6 @@ optional_headers = []
 
 [response.headers]
 set-cookie = "_t=; Max-Age=0; Path=/; [..]; HttpOnly; SameSite=Lax"
+x-ratelimit-limit = "20"
+x-ratelimit-remaining = "19"
+x-ratelimit-reset = "[..]"
