@@ -137,7 +137,7 @@ The Rust process that owns the listening port, answers the **Wired routes** itse
 _Avoid_: gateway, router, reverse proxy (it proxies, but that is not all it is)
 
 **Wired route**:
-A route the **Front door** answers with Rust code instead of passing on.
+A route the **Front door** answers with Rust code instead of passing on. It is declared once, as the operation it answers and its handler; which of its requests are still a **Fallback** is derived from the parameters the OpenAPI document declares for that operation.
 _Avoid_: ported endpoint, migrated route
 
 **Fallback**:

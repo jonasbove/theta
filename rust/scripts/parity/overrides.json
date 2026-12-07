@@ -3,7 +3,7 @@
     "backend": "rust-replay-100%",
     "gate": "done (verified by cargo test responses_match_the_openapi_contract)",
     "egui": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)); `theta-server/src/documents.rs`; replay cases `r*-groups-ref-documents-folders-*`, `s*`; negative visibility tests in `tests/slice0.rs`; requests the original answers before its handler still go to it by design: a 1-14 digit id (legacy-id shim), any query string, a percent-escape, an empty or over-100-character ref, non-ASCII credential headers, `Origin` when CORS is configured"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)); `theta-server/src/documents.rs`; replay cases `r*-groups-ref-documents-folders-*`, `s*`; negative visibility tests in `tests/slice0.rs`; declared in `theta-server/src/wired.rs` ([#3](https://github.com/jonasbove/theta/issues/3)), which derives what goes to the original from the operation's parameters in `openapi.json`; requests the original answers before its handler still go to it by design: a 1-14 digit id (legacy-id shim), any query string, a percent-escape, an empty or over-100-character ref, non-ASCII credential headers, `Origin` when CORS is configured"
   },
   "rls:document_folders.document_folders_all": {
     "backend": "rust-wired",
@@ -655,9 +655,6 @@
     "notes": "planned: [#50](https://github.com/jonasbove/theta/issues/50)"
   },
   "route:GET /api/v1/openapi.json": {
-    "notes": "planned: [#50](https://github.com/jonasbove/theta/issues/50)"
-  },
-  "http:openapi-document": {
     "notes": "planned: [#50](https://github.com/jonasbove/theta/issues/50)"
   },
   "http:root-error-shape": {
@@ -2127,5 +2124,8 @@
   },
   "http:legacy-id-shim": {
     "notes": "not ported: wired routes send 1-14 digit path ids to the original"
+  },
+  "http:openapi-document": {
+    "notes": "generating it is not ported; the Rust side READS the committed document ([#3](https://github.com/jonasbove/theta/issues/3)): `theta-server/src/openapi.rs` takes each wired operation's path and query parameters and its `x-theta-visibility` from it, for the fallback rules and for the statuses the contract test must see; `pnpm contract:check` runs in the fork's workflow; serving the document is planned: [#50](https://github.com/jonasbove/theta/issues/50)"
   }
 }

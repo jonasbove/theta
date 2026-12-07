@@ -622,76 +622,138 @@ async fn resolving_a_session_stamps_last_seen_on_the_originals_schedule() {
     w.drop().await;
 }
 
-/// THE CONTRACT GATE FOR A PORTED ROUTE. The repository's own OpenAPI gates
+/// THE CONTRACT GATE FOR EVERY WIRED ROUTE. The repository's own OpenAPI gates
 /// (scripts/ci/openapi-check.sh and friends) compare documents generated from
 /// the Zod schemas, so they cannot see what a Rust handler answers. This
-/// validates the handler's real responses against the response schemas of the
-/// operation in backend/openapi.json, the same document those gates guard.
+/// walks the wired routes (`theta_server::wired::WIRED`) and validates each
+/// handler's real responses against the response schemas of its operation in
+/// backend/openapi.json, the same document those gates guard.
+///
+/// A wired operation FAILS here until `contract_cases` has cases for it that
+/// answer every status it has to prove: each success it documents, and each
+/// status its rule of visibility denies with (`Operation::statuses_to_prove`).
 #[tokio::test]
 async fn responses_match_the_openapi_contract() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../backend/openapi.json");
-    let mut doc: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-    let operation = "#/paths/~1groups~1%7Bref%7D~1documents~1folders/get";
-    assert!(
-        doc["paths"]["/groups/{ref}/documents/folders"]["get"]["responses"]["200"].is_object(),
-        "the operation is gone from openapi.json"
-    );
-    let mut validator = |status: &str| {
-        // The whole document is the schema resource, so `#/components/...`
-        // references resolve; the root `$ref` selects the response schema.
-        doc["$ref"] =
-            format!("{operation}/responses/{status}/content/application~1json/schema").into();
-        jsonschema::draft202012::new(&doc).unwrap()
+    use std::collections::{BTreeSet, HashMap};
+    use theta_server::openapi::Document;
+    use theta_server::wired::Table;
+
+    let doc = Document::committed().unwrap();
+    let table = Table::committed().unwrap();
+    let mut validators = HashMap::new();
+    let mut validator = |schema_ref: String| {
+        validators
+            .entry(schema_ref.clone())
+            .or_insert_with(|| {
+                // The whole document is the schema resource, so
+                // `#/components/...` references resolve; the root `$ref`
+                // selects the response schema.
+                let mut schema = doc.root().clone();
+                schema["$ref"] = schema_ref.into();
+                std::sync::Arc::new(jsonschema::draft202012::new(&schema).unwrap())
+            })
+            .clone()
     };
-    let ok = validator("200");
-    let not_found = validator("404");
 
     let w = World::new("contract").await;
-    let mut seen = (0, 0);
-    for group in [
-        "Haveklubben Østerbro",
-        "Digitale frivillige",
-        "Planlægning af sommerfesten",
-        "Bestyrelsen",
-    ] {
-        let id = w.group(group).await.to_string();
-        for who in [
-            HeaderMap::new(),
-            cookie("mette"),
-            cookie("ole"),
-            cookie("karin"),
-        ] {
-            let (status, body) = w.folders(&who, &id).await;
-            let json: serde_json::Value = serde_json::from_str(&body).unwrap();
-            let schema = match status {
-                StatusCode::OK => {
-                    seen.0 += 1;
-                    &ok
-                }
-                StatusCode::NOT_FOUND => {
-                    seen.1 += 1;
-                    &not_found
-                }
-                other => panic!("{group}: status {other} is not in the contract"),
-            };
-            let errors: Vec<String> = schema
-                .iter_errors(&json)
-                .map(|e| format!("{e} at {}", e.instance_path))
+    for route in table.routes() {
+        let operation = route.operation();
+        let name = operation.name();
+        let mut answered = BTreeSet::new();
+        for case in contract_cases(&w, &name).await {
+            let label = format!("{name}, {}", case.label);
+            let mut target = route.template().to_owned();
+            for (param, value) in &case.path {
+                target = target.replace(&format!("{{{param}}}"), value);
+            }
+            let path: HashMap<String, String> = case
+                .path
+                .iter()
+                .map(|(param, value)| ((*param).to_owned(), value.clone()))
                 .collect();
-            assert!(errors.is_empty(), "{group} {status}: {errors:?}\n{body}");
+            // Through the same door as a real request: a case the route
+            // leaves to the original proves nothing about the handler.
+            let call = route
+                .accept(&target.parse().unwrap(), &path, &case.headers)
+                .unwrap_or_else(|why| panic!("{label}: goes to the original: {why}"));
+            let response = route.answer(&w.state, &call).await.unwrap();
+            let status = response.status().as_u16();
+            let body = to_bytes(response.into_body(), 1 << 20).await.unwrap();
+            assert!(
+                operation.documented.contains(&status),
+                "{label}: status {status} is not in the contract"
+            );
+            match operation.response_schema_ref(&doc, status) {
+                None => assert!(body.is_empty(), "{label}: {status} documents no body"),
+                Some(schema_ref) => {
+                    let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+                    let errors: Vec<String> = validator(schema_ref)
+                        .iter_errors(&json)
+                        .map(|e| format!("{e} at {}", e.instance_path))
+                        .collect();
+                    assert!(errors.is_empty(), "{label} {status}: {errors:?}\n{json}");
+                }
+            }
+            answered.insert(status);
         }
+        let unproven = operation.unproven(&answered);
+        assert!(
+            unproven.is_empty(),
+            "{name}: no contract case answered {unproven:?}; add them to `contract_cases`"
+        );
+        // The gate must be able to FAIL: without cases there is always
+        // something left to prove.
+        assert!(!operation.unproven(&BTreeSet::new()).is_empty(), "{name}");
     }
-    assert!(
-        seen.0 >= 6 && seen.1 >= 6,
-        "both shapes must be exercised: {seen:?}"
-    );
 
-    // The gate must be able to FAIL: a body off the contract is refused.
+    // And a body off the contract is refused.
+    let folders = table.routes()[0].operation();
+    assert_eq!(folders.name(), "GET /groups/{ref}/documents/folders");
+    let ok = validator(folders.response_schema_ref(&doc, 200).unwrap());
     let wrong =
         serde_json::json!({"data": [{"id": "1", "name": "x"}], "meta": {"requestId": "req_x"}});
     assert!(!ok.is_valid(&wrong));
+    let not_found = validator(folders.response_schema_ref(&doc, 404).unwrap());
     let wrong = serde_json::json!({"error": {"code": "notFound"}, "meta": {"requestId": "req_x"}});
     assert!(!not_found.is_valid(&wrong));
     w.drop().await;
+}
+
+/// One request of the contract test: who asks, and for what.
+struct ContractCase {
+    label: String,
+    headers: HeaderMap,
+    path: Vec<(&'static str, String)>,
+}
+
+/// The cases of each wired operation, by the name the ledger gives it. An
+/// operation without an arm has no cases, and the contract test fails for it.
+async fn contract_cases(w: &World, operation: &str) -> Vec<ContractCase> {
+    match operation {
+        "GET /groups/{ref}/documents/folders" => {
+            let mut cases = Vec::new();
+            for group in [
+                "Haveklubben Østerbro",
+                "Digitale frivillige",
+                "Planlægning af sommerfesten",
+                "Bestyrelsen",
+            ] {
+                let id = w.group(group).await.to_string();
+                for (who, headers) in [
+                    ("anonymous", HeaderMap::new()),
+                    ("mette", cookie("mette")),
+                    ("ole", cookie("ole")),
+                    ("karin", cookie("karin")),
+                ] {
+                    cases.push(ContractCase {
+                        label: format!("{group} as {who}"),
+                        headers,
+                        path: vec![("ref", id.clone())],
+                    });
+                }
+            }
+            cases
+        }
+        _ => Vec::new(),
+    }
 }
