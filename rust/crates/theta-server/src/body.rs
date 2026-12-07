@@ -50,6 +50,8 @@ mod linkify;
 mod mdurl;
 mod mention_text;
 mod sanitize;
+// Generated (rust/scripts/body/make-tables.mjs): kept as the script writes it.
+#[rustfmt::skip]
 mod tables;
 #[cfg(test)]
 mod tests;
