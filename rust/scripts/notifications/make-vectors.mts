@@ -299,6 +299,10 @@ for (const type of typeIds) {
       keep({ ...shape.input(type, {}), ...actors });
     }
   }
+  // Every type with several actors, whether or not that changes its answer.
+  emit("render", [{ ...SHAPES[0]!.input(type, FULL), ...ACTORS[1]! }]);
+  emit("render", [{ ...SHAPES[2]!.input(type, {}), ...ACTORS[4]! }]);
+  grid += 2;
   const seen = new Set<string>();
   for (const data of all) {
     const key = JSON.stringify(answer("excerpt", [type, data], DEFAULT_NOW));
@@ -462,7 +466,9 @@ adv("excerpt", [T["dmReport"], { display_name: "Ada", excerpt: "gemt" }]);
 
 // --- what the Rust side declines (each is named in the module's header) ------
 const D_DATE = "a date that is not an RFC 3339 instant from 1996 on";
-for (const at of ["i morgen", "2026-12-24", "2026-12-24T10:26", "2026-12-24 10:26:00Z", "Dec 24, 2026", "1995-06-01T10:00:00.000Z", "2026-13-01T00:00:00Z"]) {
+for (const at of ["i morgen", "2026-12-24", "2026-12-24T10:26", "2026-12-24 10:26:00Z", "Dec 24, 2026", "1995-06-01T10:00:00.000Z", "2026-13-01T00:00:00Z",
+  "2026-02-30T10:00:00Z", "2026-05-01T24:00:00Z", "2026-05-01T10:00:60Z", "2026-05-01t10:00:00z", "2026-05-01T10:00:00+0200", "2026-05-01T10:00:00.Z",
+  "2026-05-01T10:00:00+24:00", " 2026-05-01T10:00:00Z", "+002026-05-01T10:00:00Z"]) {
   adv("render", [bell(T["membershipSuspended"]!, { until: at })], { declined: D_DATE });
   adv("render", [bell(T["eventCancelled"]!, { cancelled_from: at })], { declined: D_DATE });
   adv("render", [bell(T["eventCreated"]!, { series_repeat: "weekly", starts_at: at })], { declined: D_DATE });

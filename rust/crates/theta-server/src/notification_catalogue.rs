@@ -21,7 +21,7 @@
 //! The original is JavaScript and a few of its answers follow from that
 //! language, not from anything Theta decided. Where reproducing one would
 //! mean porting a piece of V8, [`render`], [`excerpt`], [`href`] and
-//! [`stored_group`] answer [`Unrenderable`] instead, and the caller lets the
+//! [`stored_group`] answer [`Declined`] instead, and the caller lets the
 //! original answer. Nothing the original's producers write is declined:
 //!
 //! - a date in the payload that is not an RFC 3339 instant (`toISOString()`'s
@@ -50,7 +50,7 @@ mod render;
 mod when;
 
 pub use render::{
-    Group, Notification, Params, Rendered, ReplyCounts, Unrenderable, excerpt, href, render,
+    Declined, Group, Notification, Params, Rendered, ReplyCounts, excerpt, href, render,
     stored_group,
 };
 

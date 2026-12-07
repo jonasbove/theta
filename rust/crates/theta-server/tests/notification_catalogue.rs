@@ -22,7 +22,7 @@ use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use theta_server::locale::Locale;
 use theta_server::notification_catalogue::{
-    Group, Notification, NotificationType, ReplyCounts, TypeList, UNKNOWN_WIRE_NAME, Unrenderable,
+    Declined, Group, Notification, NotificationType, ReplyCounts, TypeList, UNKNOWN_WIRE_NAME,
     excerpt, href, render, stored_group, wire_name_for,
 };
 
@@ -309,7 +309,7 @@ fn answer(
     args: &[Value],
     locale: Locale,
     now: DateTime<Utc>,
-) -> Result<Value, Unrenderable> {
+) -> Result<Value, Declined> {
     Ok(match call {
         "render" => {
             let rendered = render(&Input::parse(&args[0]).notification(), locale, now)?;
@@ -403,7 +403,7 @@ fn every_vector_renders_as_the_original_rendered_it() {
     );
 
     // The corpus is what it claims to be: every call, every type, and the
-    // four kinds of payload the module's header says it declines.
+    // kinds of payload the module's header says it declines.
     for call in ["render", "excerpt", "href", "storedGroup"] {
         assert!(
             compared.get(call).copied().unwrap_or(0) > 0,

@@ -10,7 +10,7 @@
 
 use chrono::{DateTime, Datelike, Duration, NaiveDate, NaiveDateTime, Timelike, Utc, Weekday};
 
-use super::Unrenderable;
+use super::Declined;
 use crate::locale::Locale;
 
 /// The first year whose clock changes follow today's rule. From 1996 the
@@ -21,8 +21,8 @@ const FIRST_YEAR: i32 = 1996;
 /// `new Date(text)` for the one spelling the producers store: an RFC 3339
 /// instant (`2026-12-24T10:26:00.000Z`). Anything else is declined: JavaScript
 /// reads many more spellings, some of them in the server's own time zone.
-pub(super) fn parse_instant(text: &str) -> Result<DateTime<Utc>, Unrenderable> {
-    let declined = || Unrenderable::Date(text.to_owned());
+pub(super) fn parse_instant(text: &str) -> Result<DateTime<Utc>, Declined> {
+    let not_an_instant = || Declined::Date(text.to_owned());
     let bytes = text.as_bytes();
     // `YYYY-MM-DDTHH:MM:SS`, then an optional fraction, then `Z` or `±HH:MM`.
     let shape_ok = bytes.len() >= 20
@@ -34,14 +34,14 @@ pub(super) fn parse_instant(text: &str) -> Result<DateTime<Utc>, Unrenderable> {
         });
     // JavaScript has no leap second: `:60` is an invalid date there.
     if !shape_ok || &bytes[17..19] == b"60" {
-        return Err(declined());
+        return Err(not_an_instant());
     }
     let rest = &text[19..];
     let zone = match rest.strip_prefix('.') {
         Some(fraction) => {
             let digits = fraction.bytes().take_while(u8::is_ascii_digit).count();
             if digits == 0 {
-                return Err(declined());
+                return Err(not_an_instant());
             }
             &fraction[digits..]
         }
@@ -55,13 +55,13 @@ pub(super) fn parse_instant(text: &str) -> Result<DateTime<Utc>, Unrenderable> {
             && [1, 2, 4, 5].iter().all(|i| z[*i].is_ascii_digit())
     };
     if !zone_ok {
-        return Err(declined());
+        return Err(not_an_instant());
     }
     let at = DateTime::parse_from_rfc3339(text)
-        .map_err(|_| declined())?
+        .map_err(|_| not_an_instant())?
         .with_timezone(&Utc);
     if at.year() < FIRST_YEAR || at.year() > 9998 {
-        return Err(declined());
+        return Err(not_an_instant());
     }
     Ok(at)
 }

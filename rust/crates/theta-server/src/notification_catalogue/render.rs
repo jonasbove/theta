@@ -108,7 +108,7 @@ pub struct Rendered {
 /// A payload whose rendering follows from JavaScript, not from Theta. The
 /// module's header lists the cases; the caller lets the original answer.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
-pub enum Unrenderable {
+pub enum Declined {
     #[error("`{0}` is not an RFC 3339 instant from 1996 on")]
     Date(String),
     #[error("{0} is neither a whole number JavaScript holds exactly nor a plain decimal")]
@@ -148,25 +148,40 @@ fn is_present(data: &Map<String, Value>, key: &str) -> bool {
 
 // --- JavaScript's numbers and spaces -----------------------------------------
 
-/// The largest whole number below which every whole number is a double.
-const MAX_SAFE: f64 = 9_007_199_254_740_992.0;
+/// 2^53: up to here every whole number is a double of its own, so JavaScript
+/// and Rust print the same digits. (`Number.MAX_SAFE_INTEGER` is one less;
+/// 2^53 itself still prints exactly, and it is what JavaScript makes of
+/// 2^53 + 1.)
+const LARGEST_EXACT_WHOLE: f64 = 9_007_199_254_740_992.0;
 
 /// A whole number JavaScript holds exactly.
 fn whole(n: f64) -> Option<i64> {
-    (n.fract() == 0.0 && n.abs() <= MAX_SAFE).then_some(n as i64)
+    (n.fract() == 0.0 && n.abs() <= LARGEST_EXACT_WHOLE).then_some(n as i64)
 }
 
-/// A number as a template literal prints it and as JSON carries it, for the
-/// numbers both sides print alike: whole ones, and decimals in the range
-/// where neither side switches to an exponent.
-fn printed(n: f64) -> Result<(String, Value), Unrenderable> {
+/// A payload number, as a template literal prints it and as JSON carries it.
+struct Printed {
+    text: String,
+    json: Value,
+}
+
+/// `${n}` and `JSON.stringify(n)`, for the numbers both sides print alike:
+/// whole ones, and decimals in the range where neither side switches to an
+/// exponent.
+fn printed(n: f64) -> Result<Printed, Declined> {
     if let Some(i) = whole(n) {
-        return Ok((i.to_string(), Value::from(i)));
+        return Ok(Printed {
+            text: i.to_string(),
+            json: Value::from(i),
+        });
     }
     let plain = (1e-5..1e16).contains(&n.abs());
     match serde_json::Number::from_f64(n) {
-        Some(json) if plain => Ok((n.to_string(), Value::Number(json))),
-        _ => Err(Unrenderable::Number(n.to_string())),
+        Some(json) if plain => Ok(Printed {
+            text: n.to_string(),
+            json: Value::Number(json),
+        }),
+        _ => Err(Declined::Number(n.to_string())),
     }
 }
 
@@ -291,26 +306,25 @@ pub fn render(
     n: &Notification<'_>,
     locale: Locale,
     now: DateTime<Utc>,
-) -> Result<Rendered, Unrenderable> {
-    let d = n.data;
-    let l = locale;
+) -> Result<Rendered, Declined> {
+    let data = n.data;
     let kind = T::from_id(n.type_id);
 
     let actor_name = local_stored_name(
         n.actor_name
-            .or_else(|| text(d, "display_name"))
-            .unwrap_or(m::somebody(l)),
-        l,
+            .or_else(|| text(data, "display_name"))
+            .unwrap_or(m::somebody(locale)),
+        locale,
     );
     let actor_name = actor_name.as_str();
     // A group name may be the empty string (a stored snapshot without one).
     let group_name = n.group.map(|g| g.name.as_str());
-    let topic_title = text(d, "topic_title");
-    let event_title = text(d, "event_title");
+    let topic_title = text(data, "topic_title");
+    let event_title = text(data, "event_title");
     let title = event_title.unwrap_or_default();
-    let reaction = text(d, "reaction");
-    let review_note = text(d, "review_note");
-    let is_reply_to_comment = is_true(d, "is_reply_to_comment");
+    let reaction = text(data, "reaction");
+    let review_note = text(data, "review_note");
+    let is_reply_to_comment = is_true(data, "is_reply_to_comment");
 
     // A row collapses only for the types on a collapsing list, so a
     // `_grouped` template key can only appear for those.
@@ -319,9 +333,9 @@ pub fn render(
         let others: Vec<String> = n
             .other_actor_names
             .iter()
-            .map(|name| local_stored_name(name, l))
+            .map(|name| local_stored_name(name, locale))
             .collect();
-        actor_names(actor_name, &others, n.other_actor_count + 1, l)
+        actor_names(actor_name, &others, n.other_actor_count + 1, locale)
     } else {
         actor_name.to_owned()
     };
@@ -331,52 +345,52 @@ pub fn render(
     let is_comment =
         matches!((n.post_id, n.root_post_id), (Some(post), Some(root)) if post != root);
 
-    let mut p = Params::default();
+    let mut params = Params::default();
 
     let text = match kind {
         Some(T::Reaction) => {
-            p.set("actorName", actors);
-            p.set_some("reaction", reaction);
-            p.set("isComment", is_comment);
-            p.set("otherActorCount", n.other_actor_count);
+            params.set("actorName", actors);
+            params.set_some("reaction", reaction);
+            params.set("isComment", is_comment);
+            params.set("otherActorCount", n.other_actor_count);
             // The emoji is dropped from a collapsed row: ten people reacting
             // are ten different emoji.
-            m::reaction(l, actors, is_comment, reaction.filter(|_| !grouped))
+            m::reaction(locale, actors, is_comment, reaction.filter(|_| !grouped))
         }
 
         Some(T::MembershipApproved) => {
-            p.set_some("groupName", group_name);
-            m::membership_approved(l, group_name)
+            params.set_some("groupName", group_name);
+            m::membership_approved(locale, group_name)
         }
 
         // The end is stored as an instant and formatted here, in the reader's
         // language.
         Some(T::MembershipSuspended) => {
-            let until_iso = text(d, "until");
+            let until_iso = text(data, "until");
             let until = until_iso
-                .map(|iso| when::parse_instant(iso).map(|at| when::suspension_end(at, now, l)))
+                .map(|iso| when::parse_instant(iso).map(|at| when::suspension_end(at, now, locale)))
                 .transpose()?;
-            let reason = text(d, "reason");
-            p.set_some("groupName", group_name);
-            p.set_some("until", until_iso);
-            p.set_some("reason", reason);
-            m::membership_suspended(l, group_name, until.as_deref(), reason)
+            let reason = text(data, "reason");
+            params.set_some("groupName", group_name);
+            params.set_some("until", until_iso);
+            params.set_some("reason", reason);
+            m::membership_suspended(locale, group_name, until.as_deref(), reason)
         }
 
         Some(T::MembershipSuspensionEnded) => {
-            let rejoin = is_true(d, "rejoin");
-            p.set_some("groupName", group_name);
-            p.set("rejoin", rejoin);
+            let rejoin = is_true(data, "rejoin");
+            params.set_some("groupName", group_name);
+            params.set("rejoin", rejoin);
             if rejoin {
-                m::membership_suspension_ended_rejoin(l, group_name)
+                m::membership_suspension_ended_rejoin(locale, group_name)
             } else {
-                m::membership_suspension_ended(l, group_name)
+                m::membership_suspension_ended(locale, group_name)
             }
         }
 
         Some(T::GroupReportResolved) => {
-            p.set_some("groupName", group_name);
-            m::group_report_resolved(l, group_name)
+            params.set_some("groupName", group_name);
+            m::group_report_resolved(locale, group_name)
         }
 
         // Theta's staff on content reported as illegal. The group's name is
@@ -384,24 +398,24 @@ pub fn render(
         // one. `is_comment` is stored, not derived: the author's row of a
         // removed root has no root post to compare with.
         Some(kind @ (T::ContentRemovedByTheta | T::GroupContentRemovedByTheta)) => {
-            let removal = text(d, "removal").unwrap_or("hidden");
-            let stored_category = text(d, "category");
+            let removal = text(data, "removal").unwrap_or("hidden");
+            let stored_category = text(data, "category");
             let category = stored_category.unwrap_or("other");
             if OBJECT_PROTOTYPE_KEYS.contains(&category) {
-                return Err(Unrenderable::Category(category.to_owned()));
+                return Err(Declined::Category(category.to_owned()));
             }
-            let category = m::illegal_category(l, category);
-            let named = group_name.or_else(|| text(d, "group"));
-            let stored_is_comment = is_true(d, "is_comment");
-            p.set_some("groupName", named);
-            p.set("removal", removal);
-            p.set_some("category", stored_category);
-            p.set("isComment", stored_is_comment);
-            p.set_some("reviewNote", review_note);
-            p.set("byTheta", true);
+            let category = m::illegal_category(locale, category);
+            let named = group_name.or_else(|| text(data, "group"));
+            let stored_is_comment = is_true(data, "is_comment");
+            params.set_some("groupName", named);
+            params.set("removal", removal);
+            params.set_some("category", stored_category);
+            params.set("isComment", stored_is_comment);
+            params.set_some("reviewNote", review_note);
+            params.set("byTheta", true);
             if kind == T::ContentRemovedByTheta {
                 m::content_removed_by_theta(
-                    l,
+                    locale,
                     stored_is_comment,
                     removal,
                     named,
@@ -409,10 +423,13 @@ pub fn render(
                     review_note,
                 )
             } else {
-                let author = local_stored_name(text(d, "author_name").unwrap_or(m::somebody(l)), l);
-                p.set("authorName", author.as_str());
+                let author = local_stored_name(
+                    text(data, "author_name").unwrap_or(m::somebody(locale)),
+                    locale,
+                );
+                params.set("authorName", author.as_str());
                 m::group_content_removed_by_theta(
-                    l,
+                    locale,
                     &author,
                     stored_is_comment,
                     removal,
@@ -424,294 +441,296 @@ pub fn render(
         }
 
         Some(T::ContentReportResolved) => {
-            let named = group_name.or_else(|| text(d, "group"));
-            let stored_is_comment = is_true(d, "is_comment");
-            let removed = d.get("outcome").and_then(Value::as_str) == Some("removed");
-            p.set_some("groupName", named);
-            p.set("isComment", stored_is_comment);
-            p.set("outcome", if removed { "removed" } else { "dismissed" });
+            let named = group_name.or_else(|| text(data, "group"));
+            let stored_is_comment = is_true(data, "is_comment");
+            let removed = data.get("outcome").and_then(Value::as_str) == Some("removed");
+            params.set_some("groupName", named);
+            params.set("isComment", stored_is_comment);
+            params.set("outcome", if removed { "removed" } else { "dismissed" });
             if removed {
-                m::content_report_removed(l, stored_is_comment, named)
+                m::content_report_removed(locale, stored_is_comment, named)
             } else {
-                m::content_report_dismissed(l, stored_is_comment, named)
+                m::content_report_dismissed(locale, stored_is_comment, named)
             }
         }
 
         Some(T::MembershipRequest) => {
-            p.set("actorName", actor_name);
-            p.set_some("groupName", group_name);
-            m::membership_request(l, actor_name, group_name)
+            params.set("actorName", actor_name);
+            params.set_some("groupName", group_name);
+            m::membership_request(locale, actor_name, group_name)
         }
 
         Some(T::GroupMention) => {
-            p.set("actorName", actors);
-            p.set_some("topicTitle", topic_title);
-            p.set("otherActorCount", n.other_actor_count);
-            m::group_mention(l, actors, topic_title)
+            params.set("actorName", actors);
+            params.set_some("topicTitle", topic_title);
+            params.set("otherActorCount", n.other_actor_count);
+            m::group_mention(locale, actors, topic_title)
         }
 
         Some(T::Reply) => {
-            p.set("actorName", actors);
-            p.set("isReplyToComment", is_reply_to_comment);
-            p.set("otherActorCount", n.other_actor_count);
+            params.set("actorName", actors);
+            params.set("isReplyToComment", is_reply_to_comment);
+            params.set("otherActorCount", n.other_actor_count);
             match n.reply_counts {
                 Some(counts) if counts.on_post + counts.on_comment > 1 => {
-                    p.set("commentsOnPost", counts.on_post);
-                    p.set("repliesToComments", counts.on_comment);
-                    m::reply_summary(l, actors, counts.on_post, counts.on_comment)
+                    params.set("commentsOnPost", counts.on_post);
+                    params.set("repliesToComments", counts.on_comment);
+                    m::reply_summary(locale, actors, counts.on_post, counts.on_comment)
                 }
-                _ if is_reply_to_comment => m::reply_to_comment(l, actors),
-                _ => m::comment_on_post(l, actors),
+                _ if is_reply_to_comment => m::reply_to_comment(locale, actors),
+                _ => m::comment_on_post(locale, actors),
             }
         }
 
         Some(T::CoComment) => {
-            p.set("actorName", actors);
-            p.set("otherActorCount", n.other_actor_count);
-            m::co_comment(l, actors)
+            params.set("actorName", actors);
+            params.set("otherActorCount", n.other_actor_count);
+            m::co_comment(locale, actors)
         }
 
         // The two group-wide types name the group, not the reader's relation
         // to the post. `shared`: a card a member put in the group chat by
         // hand; the actor is then the sharer.
         Some(T::PostCreated) => {
-            p.set("actorName", actor_name);
-            p.set_some("groupName", group_name);
-            if is_true(d, "shared") {
-                m::post_shared(l, actor_name, group_name)
+            params.set("actorName", actor_name);
+            params.set_some("groupName", group_name);
+            if is_true(data, "shared") {
+                m::post_shared(locale, actor_name, group_name)
             } else {
-                m::post_created(l, actor_name, group_name)
+                m::post_created(locale, actor_name, group_name)
             }
         }
 
         Some(T::GroupComment) => {
-            p.set("actorName", actors);
-            p.set_some("groupName", group_name);
-            p.set("otherActorCount", n.other_actor_count);
-            m::group_comment(l, actors, group_name)
+            params.set("actorName", actors);
+            params.set_some("groupName", group_name);
+            params.set("otherActorCount", n.other_actor_count);
+            m::group_comment(locale, actors, group_name)
         }
 
         Some(T::InviteAccepted) => {
-            p.set("actorName", actor_name);
-            p.set_some("groupName", group_name);
-            m::invite_accepted(l, actor_name)
+            params.set("actorName", actor_name);
+            params.set_some("groupName", group_name);
+            m::invite_accepted(locale, actor_name)
         }
 
         // Named by the parent (the row's group) and, alone, the sub-group.
         Some(T::JoinedViaSubGroup) => {
-            let sub_group_name = text(d, "sub_group_name");
-            p.set("actorName", actors);
-            p.set_some("groupName", group_name);
-            p.set_some("subGroupName", sub_group_name);
-            p.set("otherActorCount", n.other_actor_count);
+            let sub_group_name = text(data, "sub_group_name");
+            params.set("actorName", actors);
+            params.set_some("groupName", group_name);
+            params.set_some("subGroupName", sub_group_name);
+            params.set("otherActorCount", n.other_actor_count);
             if grouped {
-                m::joined_via_sub_group_grouped(l, actors, group_name)
+                m::joined_via_sub_group_grouped(locale, actors, group_name)
             } else {
-                m::joined_via_sub_group(l, actor_name, group_name, sub_group_name)
+                m::joined_via_sub_group(locale, actor_name, group_name, sub_group_name)
             }
         }
 
         Some(T::InviteeJoined) => {
-            p.set("actorName", actors);
-            p.set("otherActorCount", n.other_actor_count);
+            params.set("actorName", actors);
+            params.set("otherActorCount", n.other_actor_count);
             if grouped {
-                m::invitee_joined_grouped(l, actors)
+                m::invitee_joined_grouped(locale, actors)
             } else {
-                m::invitee_joined(l, actor_name)
+                m::invitee_joined(locale, actor_name)
             }
         }
 
         Some(T::InviteReceived) => {
-            p.set("actorName", actor_name);
-            p.set_some("groupName", group_name);
-            m::invite_received(l, actor_name, group_name)
+            params.set("actorName", actor_name);
+            params.set_some("groupName", group_name);
+            m::invite_received(locale, actor_name, group_name)
         }
 
         // Reported, not held. "Anmeldt" is reserved for a person: the
         // wordlist gets a sentence of its own.
         Some(T::ContentFlagged) => {
-            let automatic = is_true(d, "automatic");
-            p.set_some("groupName", group_name);
-            p.set("automatic", automatic);
+            let automatic = is_true(data, "automatic");
+            params.set_some("groupName", group_name);
+            params.set("automatic", automatic);
             if automatic {
-                m::content_flagged_automatic(l, group_name)
+                m::content_flagged_automatic(locale, group_name)
             } else {
-                m::content_flagged(l, group_name)
+                m::content_flagged(locale, group_name)
             }
         }
 
         // Held, not reported; and a held comment is not an "opslag".
         Some(T::PendingApproval) => {
-            p.set_some("groupName", group_name);
-            p.set("isComment", is_comment);
+            params.set_some("groupName", group_name);
+            params.set("isComment", is_comment);
             if is_comment {
-                m::pending_comment(l, group_name)
+                m::pending_comment(locale, group_name)
             } else {
-                m::pending_post(l, group_name)
+                m::pending_post(locale, group_name)
             }
         }
 
         Some(T::DmReport) => {
-            let reported = text(d, "reported_display_name").map(|name| local_stored_name(name, l));
-            p.set_some("groupName", group_name);
-            p.set_some("reportedName", reported);
-            m::dm_report(l, group_name)
+            let reported =
+                text(data, "reported_display_name").map(|name| local_stored_name(name, locale));
+            params.set_some("groupName", group_name);
+            params.set_some("reportedName", reported);
+            m::dm_report(locale, group_name)
         }
 
         Some(T::PostRejected) => {
             // The cited group rule, as snapshotted at verdict time.
-            let rule_position = number(d, "rule_position").map(printed).transpose()?;
-            let rule_title = text(d, "rule_title");
+            let rule_position = number(data, "rule_position").map(printed).transpose()?;
+            let rule_title = text(data, "rule_title");
             // Which removal it was. Absent means old: such a row keeps the
             // sentence it was written with.
-            let removal = text(d, "removal");
-            p.set_some("reviewNote", review_note);
-            p.set("isComment", is_comment);
-            p.set_some(
+            let removal = text(data, "removal");
+            params.set_some("reviewNote", review_note);
+            params.set("isComment", is_comment);
+            params.set_some(
                 "rulePosition",
-                rule_position.as_ref().map(|(_, json)| json.clone()),
+                rule_position.as_ref().map(|position| position.json.clone()),
             );
-            p.set_some("ruleTitle", rule_title);
-            p.set_some("removal", removal);
+            params.set_some("ruleTitle", rule_title);
+            params.set_some("removal", removal);
             let rule = match (&rule_position, rule_title) {
-                (Some((position, _)), Some(title)) => Some((position.as_str(), title)),
+                (Some(position), Some(title)) => Some((position.text.as_str(), title)),
                 _ => None,
             };
-            m::post_rejected(l, is_comment, removal, rule, review_note)
+            m::post_rejected(locale, is_comment, removal, rule, review_note)
         }
 
         // Which of the member's own things is stuck: the same discriminator
         // the link uses, read more loosely (see `href`).
         Some(T::MediaFailed) => {
-            let sentence = if is_present(d, "conversation_id") {
-                m::media_failed_message(l)
+            let sentence = if is_present(data, "conversation_id") {
+                m::media_failed_message(locale)
             } else {
-                m::media_failed_post(l)
+                m::media_failed_post(locale)
             };
             sentence.to_owned()
         }
 
         // The sentence is the app's, verbatim, under the app's name.
         Some(T::AppNotification) => {
-            let app_name = text(d, "app_name").unwrap_or(actor_name);
-            let app_text = text(d, "text").unwrap_or_default();
-            p.set("appName", app_name);
-            p.set("text", app_text);
+            let app_name = text(data, "app_name").unwrap_or(actor_name);
+            let app_text = text(data, "text").unwrap_or_default();
+            params.set("appName", app_name);
+            params.set("text", app_text);
             m::app_notification(app_name, app_text)
         }
 
         Some(T::DirectMessage) => {
-            let is_group = is_true(d, "is_group");
-            let added = is_true(d, "added");
-            let membership = d
+            let is_group = is_true(data, "is_group");
+            let added = is_true(data, "added");
+            let membership = data
                 .get("membership")
                 .and_then(Value::as_str)
                 .filter(|m| matches!(*m, "left" | "rejoined"));
-            p.set("actorName", actor_name);
-            p.set("isGroupConversation", is_group);
-            p.set("wasAdded", added);
-            p.set_some("reaction", reaction);
-            p.set_some("membership", membership);
+            params.set("actorName", actor_name);
+            params.set("isGroupConversation", is_group);
+            params.set("wasAdded", added);
+            params.set_some("reaction", reaction);
+            params.set_some("membership", membership);
             if let Some(reaction) = reaction {
-                m::dm_reaction(l, actor_name, reaction)
+                m::dm_reaction(locale, actor_name, reaction)
             } else if membership == Some("left") {
-                m::dm_left(l, actor_name, is_group)
+                m::dm_left(locale, actor_name, is_group)
             } else if membership == Some("rejoined") {
-                m::dm_rejoined(l, actor_name, is_group)
-            } else if is_string(d, "call_started") {
-                m::call_started(l, actor_name)
-            } else if is_string(d, "missed_call") {
-                let video = d.get("missed_call").and_then(Value::as_str) == Some("video");
-                m::call_missed_from(l, actor_name, video)
+                m::dm_rejoined(locale, actor_name, is_group)
+            } else if is_string(data, "call_started") {
+                m::call_started(locale, actor_name)
+            } else if is_string(data, "missed_call") {
+                let video = data.get("missed_call").and_then(Value::as_str) == Some("video");
+                m::call_missed_from(locale, actor_name, video)
             } else if added {
-                m::dm_added(l, actor_name)
+                m::dm_added(locale, actor_name)
             } else if is_group {
-                m::dm_group(l, actor_name)
+                m::dm_group(locale, actor_name)
             } else {
-                m::dm_direct(l, actor_name)
+                m::dm_direct(locale, actor_name)
             }
         }
 
         Some(T::EventCreated) => {
-            p.set("actorName", actor_name);
-            p.set_some("eventTitle", event_title);
+            params.set("actorName", actor_name);
+            params.set_some("eventTitle", event_title);
             // A series is announced once, by its first date.
-            match (text(d, "series_repeat"), text(d, "starts_at")) {
+            match (text(data, "series_repeat"), text(data, "starts_at")) {
                 (Some(repeat), Some(starts_at)) => {
-                    let start = when::series_start(when::parse_instant(starts_at)?, l);
-                    let when = m::series_when(l, repeat, start.weekday, start.nth, &start.time);
-                    m::event_series_created(l, actor_name, title, &when)
+                    let start = when::series_start(when::parse_instant(starts_at)?, locale);
+                    let when =
+                        m::series_when(locale, repeat, start.weekday, start.nth, &start.time);
+                    m::event_series_created(locale, actor_name, title, &when)
                 }
-                _ => m::event_created(l, actor_name, title),
+                _ => m::event_created(locale, actor_name, title),
             }
         }
         Some(T::EventMention) => {
-            p.set("actorName", actor_name);
-            p.set_some("eventTitle", event_title);
-            m::event_mention(l, actor_name, title)
+            params.set("actorName", actor_name);
+            params.set_some("eventTitle", event_title);
+            m::event_mention(locale, actor_name, title)
         }
         Some(T::EventPost) => {
-            p.set("actorName", actor_name);
-            p.set_some("eventTitle", event_title);
-            m::event_post(l, actor_name, title)
+            params.set("actorName", actor_name);
+            params.set_some("eventTitle", event_title);
+            m::event_post(locale, actor_name, title)
         }
         Some(T::EventReminder) => {
-            p.set_some("eventTitle", event_title);
-            m::event_reminder(l, title)
+            params.set_some("eventTitle", event_title);
+            m::event_reminder(locale, title)
         }
         Some(T::EventUpdated) => {
-            p.set_some("eventTitle", event_title);
-            m::event_updated(l, title)
+            params.set_some("eventTitle", event_title);
+            m::event_updated(locale, title)
         }
         Some(T::EventCancelled) => {
             // "Alle kommende" on a series: from which date.
-            let from = text(d, "cancelled_from");
-            p.set_some("eventTitle", event_title);
-            p.set_some("cancelledFrom", from);
+            let from = text(data, "cancelled_from");
+            params.set_some("eventTitle", event_title);
+            params.set_some("cancelledFrom", from);
             match from {
                 Some(from) => {
-                    let day = when::series_day(when::parse_instant(from)?, now, l);
-                    m::event_cancelled_from(l, title, &day)
+                    let day = when::series_day(when::parse_instant(from)?, now, locale);
+                    m::event_cancelled_from(locale, title, &day)
                 }
-                None => m::event_cancelled(l, title),
+                None => m::event_cancelled(locale, title),
             }
         }
         Some(T::EventRsvp) => {
-            p.set("actorName", actors);
-            p.set_some("eventTitle", event_title);
-            p.set("otherActorCount", n.other_actor_count);
-            m::event_rsvp(l, actors, title)
+            params.set("actorName", actors);
+            params.set_some("eventTitle", event_title);
+            params.set("otherActorCount", n.other_actor_count);
+            m::event_rsvp(locale, actors, title)
         }
         Some(T::EventFull) => {
-            p.set_some("eventTitle", event_title);
-            m::event_full(l, title)
+            params.set_some("eventTitle", event_title);
+            m::event_full(locale, title)
         }
         Some(T::EventEditorAdded) => {
-            p.set("actorName", actor_name);
-            p.set_some("eventTitle", event_title);
-            m::event_editor_added(l, actor_name, title)
+            params.set("actorName", actor_name);
+            params.set_some("eventTitle", event_title);
+            m::event_editor_added(locale, actor_name, title)
         }
         // Invite-only events. A request names the requester; the answer names
         // nobody, and a decline carries the organisers' optional message.
         Some(T::EventAttendanceRequested) => {
-            p.set("actorName", actors);
-            p.set_some("eventTitle", event_title);
-            p.set("otherActorCount", n.other_actor_count);
-            m::event_attendance_requested(l, actors, title)
+            params.set("actorName", actors);
+            params.set_some("eventTitle", event_title);
+            params.set("otherActorCount", n.other_actor_count);
+            m::event_attendance_requested(locale, actors, title)
         }
         Some(T::EventAttendanceApproved) => {
-            p.set_some("eventTitle", event_title);
-            m::event_attendance_approved(l, title)
+            params.set_some("eventTitle", event_title);
+            m::event_attendance_approved(locale, title)
         }
         Some(T::EventAttendanceDeclined) => {
-            p.set_some("eventTitle", event_title);
-            p.set_some("message", text(d, "message"));
-            m::event_attendance_declined(l, title)
+            params.set_some("eventTitle", event_title);
+            params.set_some("message", text(data, "message"));
+            m::event_attendance_declined(locale, title)
         }
 
         // A code this build does not know: a row written by a newer deploy.
         // It renders as a real, if bland, sentence, never as an empty row.
-        None => m::fallback(l).to_owned(),
+        None => m::fallback(locale).to_owned(),
     };
 
     let wire = wire_name_for(n.type_id);
@@ -721,7 +740,7 @@ pub fn render(
         } else {
             wire.to_owned()
         },
-        params: p,
+        params,
         text,
         href: href(n)?,
     })
@@ -730,12 +749,12 @@ pub fn render(
 // --- the excerpt -------------------------------------------------------------
 
 /// `Number(value) || 0` for an attachment count.
-fn attachment_count(value: Option<&Value>) -> Result<f64, Unrenderable> {
+fn attachment_count(value: Option<&Value>) -> Result<f64, Declined> {
     match value {
         None | Some(Value::Null) | Some(Value::Bool(false)) => Ok(0.0),
         Some(Value::Bool(true)) => Ok(1.0),
         Some(Value::Number(n)) => Ok(n.as_f64().unwrap_or(0.0)),
-        Some(_) => Err(Unrenderable::AttachmentCount),
+        Some(_) => Err(Declined::AttachmentCount),
     }
 }
 
@@ -749,7 +768,7 @@ pub fn excerpt(
     type_id: i64,
     data: &Map<String, Value>,
     locale: Locale,
-) -> Result<Option<String>, Unrenderable> {
+) -> Result<Option<String>, Declined> {
     let kind = T::from_id(type_id);
     if kind == Some(T::EventAttendanceDeclined)
         && let Some(message) = text(data, "message")
@@ -788,7 +807,7 @@ pub fn excerpt(
         if count != 0.0 {
             *slot = Some(m::Count {
                 is_one: count == 1.0,
-                printed: printed(count)?.0,
+                printed: printed(count)?.text,
             });
         }
     }
@@ -811,8 +830,8 @@ fn post_page(root_post_id: i64, event_id: Option<&str>, group: Option<&str>) -> 
 ///
 /// The order of the arms is the contract: a direct message is matched before
 /// the root-post fallbacks, or it would link to `/opslag/<conversation id>`.
-pub fn href(n: &Notification<'_>) -> Result<String, Unrenderable> {
-    let d = n.data;
+pub fn href(n: &Notification<'_>) -> Result<String, Declined> {
+    let data = n.data;
     let kind = T::from_id(n.type_id);
     // A stored snapshot from before `/grupper/{id}` can lack the id.
     let group = n
@@ -820,11 +839,11 @@ pub fn href(n: &Notification<'_>) -> Result<String, Unrenderable> {
         .filter(|g| g.id > 0)
         .map(|g| format!("/grupper/{}", g.id));
     let group = group.as_deref();
-    let id_in = |key: &str| number(d, key).map(|id| printed(id).map(|(text, _)| text));
+    let id_in = |key: &str| number(data, key).map(|id| printed(id).map(|id| id.text));
 
     // The app's own link: the one arm whose address is not Theta's to build.
     if kind == Some(T::AppNotification)
-        && let Some(app_href) = text(d, "href")
+        && let Some(app_href) = text(data, "href")
     {
         return Ok(app_href.to_owned());
     }
@@ -853,7 +872,7 @@ pub fn href(n: &Notification<'_>) -> Result<String, Unrenderable> {
     // The token address, not the group page: it is the one address that
     // works for a secret group, which is the flow an invitation exists for.
     if kind == Some(T::InviteReceived) {
-        if let Some(token) = text(d, "invite_token") {
+        if let Some(token) = text(data, "invite_token") {
             return Ok(format!("/invitationer/{token}"));
         }
         if let Some(group) = group {
@@ -930,11 +949,11 @@ pub fn href(n: &Notification<'_>) -> Result<String, Unrenderable> {
 pub fn stored_group(
     data: &Map<String, Value>,
     group_id: Option<i64>,
-) -> Result<Option<Group>, Unrenderable> {
+) -> Result<Option<Group>, Declined> {
     let id = match group_id {
         Some(id) => Some(id),
         None => number(data, "group_id")
-            .map(|id| whole(id).ok_or_else(|| Unrenderable::Number(id.to_string())))
+            .map(|id| whole(id).ok_or_else(|| Declined::Number(id.to_string())))
             .transpose()?,
     };
     let name = text(data, "group");

@@ -1,7 +1,9 @@
 /**
- * The backend's own vitest config plus capture-setup.mts. Used only by
- * capture-test-inputs.sh, which copies both into backend/.body-capture/ for
- * the run; the paths are relative to that directory.
+ * The backend's own vitest config plus the `capture-setup.mts` beside it.
+ * Used only by the capture-test-inputs.sh scripts (this directory's and
+ * `../notifications/`), which copy it and their own setup file into a
+ * scratch directory under backend/ for the run; the paths are relative to
+ * that directory.
  */
 import { fileURLToPath } from "node:url";
 import { mergeConfig } from "vitest/config";
