@@ -186,6 +186,10 @@ _Avoid_: regression run, diff test
 A **Replay** of the **Original** against its own **Recording**. If it fails, the recording is stale and no other result means anything.
 _Avoid_: baseline run, self-test
 
+**Suite over HTTP**:
+The **Original**'s own backend tests with every request sent to a **Front door** instead of injected into Fastify in-process, so the tests upstream wrote for a route test the Rust that answers it. A **Gate**.
+_Avoid_: e2e run, integration suite, bridge
+
 **Snapshot**:
 The fixed database a **Recording** was made against: the seed's made-up people and groups, widened with a **Persona** for every standing and the rows the slices read, plus the personas' sessions.
 _Avoid_: test database, dump (the seed and the fixtures are what it is built from)
