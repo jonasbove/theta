@@ -1,0 +1,45 @@
+{
+  "op:GET /groups/{ref}/documents/folders": {
+    "backend": "rust-replay-100%",
+    "gate": "done (verified by cargo test responses_match_the_openapi_contract)",
+    "egui": "in progress",
+    "notes": "slice 0; `theta-server/src/documents.rs`; replay cases `r*-groups-ref-documents-folders-*`, `s*`; negative visibility tests in `tests/slice0.rs`"
+  },
+  "rls:document_folders.document_folders_all": {
+    "backend": "rust-replay-100%",
+    "gate": "done (verified by cargo test the_database_itself_refuses_without_the_predicate)",
+    "notes": "slice 0: read as the Rust viewer; the policy's staff arm is NOT the app rule, see `groups.rs`"
+  },
+  "http:rls-viewer-guc": {
+    "backend": "rust-replay-100%",
+    "gate": "done (verified by cargo test the_viewer_does_not_outlive_its_transaction)",
+    "notes": "slice 0: `theta-server/src/db.rs` (`ViewerTx`); refuses a role that bypasses RLS"
+  },
+  "http:session-resolution": {
+    "backend": "rust-wired",
+    "gate": "in progress",
+    "notes": "slice 0: cookie and bearer carriers, key-ring hash (golden vectors), last-seen stamping, tested in `tests/slice0.rs`; proven by replay for one route only"
+  },
+  "http:master-key-ring": {
+    "backend": "rust-wired",
+    "gate": "in progress",
+    "notes": "slice 0: the `token-hash` purpose only"
+  },
+  "http:locale": {
+    "backend": "rust-wired",
+    "gate": "in progress",
+    "notes": "slice 0: account, then `theta_locale` cookie, then Danish; one message ported"
+  },
+  "http:envelope": { "backend": "rust-wired", "gate": "in progress", "notes": "slice 0: `data` + `meta.requestId`; no `page`, no `pollAfterMs`" },
+  "http:problem-catalogue": { "backend": "rust-wired", "gate": "in progress", "notes": "slice 0: `notFound` only" },
+  "http:request-ids": { "backend": "rust-wired", "gate": "in progress", "notes": "slice 0: generated per request; not yet written to a request log" },
+  "http:group-ref": { "backend": "rust-wired", "gate": "in progress", "notes": "slice 0: `parse_group_ref` and the access row's columns the content rule reads" },
+  "http:route-guard": { "backend": "rust-wired", "gate": "in progress", "notes": "slice 0: the `group:content` guard for one route" },
+  "vis:route:group:content": { "backend": "rust-wired", "gate": "in progress", "notes": "slice 0: one of its routes" },
+  "vis:predicate:groupExists": { "backend": "rust-wired", "gate": "in progress", "notes": "slice 0: as SQL in `groups.rs`, null-safe for the anonymous viewer" },
+  "vis:predicate:groupListed": { "backend": "rust-wired", "gate": "in progress", "notes": "slice 0: slug refs; the snapshot has no legacy slug, so replay does not exercise the positive case" },
+  "vis:predicate:groupVisible": { "backend": "rust-wired", "gate": "in progress", "notes": "slice 0: inline in the folders query" },
+  "flow:login-password": { "egui": "in progress", "notes": "egui skeleton: login screen, built for desktop and wasm32; not yet driven by a UI test" },
+  "flow:logout": { "egui": "in progress", "notes": "egui skeleton" },
+  "page:/login": { "egui": "in progress", "notes": "egui skeleton: `theta-egui/src/screens/login.rs`" }
+}

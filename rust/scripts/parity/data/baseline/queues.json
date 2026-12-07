@@ -1,0 +1,182 @@
+[
+ {
+  "name": "theta.app-webhook",
+  "key": "appWebhook",
+  "cron": null,
+  "retired": false
+ },
+ {
+  "name": "theta.audio-wave",
+  "key": "audioWave",
+  "cron": "* * * * *",
+  "retired": false
+ },
+ {
+  "name": "theta.badge-sync",
+  "key": "badgeSync",
+  "cron": null,
+  "retired": false
+ },
+ {
+  "name": "theta.bot-reply",
+  "key": "botReply",
+  "cron": null,
+  "retired": false
+ },
+ {
+  "name": "theta.broadcast-fanout",
+  "key": "broadcastFanout",
+  "cron": null,
+  "retired": false
+ },
+ {
+  "name": "theta.bunny-migration",
+  "key": "bunnyMigration",
+  "cron": null,
+  "retired": false
+ },
+ {
+  "name": "theta.call-sweep",
+  "key": "callSweep",
+  "cron": "* * * * *",
+  "retired": false
+ },
+ {
+  "name": "theta.complete-held",
+  "key": "completeHeld",
+  "cron": "*/10 * * * *",
+  "retired": false
+ },
+ {
+  "name": "theta.daily-stats",
+  "key": "dailyStats",
+  "cron": "5 0 * * *",
+  "retired": false
+ },
+ {
+  "name": "theta.data-export",
+  "key": "dataExport",
+  "cron": null,
+  "retired": false
+ },
+ {
+  "name": "theta.digest",
+  "key": "digest",
+  "cron": "0 * * * *",
+  "retired": false
+ },
+ {
+  "name": "theta.email",
+  "key": "email",
+  "cron": null,
+  "retired": false
+ },
+ {
+  "name": "theta.event-reminder",
+  "key": "eventReminder",
+  "cron": "*/15 * * * *",
+  "retired": false
+ },
+ {
+  "name": "theta.expire-data-exports",
+  "key": "expireDataExports",
+  "cron": "45 4 * * *",
+  "retired": false
+ },
+ {
+  "name": "theta.expire-temp-bans",
+  "key": "expireTempBans",
+  "cron": "5 * * * *",
+  "retired": false
+ },
+ {
+  "name": "theta.fediverse-fetch",
+  "key": null,
+  "cron": null,
+  "retired": true
+ },
+ {
+  "name": "theta.feedback-linear-sync",
+  "key": "feedbackLinearSync",
+  "cron": "*/15 * * * *",
+  "retired": false
+ },
+ {
+  "name": "theta.group-rank",
+  "key": "groupRank",
+  "cron": "40 * * * *",
+  "retired": false
+ },
+ {
+  "name": "theta.mail",
+  "key": "mail",
+  "cron": null,
+  "retired": false
+ },
+ {
+  "name": "theta.member-snapshot",
+  "key": "memberSnapshot",
+  "cron": "30 3 1 * *",
+  "retired": false
+ },
+ {
+  "name": "theta.messenger-import",
+  "key": "messengerImport",
+  "cron": null,
+  "retired": false
+ },
+ {
+  "name": "theta.news-ingest",
+  "key": "newsIngest",
+  "cron": "20 * * * *",
+  "retired": false
+ },
+ {
+  "name": "theta.operator-digest",
+  "key": "operatorDigest",
+  "cron": "30 8 * * 1-5",
+  "retired": false
+ },
+ {
+  "name": "theta.purge-expired-data",
+  "key": "purgeExpiredData",
+  "cron": "15 4 * * *",
+  "retired": false
+ },
+ {
+  "name": "theta.push",
+  "key": "push",
+  "cron": null,
+  "retired": false
+ },
+ {
+  "name": "theta.push-summary",
+  "key": "pushSummary",
+  "cron": null,
+  "retired": false
+ },
+ {
+  "name": "theta.push-summary-send",
+  "key": "pushSummarySend",
+  "cron": null,
+  "retired": false
+ },
+ {
+  "name": "theta.reap-stuck-uploads",
+  "key": "reapStuckUploads",
+  "cron": "*/5 * * * *",
+  "retired": false
+ },
+ {
+  "name": "theta.transcode",
+  "key": "transcode",
+  "cron": null,
+  "retired": false
+ },
+ {
+  "name": "theta.verification-announcement",
+  "key": "verificationAnnouncement",
+  "cron": null,
+  "retired": false
+ }
+]

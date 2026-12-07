@@ -1,0 +1,410 @@
+[
+ {
+  "url": "/",
+  "file": "next-app/app/page.tsx"
+ },
+ {
+  "url": "/adgang/[token]",
+  "file": "next-app/app/adgang/[token]/page.tsx"
+ },
+ {
+  "url": "/admin",
+  "file": "next-app/app/admin/page.tsx"
+ },
+ {
+  "url": "/admin/experiments",
+  "file": "next-app/app/admin/experiments/page.tsx"
+ },
+ {
+  "url": "/admin/feedback",
+  "file": "next-app/app/admin/feedback/page.tsx"
+ },
+ {
+  "url": "/admin/opkald",
+  "file": "next-app/app/admin/opkald/page.tsx"
+ },
+ {
+  "url": "/admin/reports",
+  "file": "next-app/app/admin/reports/page.tsx"
+ },
+ {
+  "url": "/admin/verificering",
+  "file": "next-app/app/admin/verificering/page.tsx"
+ },
+ {
+  "url": "/afgoerelser/[id]",
+  "file": "next-app/app/afgoerelser/[id]/page.tsx"
+ },
+ {
+  "url": "/anmeld",
+  "file": "next-app/app/anmeld/page.tsx"
+ },
+ {
+  "url": "/begivenheder",
+  "file": "next-app/app/begivenheder/page.tsx"
+ },
+ {
+  "url": "/begivenheder/[id]",
+  "file": "next-app/app/begivenheder/[id]/(detalje)/page.tsx"
+ },
+ {
+  "url": "/begivenheder/[id]/diskussion",
+  "file": "next-app/app/begivenheder/[id]/diskussion/page.tsx"
+ },
+ {
+  "url": "/begivenheder/[id]/opslag/[postId]",
+  "file": "next-app/app/begivenheder/[id]/opslag/[postId]/page.tsx"
+ },
+ {
+  "url": "/begivenheder/[id]/tilmeld",
+  "file": "next-app/app/begivenheder/[id]/tilmeld/page.tsx"
+ },
+ {
+  "url": "/begivenheder/opret",
+  "file": "next-app/app/begivenheder/opret/page.tsx"
+ },
+ {
+  "url": "/beskeder",
+  "file": "next-app/app/beskeder/(samtaler)/page.tsx"
+ },
+ {
+  "url": "/beskeder/[id]",
+  "file": "next-app/app/beskeder/(samtaler)/[id]/page.tsx"
+ },
+ {
+  "url": "/beskeder/ny",
+  "file": "next-app/app/beskeder/(samtaler)/ny/page.tsx"
+ },
+ {
+  "url": "/beskeder/om/[id]",
+  "file": "next-app/app/beskeder/om/[id]/page.tsx"
+ },
+ {
+  "url": "/beskeder/send",
+  "file": "next-app/app/beskeder/send/page.tsx"
+ },
+ {
+  "url": "/boernesikkerhed",
+  "file": "next-app/app/boernesikkerhed/page.tsx"
+ },
+ {
+  "url": "/email-indstillinger/[token]",
+  "file": "next-app/app/email-indstillinger/[token]/page.tsx"
+ },
+ {
+  "url": "/feed",
+  "file": "next-app/app/feed/page.tsx"
+ },
+ {
+  "url": "/feed/nyheder",
+  "file": "next-app/app/feed/nyheder/page.tsx"
+ },
+ {
+  "url": "/feedback",
+  "file": "next-app/app/feedback/page.tsx"
+ },
+ {
+  "url": "/forbind/[uid]",
+  "file": "next-app/app/forbind/[uid]/page.tsx"
+ },
+ {
+  "url": "/gruppe-kanal",
+  "file": "next-app/app/gruppe-kanal/page.tsx"
+ },
+ {
+  "url": "/gruppe-kanal/[slug]",
+  "file": "next-app/app/gruppe-kanal/[slug]/page.tsx"
+ },
+ {
+  "url": "/grupper",
+  "file": "next-app/app/grupper/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]",
+  "file": "next-app/app/grupper/[slug]/(diskussion)/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin",
+  "file": "next-app/app/grupper/[slug]/admin/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin/anmodninger",
+  "file": "next-app/app/grupper/[slug]/admin/anmodninger/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin/bot",
+  "file": "next-app/app/grupper/[slug]/admin/bot/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin/faner",
+  "file": "next-app/app/grupper/[slug]/admin/faner/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin/gruppechat",
+  "file": "next-app/app/grupper/[slug]/admin/gruppechat/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin/indstillinger",
+  "file": "next-app/app/grupper/[slug]/admin/indstillinger/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin/invitationer",
+  "file": "next-app/app/grupper/[slug]/admin/invitationer/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin/massepost",
+  "file": "next-app/app/grupper/[slug]/admin/massepost/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin/medlemmer",
+  "file": "next-app/app/grupper/[slug]/admin/medlemmer/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin/messenger",
+  "file": "next-app/app/grupper/[slug]/admin/messenger/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin/moderering",
+  "file": "next-app/app/grupper/[slug]/admin/moderering/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin/spam",
+  "file": "next-app/app/grupper/[slug]/admin/spam/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin/statistik",
+  "file": "next-app/app/grupper/[slug]/admin/statistik/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/admin/undergrupper",
+  "file": "next-app/app/grupper/[slug]/admin/undergrupper/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/begivenheder",
+  "file": "next-app/app/grupper/[slug]/begivenheder/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/dokumenter",
+  "file": "next-app/app/grupper/[slug]/dokumenter/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/dokumenter/[id]",
+  "file": "next-app/app/grupper/[slug]/dokumenter/[id]/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/emojis",
+  "file": "next-app/app/grupper/[slug]/emojis/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/inviter",
+  "file": "next-app/app/grupper/[slug]/inviter/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/medier",
+  "file": "next-app/app/grupper/[slug]/medier/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/medlemmer",
+  "file": "next-app/app/grupper/[slug]/medlemmer/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/om",
+  "file": "next-app/app/grupper/[slug]/om/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/opslag/[id]",
+  "file": "next-app/app/grupper/[slug]/opslag/[id]/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/opslag/[id]/rediger",
+  "file": "next-app/app/grupper/[slug]/opslag/[id]/rediger/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/skriv",
+  "file": "next-app/app/grupper/[slug]/skriv/page.tsx"
+ },
+ {
+  "url": "/grupper/[slug]/undergrupper",
+  "file": "next-app/app/grupper/[slug]/undergrupper/page.tsx"
+ },
+ {
+  "url": "/grupper/mine",
+  "file": "next-app/app/grupper/mine/page.tsx"
+ },
+ {
+  "url": "/grupper/opret",
+  "file": "next-app/app/grupper/opret/page.tsx"
+ },
+ {
+  "url": "/hent-appen",
+  "file": "next-app/app/hent-appen/page.tsx"
+ },
+ {
+  "url": "/indstillinger",
+  "file": "next-app/app/indstillinger/page.tsx"
+ },
+ {
+  "url": "/indstillinger/eksperimentelt",
+  "file": "next-app/app/indstillinger/eksperimentelt/page.tsx"
+ },
+ {
+  "url": "/indstillinger/forbundne-apps",
+  "file": "next-app/app/indstillinger/forbundne-apps/page.tsx"
+ },
+ {
+  "url": "/indstillinger/konto",
+  "file": "next-app/app/indstillinger/konto/page.tsx"
+ },
+ {
+  "url": "/indstillinger/notifikationer",
+  "file": "next-app/app/indstillinger/notifikationer/page.tsx"
+ },
+ {
+  "url": "/indstillinger/privatliv",
+  "file": "next-app/app/indstillinger/privatliv/page.tsx"
+ },
+ {
+  "url": "/indstillinger/udseende",
+  "file": "next-app/app/indstillinger/udseende/page.tsx"
+ },
+ {
+  "url": "/indstillinger/verificering",
+  "file": "next-app/app/indstillinger/verificering/page.tsx"
+ },
+ {
+  "url": "/invitationer/[token]",
+  "file": "next-app/app/invitationer/[token]/page.tsx"
+ },
+ {
+  "url": "/invitationer/link/[token]",
+  "file": "next-app/app/invitationer/link/[token]/page.tsx"
+ },
+ {
+  "url": "/invitationer/messenger/[token]",
+  "file": "next-app/app/invitationer/messenger/[token]/page.tsx"
+ },
+ {
+  "url": "/invitationer/personlig/[token]",
+  "file": "next-app/app/invitationer/personlig/[token]/page.tsx"
+ },
+ {
+  "url": "/invitationer/samtale/[token]",
+  "file": "next-app/app/invitationer/samtale/[token]/page.tsx"
+ },
+ {
+  "url": "/inviter",
+  "file": "next-app/app/inviter/page.tsx"
+ },
+ {
+  "url": "/inviter/nyt-link",
+  "file": "next-app/app/inviter/nyt-link/page.tsx"
+ },
+ {
+  "url": "/kort/naal",
+  "file": "next-app/app/kort/naal/page.tsx"
+ },
+ {
+  "url": "/kort/punkt",
+  "file": "next-app/app/kort/punkt/page.tsx"
+ },
+ {
+  "url": "/login",
+  "file": "next-app/app/login/page.tsx"
+ },
+ {
+  "url": "/login/forgot-password",
+  "file": "next-app/app/login/forgot-password/page.tsx"
+ },
+ {
+  "url": "/login/kode",
+  "file": "next-app/app/login/kode/page.tsx"
+ },
+ {
+  "url": "/login/link/[token]",
+  "file": "next-app/app/login/link/[token]/page.tsx"
+ },
+ {
+  "url": "/login/log-ind",
+  "file": "next-app/app/login/log-ind/page.tsx"
+ },
+ {
+  "url": "/login/opret-konto",
+  "file": "next-app/app/login/opret-konto/page.tsx"
+ },
+ {
+  "url": "/login/opret-konto/[token]",
+  "file": "next-app/app/login/opret-konto/[token]/page.tsx"
+ },
+ {
+  "url": "/notifikationer",
+  "file": "next-app/app/notifikationer/page.tsx"
+ },
+ {
+  "url": "/om",
+  "file": "next-app/app/om/page.tsx"
+ },
+ {
+  "url": "/om/anbefalet",
+  "file": "next-app/app/om/anbefalet/page.tsx"
+ },
+ {
+  "url": "/om/brugervejledning",
+  "file": "next-app/app/om/brugervejledning/page.tsx"
+ },
+ {
+  "url": "/om/nyheder",
+  "file": "next-app/app/om/nyheder/page.tsx"
+ },
+ {
+  "url": "/opret-faellesskab",
+  "file": "next-app/app/opret-faellesskab/page.tsx"
+ },
+ {
+  "url": "/opret-faellesskab/bekraeft/[token]",
+  "file": "next-app/app/opret-faellesskab/bekraeft/[token]/page.tsx"
+ },
+ {
+  "url": "/opslag/[id]",
+  "file": "next-app/app/opslag/[id]/page.tsx"
+ },
+ {
+  "url": "/privatlivspolitik",
+  "file": "next-app/app/privatlivspolitik/page.tsx"
+ },
+ {
+  "url": "/profil/[id]",
+  "file": "next-app/app/profil/[id]/page.tsx"
+ },
+ {
+  "url": "/soeg",
+  "file": "next-app/app/soeg/page.tsx"
+ },
+ {
+  "url": "/tilgaengelighed",
+  "file": "next-app/app/tilgaengelighed/page.tsx"
+ },
+ {
+  "url": "/tilmelding/[token]",
+  "file": "next-app/app/tilmelding/[token]/page.tsx"
+ },
+ {
+  "url": "/u/activate-account/[token]",
+  "file": "next-app/app/u/activate-account/[token]/page.tsx"
+ },
+ {
+  "url": "/u/password-reset/[token]",
+  "file": "next-app/app/u/password-reset/[token]/page.tsx"
+ },
+ {
+  "url": "/velkommen",
+  "file": "next-app/app/velkommen/page.tsx"
+ },
+ {
+  "url": "/verificer",
+  "file": "next-app/app/verificer/page.tsx"
+ },
+ {
+  "url": "/vilkaar-for-brug",
+  "file": "next-app/app/vilkaar-for-brug/page.tsx"
+ }
+]

@@ -1,0 +1,157 @@
+[
+ {
+  "name": "activeMembership",
+  "summary": "TRUE when the viewer holds an ACTIVE membership ROW on the group",
+  "source": "backend/src/db/visibility.ts:265"
+ },
+ {
+  "name": "conversationReadable",
+  "summary": "TRUE when the viewer may READ a conversation — `conversationVisible` AND still seated",
+  "source": "backend/src/db/visibility.ts:323"
+ },
+ {
+  "name": "conversationVisible",
+  "summary": "TRUE when the viewer is a participant in the conversation",
+  "source": "backend/src/db/visibility.ts:292"
+ },
+ {
+  "name": "effectiveMembership",
+  "summary": "TRUE when the viewer holds an EFFECTIVE membership of the group: an active membership row, or the admin they inherit from the group's PARENT",
+  "source": "backend/src/db/visibility.ts:227"
+ },
+ {
+  "name": "eventAttendee",
+  "summary": "THE ATTENDEE ARM: the viewer has said they are going or interested to an event that is PUBLIC right now (`eventPublic`)",
+  "source": "backend/src/db/visibility.ts:648"
+ },
+ {
+  "name": "eventFindable",
+  "summary": "OSO-1643: TRUE when the event may be HANDED OUT in a listing — \"Alle\", the map, search, a group's tab, \"Mine begivenheder\"",
+  "source": "backend/src/db/visibility.ts:530"
+ },
+ {
+  "name": "eventInvited",
+  "summary": "THE LISTED ARM (invite-only events, drizzle/0124): the viewer's own e-mail is on the invite list of an event that is invite-only RIGHT NOW",
+  "source": "backend/src/db/visibility.ts:610"
+ },
+ {
+  "name": "eventListed",
+  "summary": "TRUE when the viewer may see an event's INSIDE — its discussion, who is coming — and when it may be LISTED to them: a collection, the calendar, a group's tab, search, \"Mine begivenheder\", the digest",
+  "source": "backend/src/db/visibility.ts:432"
+ },
+ {
+  "name": "eventPublic",
+  "summary": "TRUE when the event is PUBLIC — OSO-785, modelled on `publicPost`: openable by anyone with the link although its groups are private or Skjult",
+  "source": "backend/src/db/visibility.ts:690"
+ },
+ {
+  "name": "eventRowSql",
+  "summary": "`EventRowColumns` for a string-aliased `events` row in a raw `sql` query",
+  "source": "backend/src/db/visibility.ts:508"
+ },
+ {
+  "name": "eventVisible",
+  "summary": "TRUE when the viewer may OPEN an event — `GET /events/{id}`, its page, its link preview and Open Graph card, its cover",
+  "source": "backend/src/db/visibility.ts:721"
+ },
+ {
+  "name": "flagInGroupQueue",
+  "summary": "WHICH REPORTS ARE IN A GROUP'S QUEUE: those filed under it, and — since an event post belongs to its event (2026-10-07) — every report on a post in an event shared in it",
+  "source": "backend/src/db/visibility.ts:1088"
+ },
+ {
+  "name": "groupExists",
+  "summary": "TRUE when the viewer may OPEN `groupIdColumn`'s group by its id — the shell only: name, description, member count, application questions, the join button",
+  "source": "backend/src/db/visibility.ts:152"
+ },
+ {
+  "name": "groupListed",
+  "summary": "TRUE when `groupIdColumn`'s group may be HANDED OUT to the viewer — shown in a listing, a search hit, a suggestion, the bot's directory tool, a facet count, or resolved from a pre-OSO-883 address",
+  "source": "backend/src/db/visibility.ts:201"
+ },
+ {
+  "name": "groupVisible",
+  "summary": "TRUE when `groupIdColumn` names a group the viewer may see",
+  "source": "backend/src/db/visibility.ts:123"
+ },
+ {
+  "name": "grouplessEvent",
+  "summary": "OSO-1643: the event has no groups (`events.groupless`)",
+  "source": "backend/src/db/visibility.ts:545"
+ },
+ {
+  "name": "grouplessOrganizer",
+  "summary": "OSO-1643: the viewer ORGANIZES this groupless event — its author, or a co-organizer (`event_editors`) the organizers have not removed",
+  "source": "backend/src/db/visibility.ts:557"
+ },
+ {
+  "name": "heldPostVisible",
+  "summary": "A post held for review — visible to its AUTHOR and to a MODERATOR, to nobody else, and never a reason to widen the group rule",
+  "source": "backend/src/db/visibility.ts:952"
+ },
+ {
+  "name": "heldPostVisibleSql",
+  "summary": "The raw-SQL twin of `heldPostVisible`, for the string-aliased queries in `data/content.ts` (`p`, `c`, `tr`, …) — exactly what `publishedSql` is to `publishedRow`, and for the same reason: those queries are `sql` templ...",
+  "source": "backend/src/db/visibility.ts:1021"
+ },
+ {
+  "name": "inEffectiveMemberships",
+  "summary": "`effectiveMembership` as a SET: the viewer's effectively-joined group ids, read once (an InitPlan) and matched with `= ANY`",
+  "source": "backend/src/db/visibility.ts:246"
+ },
+ {
+  "name": "moderatesEvent",
+  "summary": "A moderator or admin of ANY group the event is shared in — or, for a GROUPLESS event, one of its organizers (OSO-1643, D7)",
+  "source": "backend/src/db/visibility.ts:986"
+ },
+ {
+  "name": "moderatesGroup",
+  "summary": "MODERATION, AS A PREDICATE — \"does this viewer moderate that group?\" The SQL twin of `modules/groups/access.ts#canModerate`, and it is derived from the same two sources that function reads rather than restated: · `eff...",
+  "source": "backend/src/db/visibility.ts:870"
+ },
+ {
+  "name": "ownPostExcluded",
+  "summary": "The `posts p` predicate that drops the viewer's own posts from the unread count (OSO-429)",
+  "source": "backend/src/db/visibility.ts:1104"
+ },
+ {
+  "name": "postContainerVisible",
+  "summary": "A post's container — the arm `postVisible` structurally cannot carry",
+  "source": "backend/src/db/visibility.ts:795"
+ },
+ {
+  "name": "postReadable",
+  "summary": "TRUE when the viewer may see this post — its group AND its container",
+  "source": "backend/src/db/visibility.ts:828"
+ },
+ {
+  "name": "postVisible",
+  "summary": "TRUE when the viewer may see a post",
+  "source": "backend/src/db/visibility.ts:347"
+ },
+ {
+  "name": "publicPost",
+  "summary": "TRUE when the post is PUBLIC — OSO-931: its author made it readable by anyone with the link, although its group is private or Skjult",
+  "source": "backend/src/db/visibility.ts:385"
+ },
+ {
+  "name": "publishedRow",
+  "summary": "Published — OSO-490 §4: \"post now, publish when the transcode lands\"",
+  "source": "backend/src/db/visibility.ts:1058"
+ },
+ {
+  "name": "publishedSql",
+  "summary": "The raw-SQL twin of `publishedRow`, for the string-aliased queries in `data/content.ts` and `data/dms.ts` (`p`, `c`, `m`, …)",
+  "source": "backend/src/db/visibility.ts:1073"
+ },
+ {
+  "name": "removedFromEvent",
+  "summary": "OSO-1643 (D8): the organizers took this viewer off the event",
+  "source": "backend/src/db/visibility.ts:587"
+ },
+ {
+  "name": "suspensionInForce",
+  "summary": "TRUE when this membership row is SUSPENDED RIGHT NOW (OSO-1105): an active member who may read but not take part",
+  "source": "backend/src/db/visibility.ts:284"
+ }
+]

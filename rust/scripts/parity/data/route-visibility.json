@@ -1,0 +1,11 @@
+[
+ { "label": "public", "constant": "PUBLIC", "notes": "Anonymous callers allowed; nothing to authorize", "source": "backend/src/http/define-route.ts" },
+ { "label": "viewerScoped", "constant": "VIEWER_SCOPED", "notes": "Anonymous callers allowed; the answer depends on who asks and the handler's queries apply the visibility predicates", "source": "backend/src/http/define-route.ts" },
+ { "label": "authenticated", "constant": "AUTHENTICATED", "notes": "A session is required (401 otherwise)", "source": "backend/src/http/define-route.ts" },
+ { "label": "staff", "constant": "STAFF", "notes": "Site staff only; used by /admin/*", "source": ["backend/src/http/define-route.ts", "backend/src/http/site-admin.ts"] },
+ { "label": "signed", "constant": "SIGNED", "notes": "Authorized by a URL signature or upload token, not a session; the guard is a deliberate no-op and the handler verifies", "source": "backend/src/http/define-route.ts" },
+ { "label": "group:exists", "constant": "groupExists", "notes": "The :ref group's shell must be openable by the viewer, else 404", "source": ["backend/src/http/define-route.ts", "backend/src/http/group-scope.ts"] },
+ { "label": "group:content", "constant": "groupVisible", "notes": "The :ref group's content must be visible to the viewer, else 404", "source": ["backend/src/http/define-route.ts", "backend/src/http/group-scope.ts"] },
+ { "label": "group:people", "constant": "groupPeople", "notes": "The people in the :ref group; not readable signed out", "source": ["backend/src/http/define-route.ts", "backend/src/http/group-scope.ts"] },
+ { "label": "app", "constant": "APP_TOKEN", "notes": "A connected app's client-credentials token (scope app), checked by requireAppToken; defineRoute refuses this kind, so its routes are in section 1.2", "source": ["backend/src/http/define-route.ts", "backend/src/routes/v1/app.ts"] }
+]
