@@ -13,7 +13,8 @@ use serde::ser::{Serialize, SerializeMap, Serializer};
 use serde_json::{Map, Value};
 
 use super::{NotificationType as T, TypeList, messages as m, when, wire_name_for};
-use crate::locale::Locale;
+use crate::locale::{Locale, Localized};
+use crate::messages::shared::SharedMessage;
 
 /// A group, as the renderer needs it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -223,9 +224,9 @@ fn is_js_space(c: char) -> bool {
 /// `localStoredName`: the two labels the server wrote itself ("Anonym",
 /// `Bruger {id}`) are put in the reader's language; a person's own name is
 /// left alone.
-fn local_stored_name(label: &str, locale: Locale) -> String {
-    if label == m::anonymous(Locale::Da) {
-        return m::anonymous(locale).to_owned();
+fn local_stored_name(label: &str, locale: Locale) -> Result<String, Declined> {
+    if label == SharedMessage::Anonymous.render(Locale::Da) {
+        return Ok(SharedMessage::Anonymous.render(locale));
     }
     // Recognised as the original does it: by writing the Danish label again
     // from the first number in it. "Bruger 007" is somebody's name.
@@ -234,10 +235,24 @@ fn local_stored_name(label: &str, locale: Locale) -> String {
         .skip_while(|c| !c.is_ascii_digit())
         .take_while(char::is_ascii_digit)
         .collect();
-    let id = digits.parse::<f64>().ok().and_then(printed_whole);
-    match id {
-        Some(id) if label == m::unnamed_user(Locale::Da, &id) => m::unnamed_user(locale, &id),
-        _ => label.to_owned(),
+    let Ok(number) = digits.parse::<f64>() else {
+        return Ok(label.to_owned());
+    };
+    match whole(number) {
+        Some(id) if label == SharedMessage::UnnamedUser { id }.render(Locale::Da) => {
+            Ok(SharedMessage::UnnamedUser { id }.render(locale))
+        }
+        // An id past 2^53 that JavaScript prints back as the label's digits.
+        None if printed_whole(number).is_some_and(|id| {
+            // The Danish label around an id, taken from the shared sentence.
+            let zero = SharedMessage::UnnamedUser { id: 0 }.render(Locale::Da);
+            zero.strip_suffix('0')
+                .is_some_and(|lead| label == format!("{lead}{id}"))
+        }) =>
+        {
+            Err(Declined::Number(digits))
+        }
+        _ => Ok(label.to_owned()),
     }
 }
 
@@ -315,7 +330,7 @@ pub fn render(
             .or_else(|| text(data, "display_name"))
             .unwrap_or(m::somebody(locale)),
         locale,
-    );
+    )?;
     let actor_name = actor_name.as_str();
     // A group name may be the empty string (a stored snapshot without one).
     let group_name = n.group.map(|g| g.name.as_str());
@@ -334,7 +349,7 @@ pub fn render(
             .other_actor_names
             .iter()
             .map(|name| local_stored_name(name, locale))
-            .collect();
+            .collect::<Result<_, _>>()?;
         actor_names(actor_name, &others, n.other_actor_count + 1, locale)
     } else {
         actor_name.to_owned()
@@ -426,7 +441,7 @@ pub fn render(
                 let author = local_stored_name(
                     text(data, "author_name").unwrap_or(m::somebody(locale)),
                     locale,
-                );
+                )?;
                 params.set("authorName", author.as_str());
                 m::group_content_removed_by_theta(
                     locale,
@@ -569,8 +584,9 @@ pub fn render(
         }
 
         Some(T::DmReport) => {
-            let reported =
-                text(data, "reported_display_name").map(|name| local_stored_name(name, locale));
+            let reported = text(data, "reported_display_name")
+                .map(|name| local_stored_name(name, locale))
+                .transpose()?;
             params.set_some("groupName", group_name);
             params.set_some("reportedName", reported);
             m::dm_report(locale, group_name)
@@ -783,8 +799,8 @@ pub fn excerpt(
     {
         return Ok(Some(m::dm_report_excerpt(
             locale,
-            &local_stored_name(reporter, locale),
-            &local_stored_name(reported, locale),
+            &local_stored_name(reporter, locale)?,
+            &local_stored_name(reported, locale)?,
         )));
     }
     if let Some(stored) = text(data, "excerpt") {

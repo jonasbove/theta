@@ -1,7 +1,6 @@
 //! The wording: every sentence the renderer can say, in Danish, English and
-//! Greenlandic. Ported from `backend/src/messages/notifications.ts`, with the
-//! two labels of `backend/src/messages/shared.ts` a stored name can be and the
-//! Greenlandic case endings of `backend/src/lib/i18n.ts` (`klCase`).
+//! Greenlandic. Ported from `backend/src/messages/notifications.ts`. The
+//! Greenlandic case endings are `crate::locale::kl_case`.
 //!
 //! One function per message, named as the original names it. Danish is the
 //! source. A message on the original's `klPending` list (Greenlandic nobody
@@ -16,122 +15,14 @@
 //! first, `unwrap_or` the second.
 
 use crate::locale::Locale::{self, Da, En, Kl};
+use crate::locale::kl_case;
 
 /// A value JavaScript calls truthy: there, and not the empty string.
 fn full(value: Option<&str>) -> Option<&str> {
     value.filter(|v| !v.is_empty())
 }
 
-// --- the labels the server wrote itself (messages/shared.ts) -----------------
-
-/// What an anonymous author is called. The Danish is also the stored word.
-pub(super) fn anonymous(l: Locale) -> &'static str {
-    match l {
-        Da => "Anonym",
-        En => "Anonymous",
-        Kl => "Ateqanngitsoq",
-    }
-}
-
-/// A person with no name. The Danish is also the label the API stores.
-pub(super) fn unnamed_user(l: Locale, id: &str) -> String {
-    match l {
-        Da => format!("Bruger {id}"),
-        En => format!("User {id}"),
-        Kl => format!("Atuisoq {id}"),
-    }
-}
-
-// --- Greenlandic grammar (lib/i18n.ts, messages/notifications.ts) ------------
-
-/// `0`-`19` as read aloud in Danish: does the word end in a vowel?
-const DA_NUM_VOWEL: &[u8; 20] = b"ccvvvcccvvvvcccccccc";
-/// `20`-`90`: tyve, tredive, fyrre, halvtreds, tres, halvfjerds, firs, halvfems.
-const DA_TENS_VOWEL: &[u8; 10] = b"  vvvccccc";
-
-/// `readsWithVowel`, on the double JavaScript reads the digits as.
-fn reads_with_vowel(n: f64) -> bool {
-    let r = n % 100.0;
-    if n >= 100.0 && r == 0.0 {
-        return n % 1000.0 != 0.0; // hundrede, but tusind
-    }
-    // `r` is a whole number from 0 to 99, or NaN for a number too long to hold.
-    if r < 20.0 {
-        DA_NUM_VOWEL[r as usize] == b'v'
-    } else if r < 100.0 {
-        DA_TENS_VOWEL[(r / 10.0) as usize] == b'v'
-    } else {
-        false
-    }
-}
-
-/// How many bytes at the end of `name` are tags: what `/(?:<[^>]*>)+$/`
-/// matches, a run of `<…>` pieces reaching the end, taken from as far left as
-/// such a run can start.
-fn trailing_tags(name: &str) -> usize {
-    let bytes = name.as_bytes();
-    let mut start = bytes.len();
-    // Each pass takes one more `<…>` piece that ends where the run now starts.
-    while start > 0 && bytes[start - 1] == b'>' {
-        // A piece holds no `>` of its own, so it opens after the `>` before it.
-        let after_previous = bytes[..start - 1]
-            .iter()
-            .rposition(|b| *b == b'>')
-            .map_or(0, |i| i + 1);
-        let Some(open) = bytes[after_previous..start - 1]
-            .iter()
-            .position(|b| *b == b'<')
-        else {
-            break;
-        };
-        start = after_previous + open;
-        // Only a piece that opens right after a `>` can have another before it.
-        if open != 0 || after_previous == 0 {
-            break;
-        }
-    }
-    bytes.len() - start
-}
-
-/// `klCase`: a Greenlandic case ending on a name, with the vowel class
-/// decided by its last letter (y, æ, ø, å count as vowels), looking past a
-/// closing tag; a name ending in a number goes by how the number is read in
-/// Danish.
-fn kl_case(name: &str, after_vowel: &str, after_consonant: &str) -> String {
-    let text = &name[..name.len() - trailing_tags(name)];
-    let digits = text.len() - text.bytes().rev().take_while(u8::is_ascii_digit).count();
-    let vowel = if digits < text.len() {
-        // A run of digits always parses; one too long to hold is infinite.
-        reads_with_vowel(text[digits..].parse().unwrap_or(f64::INFINITY))
-    } else {
-        text.chars().next_back().is_some_and(|c| {
-            matches!(
-                c,
-                'a' | 'e'
-                    | 'i'
-                    | 'o'
-                    | 'u'
-                    | 'y'
-                    | 'æ'
-                    | 'ø'
-                    | 'å'
-                    | 'A'
-                    | 'E'
-                    | 'I'
-                    | 'O'
-                    | 'U'
-                    | 'Y'
-                    | 'Æ'
-                    | 'Ø'
-                    | 'Å'
-            )
-        })
-    };
-    format!(
-        "{name}{}",
-        if vowel { after_vowel } else { after_consonant }
-    )
-}
+// --- Greenlandic grammar (messages/notifications.ts) -------------------------
 
 fn kl_in(name: &str) -> String {
     kl_case(name, "-mi", "-imi")

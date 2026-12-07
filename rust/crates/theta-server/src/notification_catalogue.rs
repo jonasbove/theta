@@ -30,8 +30,8 @@
 //!   before 1996;
 //! - a number that is not a whole number JavaScript holds exactly, or a plain
 //!   decimal (JavaScript prints the rest with an exponent or rounded), in a
-//!   field the link or the sentence may print; and a stored group id that is
-//!   not a whole number;
+//!   field the link or the sentence may print; a stored group id that is
+//!   not a whole number; and a stored name `Bruger {id}` with an id past 2^53;
 //! - an illegal-content category that is the name of a property every
 //!   JavaScript object inherits (`toString`, `constructor`, ...): the original
 //!   prints the function's source;

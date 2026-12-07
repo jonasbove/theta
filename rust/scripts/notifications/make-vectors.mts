@@ -336,7 +336,7 @@ for (const id of [0, -1, 1, 999, 1000, 1038, 2001, 65536]) {
 // the Greenlandic endings make of them.
 const NAMES = [
   "Anonym", "Bruger 42", "Bruger 007", "Bruger 42 ", "bruger 42", "Bruger", "Bruger 4 2", "Bruger 0", "Bruger 9007199254740993",
-  "Bruger 9007199254740992", "Bruger 100000000000000000000", "Bruger 1e+21", "anonym",
+  "Bruger 9007199254740992", "Bruger 1e+21", "anonym",
   "", " ", "  Ada  Nielsen ", "Ada Nielsen", "﻿Ada Bo", "Ada\u0085Bo", "Ada\tBo", "Ada Bo",
   "Ada", "Bo", "Kim", "Zoé", "Åse", "Mø", "MØ", "Ny", "Li aamma Bo", "Anna Holm", "Søren Å", "X Æ", "Ali B.", "Anne-Marie",
   "<b>Ada</b>", "Ada<br>", "a<b<c>", "Ada>", "<>", "Ada <3",
@@ -481,6 +481,19 @@ adv("render", [bell(T["inviteeJoined"]!, { user_id: 0.000001 })], { declined: D_
 // Declined even where the original never prints the number: the link is built in one pass.
 adv("render", [bell(T["membershipApproved"]!, { event_id: 1e-7 })], { declined: D_NUMBER });
 adv("excerpt", [T["postCreated"], { attachments: { image: 1e21 } }], { declined: D_NUMBER });
+// The server's own label for a person with no name, with an id no account has.
+for (const name of ["Bruger 100000000000000000000", "Bruger 9007199254740994"]) {
+  adv("render", [{ ...bell(T["reply"]!, {}), actorName: name }], { declined: D_NUMBER });
+  adv("render", [bare(T["reply"]!, { display_name: name })], { declined: D_NUMBER });
+  adv("render", [{ ...bell(T["reaction"]!, {}), otherActorCount: 1, otherActorNames: [name] }], { declined: D_NUMBER });
+  adv("render", [bell(T["groupContentRemovedByTheta"]!, { author_name: name })], { declined: D_NUMBER });
+  adv("render", [bell(T["dmReport"]!, { reported_display_name: name })], { declined: D_NUMBER });
+  adv("excerpt", [T["dmReport"], { display_name: name, reported_display_name: "Bo Berg" }], { declined: D_NUMBER });
+  adv("excerpt", [T["dmReport"], { display_name: "Bo Berg", reported_display_name: name }], { declined: D_NUMBER });
+  // Left alone where the original never reads it as a label.
+  adv("render", [{ ...bell(T["membershipApproved"]!, {}), group: { id: 7, name } }]);
+  adv("render", [{ ...bell(T["reaction"]!, {}), otherActorNames: [name] }]);
+}
 const D_GROUP_ID = "a stored group id that is not a whole number JavaScript holds exactly";
 adv("storedGroup", [{ group_id: 7.5 }, null], { declined: D_GROUP_ID });
 adv("storedGroup", [{ group: "Horne Land", group_id: 1e20 }, null], { declined: D_GROUP_ID });
