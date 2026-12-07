@@ -57,6 +57,36 @@ pub(super) struct Linkify {
     mailto: Regex,
 }
 
+/// How many backtracking steps one regex call may take. The original's
+/// engine has no such bound; a text that needs more than this is one the
+/// port declines to render (`gave_up`), so the caller lets the original
+/// answer, rather than one it renders differently.
+const BACKTRACK_LIMIT: usize = 20_000_000;
+
+thread_local! {
+    /// Set when a regex call on this thread ran out of steps.
+    static GAVE_UP: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Did any linkify call on this thread give up since the last time this was
+/// asked? Clears the mark.
+pub(super) fn gave_up() -> bool {
+    GAVE_UP.with(|flag| flag.replace(false))
+}
+
+/// A regex result, with "ran out of steps" recorded rather than read as
+/// "no match".
+fn found<T>(result: Result<Option<T>, fancy_regex::Error>) -> Option<T> {
+    result.unwrap_or_else(|_| {
+        GAVE_UP.with(|flag| flag.set(true));
+        None
+    })
+}
+
+fn is_match(re: &Regex, text: &str) -> bool {
+    found(re.is_match(text).map(|m| m.then_some(()))).is_some()
+}
+
 /// A table of ranges as the inside of a character class.
 fn class(table: &[(u32, u32)]) -> String {
     let mut out = String::new();
@@ -93,7 +123,7 @@ fn compile(pattern: &str) -> Regex {
     // The patterns are constants: a failure to compile is a bug that every
     // render would hit, not a runtime condition.
     fancy_regex::RegexBuilder::new(pattern)
-        .backtrack_limit(usize::MAX)
+        .backtrack_limit(BACKTRACK_LIMIT)
         .build()
         .expect("linkify pattern compiles")
 }
@@ -214,14 +244,14 @@ impl Linkify {
                 }
                 found
             }
-            "mailto:" => self.mailto.find(tail).ok().flatten().map_or(0, |m| m.end()),
+            "mailto:" => found(self.mailto.find(tail)).map_or(0, |m| m.end()),
             _ => 0,
         }
     }
 
     /// Might `text` hold a link at all? A cheap filter.
     pub(super) fn pretest(&self, text: &str) -> bool {
-        self.pretest.is_match(text).unwrap_or(false)
+        is_match(&self.pretest, text)
     }
 
     /// `(index, last_index)` of every non-overlapping match of `re`, as
@@ -230,7 +260,7 @@ impl Linkify {
         let mut out = Vec::new();
         let mut from = 0;
         while from <= text.len() {
-            let Ok(Some(caps)) = re.captures_from_pos(text, from) else {
+            let Some(caps) = found(re.captures_from_pos(text, from)) else {
                 break;
             };
             let (Some(whole), Some(lead)) = (caps.get(0), caps.get(1)) else {
@@ -255,19 +285,17 @@ impl Linkify {
         if text.is_empty() {
             return false;
         }
-        if self.schema_test.is_match(text).unwrap_or(false) {
+        if is_match(&self.schema_test, text) {
             for (index, end, _) in Self::each(&self.schema_search, text) {
                 if self.test_schema_at(text, &text[index..end], end) > 0 {
                     return true;
                 }
             }
         }
-        if self.host_fuzzy_test.is_match(text).unwrap_or(false)
-            && self.link_no_ip_fuzzy.is_match(text).unwrap_or(false)
-        {
+        if is_match(&self.host_fuzzy_test, text) && is_match(&self.link_no_ip_fuzzy, text) {
             return true;
         }
-        text.contains('@') && self.email_fuzzy.is_match(text).unwrap_or(false)
+        text.contains('@') && is_match(&self.email_fuzzy, text)
     }
 
     fn make(text: &str, schema: &str, index: usize, last_index: usize) -> Match {
@@ -301,7 +329,7 @@ impl Linkify {
         }
         // Three kinds of candidate, each in source order.
         let mut schemed: Vec<(usize, usize, &str)> = Vec::new();
-        if self.schema_test.is_match(text).unwrap_or(false) {
+        if is_match(&self.schema_test, text) {
             for (index, end, _) in Self::each(&self.schema_search, text) {
                 let len = self.test_schema_at(text, &text[index..end], end);
                 if len > 0 {
@@ -360,7 +388,7 @@ impl Linkify {
         if text.is_empty() {
             return None;
         }
-        let caps = self.schema_at_start.captures(text).ok()??;
+        let caps = found(self.schema_at_start.captures(text))?;
         let (whole, lead, schema) = (caps.get(0)?, caps.get(1)?, caps.get(2)?);
         let len = self.test_schema_at(text, schema.as_str(), whole.end());
         (len > 0).then(|| Self::make(text, schema.as_str(), lead.end(), whole.end() + len))
@@ -384,7 +412,7 @@ fn auth_len(s: &str) -> Option<usize> {
 /// `{auth}{rest}` anchored at the start of `s`: with the user-info part if
 /// that leads to a match, without it otherwise, as the regex would try them.
 fn after_auth(rest: &Regex, s: &str) -> usize {
-    let len = |s: &str| rest.find(s).ok().flatten().map_or(0, |m| m.end());
+    let len = |s: &str| found(rest.find(s)).map_or(0, |m| m.end());
     if let Some(auth) = auth_len(s) {
         let matched = len(&s[auth..]);
         if matched > 0 {

@@ -15,13 +15,15 @@
 //! Nothing here touches the database. The write path is the original's:
 //!
 //! ```text
-//! let refs     = body::mention_refs(raw);              // parse
+//! let refs     = body::mention_refs(raw)?;             // parse
 //! let mentions = <look up refs.user_ids: live accounts the viewer may see>;
-//! let body     = body::render_body(raw, &RenderOptions { mentions: &mentions, .. });
+//! let body     = body::render_body(raw, &RenderOptions { mentions: &mentions, .. })?;
 //! // store raw, body.body_html, body.body_blocks; write mention rows for `mentions`
 //! ```
 //!
 //! so the rows and the rendering come from ONE resolution and cannot drift.
+//! (`?`: both can decline a pathological body, see [`Declined`]; the route
+//! then lets the original answer.)
 //! A mention the lookup does not return (a deleted account, an id nobody has)
 //! is not linked: it stays the literal `@[42]`.
 //!
@@ -94,6 +96,26 @@ pub struct RenderedBody {
     pub body_blocks: Vec<Block>,
 }
 
+/// A body this renderer will not render. Not a refusal of the body: the
+/// caller lets the ORIGINAL answer (ADR 0001), which either renders it or
+/// fails in its own way.
+///
+/// The original's parser bounds block and link nesting but not emphasis,
+/// and its regex engine has no step limit; pushed far enough it overflows
+/// its own stack and answers 500. A Rust stack overflow would take the front
+/// door down instead, so this stops well short of that.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum Declined {
+    #[error("the body nests inline markup more than {MAX_INLINE_DEPTH} deep")]
+    TooDeep,
+    #[error("telling the body's bare links apart took too many steps")]
+    TooComplex,
+}
+
+/// Inline nesting past this is declined. Nothing a person writes comes near
+/// it; what the functions below recurse on is bounded by it.
+const MAX_INLINE_DEPTH: i32 = 200;
+
 /// The label the product shows for an account: its name, or "Bruger <id>".
 /// `displayName` in `backend/src/modules/users/display-name.ts` (the Danish
 /// label is the stored one, whatever the reader's language).
@@ -105,7 +127,7 @@ fn display_name(id: i64, name: Option<&str>) -> String {
 }
 
 /// `renderBody`: raw text -> HTML and blocks, from ONE parse.
-pub fn render_body(raw: &str, options: &RenderOptions<'_>) -> RenderedBody {
+pub fn render_body(raw: &str, options: &RenderOptions<'_>) -> Result<RenderedBody, Declined> {
     // The last entry for an id wins, as `Map.set` does.
     let mentions: HashMap<u64, String> = options
         .mentions
@@ -118,6 +140,7 @@ pub fn render_body(raw: &str, options: &RenderOptions<'_>) -> RenderedBody {
         })
         .collect();
     let no_emoji = HashMap::new();
+    linkify::gave_up(); // clear a mark an earlier call may have left
     let tokens = core::parse(
         raw,
         inline::Purpose::Render {
@@ -127,10 +150,16 @@ pub fn render_body(raw: &str, options: &RenderOptions<'_>) -> RenderedBody {
             bot_address_length: options.bot_address_length,
         },
     );
-    RenderedBody {
+    if linkify::gave_up() {
+        return Err(Declined::TooComplex);
+    }
+    if core::inline_depth(&tokens) > MAX_INLINE_DEPTH {
+        return Err(Declined::TooDeep);
+    }
+    Ok(RenderedBody {
         body_html: js::trim(&sanitize::sanitize(&core::render(&tokens))).to_string(),
         body_blocks: blocks::to_blocks(&tokens),
-    }
+    })
 }
 
 /// Who a body mentions, as far as its text says (`extractMentionRefs`).
@@ -148,25 +177,35 @@ pub struct MentionRefs {
 /// treated as resolvable, so an id inside a code fence or a URL is not a
 /// candidate here either: what is notified and what is linked cannot
 /// disagree.
-pub fn mention_refs(raw: &str) -> MentionRefs {
+pub fn mention_refs(raw: &str) -> Result<MentionRefs, Declined> {
+    linkify::gave_up();
     let found = core::scan(raw);
-    MentionRefs {
+    if linkify::gave_up() {
+        return Err(Declined::TooComplex);
+    }
+    Ok(MentionRefs {
         user_ids: found
             .user_ids
             .iter()
             .filter_map(|id| i64::try_from(*id).ok())
             .collect(),
         mentions_everyone: found.mentions_everyone,
-    }
+    })
 }
 
 /// Would the original refuse this body as empty? Every write route asks
 /// `bodyRaw.trim() === ""` (with JavaScript's idea of whitespace) before it
-/// answers `422 bodyEmpty` ([`crate::problem::Problem::BodyEmpty`]); most
-/// also let a body with attachments through, which is the route's call.
+/// answers `422 bodyEmpty` ([`crate::problem::Problem::BodyEmpty`]). Most
+/// routes also let a body with attachments through, and each words the
+/// message its own way: both are the route's.
 ///
-/// The original has no "too long": a body's only size limit is Fastify's
-/// 5 MiB request limit, which answers `413` before any handler runs.
+/// THERE IS NO "TOO LONG" HERE, because the original's renderer has none.
+/// `/api/v1` bodies are `z.string()` with no maximum; the only ceiling is
+/// Fastify's 5 MiB request limit, which answers `413` before any handler
+/// runs. The three places that do cap a body (the Apps API's posts and
+/// comments at 20 000 characters, the admin announcement at 10 000) do it
+/// in their request schema, as `422 validationFailed` naming the field, and
+/// that belongs to the slice that ports each of those routes.
 pub fn is_empty(raw: &str) -> bool {
     js::trim(raw).is_empty()
 }

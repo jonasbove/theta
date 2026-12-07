@@ -16,6 +16,7 @@ use super::js;
 use super::sanitize;
 use super::token::{Kind, Token};
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
@@ -151,8 +152,8 @@ struct Run {
     /// The open links' hrefs, innermost last (`""` for one refused).
     links: Vec<String>,
     /// Lists that are the half of a wrapper before / after a lifted image.
-    cut_end: Vec<usize>,
-    cut_start: Vec<usize>,
+    cut_end: HashSet<usize>,
+    cut_start: HashSet<usize>,
 }
 
 impl Run {
@@ -200,10 +201,10 @@ impl Run {
         let mut parent = 0;
         for d in 1..self.stack.len() {
             if let Some(wrap) = self.wrappers[d].clone() {
-                self.cut_end.push(self.stack[d]);
+                self.cut_end.insert(self.stack[d]);
                 self.lists.push(Vec::new());
                 let reopened = self.lists.len() - 1;
-                self.cut_start.push(reopened);
+                self.cut_start.insert(reopened);
                 self.lists[parent].push(Node::Wrapper(wrap, reopened));
                 parent = reopened;
             }
@@ -237,8 +238,8 @@ fn inlines(children: &[Token]) -> Vec<Built> {
         stack: vec![0],
         wrappers: vec![None],
         links: Vec::new(),
-        cut_end: Vec::new(),
-        cut_start: Vec::new(),
+        cut_end: HashSet::new(),
+        cut_start: HashSet::new(),
     };
     let mut i = 0;
     while i < children.len() {
@@ -357,9 +358,8 @@ fn prune(nodes: Vec<Built>) -> Vec<Inline> {
             } => {
                 let mut content = prune(content);
                 if cut_start {
-                    while is_glue(content.first()) {
-                        content.remove(0);
-                    }
+                    let glue = content.iter().take_while(|n| is_glue(Some(n))).count();
+                    content.drain(..glue);
                     if let Some(Inline::Text { text }) = content.first_mut() {
                         *text = js::trim_start(text).to_string();
                     }
@@ -398,9 +398,11 @@ fn hoist(nodes: Vec<Built>, wrap: impl Fn(Vec<Inline>) -> Block, out: &mut Vec<B
         let mut content = prune(std::mem::take(run));
         if split {
             // The line breaks at a split were glue around the image.
-            while matches!(content.first(), Some(Inline::Break)) {
-                content.remove(0);
-            }
+            let breaks = content
+                .iter()
+                .take_while(|n| matches!(n, Inline::Break))
+                .count();
+            content.drain(..breaks);
             while matches!(content.last(), Some(Inline::Break)) {
                 content.pop();
             }

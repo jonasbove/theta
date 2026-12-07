@@ -39,9 +39,26 @@ fn replace_tags(s: &str, replacement: &str, matcher: impl Fn(&str) -> Option<usi
     out
 }
 
+/// `s.replace(/<[^>]*>/g, "")`.
+fn strip_tags(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(lt) = rest.find('<') {
+        // With no `>` ahead, no later `<` starts a tag either.
+        let Some(len) = rest[lt..].find('>') else {
+            break;
+        };
+        out.push_str(&rest[..lt]);
+        rest = &rest[lt + len + 1..];
+    }
+    out.push_str(rest);
+    out
+}
+
 /// `</name>` for one of `names` (ASCII case-insensitive), exactly.
 fn closing_tag(tag: &str, names: &[&str]) -> Option<usize> {
-    let end = tag.find('>')?;
+    // The longest name is "blockquote": the `>` is near or it is not there.
+    let end = tag.as_bytes().iter().take(14).position(|b| *b == b'>')?;
     let name = tag.get(2..end)?;
     (tag.as_bytes().get(1) == Some(&b'/') && names.iter().any(|n| n.eq_ignore_ascii_case(name)))
         .then_some(end + 1)
@@ -59,11 +76,6 @@ fn br_tag(tag: &str) -> Option<usize> {
         at += 1;
     }
     (tag.as_bytes().get(at) == Some(&b'>')).then_some(at + 1)
-}
-
-/// `/<[^>]*>/`
-fn any_tag(tag: &str) -> Option<usize> {
-    tag.find('>').map(|end| end + 1)
 }
 
 const HEADINGS_AND_BLOCKS: &[&str] = &[
@@ -87,7 +99,7 @@ pub fn plain_text_from_html(html: &str) -> String {
     // excerpts as "ab".
     let s = replace_tags(html, " ", |t| closing_tag(t, HEADINGS_AND_BLOCKS));
     let s = replace_tags(&s, " ", br_tag);
-    let s = replace_tags(&s, "", any_tag);
+    let s = strip_tags(&s);
     // /&(?:amp|lt|gt|quot|#39|nbsp);/g, in ONE pass: `&amp;lt;` is `&lt;`.
     let mut out = String::with_capacity(s.len());
     let mut rest = s.as_str();
@@ -155,36 +167,65 @@ pub fn excerpt_from_html(html: &str) -> Option<String> {
     Some(cut(&units, whole_end(&units, EXCERPT_LIMIT)))
 }
 
+/// The next `needle` at or after `from`, remembered between calls so a text
+/// full of openers and short of closers is still read in one pass.
+struct Ahead {
+    needle: char,
+    /// `Some(None)`: looked, and there is none from here on.
+    at: Option<Option<usize>>,
+}
+
+impl Ahead {
+    fn new(needle: char) -> Self {
+        Self { needle, at: None }
+    }
+
+    fn next(&mut self, s: &str, from: usize) -> Option<usize> {
+        match self.at {
+            Some(None) => None,
+            Some(Some(at)) if at >= from => Some(at),
+            _ => {
+                let found = s
+                    .get(from..)
+                    .and_then(|t| t.find(self.needle))
+                    .map(|i| from + i);
+                self.at = Some(found);
+                found
+            }
+        }
+    }
+}
+
 /// Remove `open … ]( … )`, keeping the label when `keep_label`:
 /// `/!\[[^\]]*\]\([^)]*\)/g` and `/\[([^\]]*)\]\([^)]*\)/g`.
 fn strip_links(s: &str, open: &str, keep_label: bool) -> String {
     let mut out = String::with_capacity(s.len());
-    let mut rest = s;
-    while let Some(at) = rest.find(open) {
-        out.push_str(&rest[..at]);
+    let mut copied = 0;
+    let mut from = 0;
+    let mut close = Ahead::new(']');
+    let mut paren = Ahead::new(')');
+    while let Some(at) = s.get(from..).and_then(|t| t.find(open)).map(|i| from + i) {
         let label_from = at + open.len();
-        let matched = rest[label_from..].find(']').and_then(|close| {
-            let label_to = label_from + close;
-            let dest = rest[label_to + 1..].strip_prefix('(')?;
-            let dest_len = dest.find(')')?;
-            Some((label_to, label_to + 2 + dest_len + 1))
-        });
-        match matched {
-            Some((label_to, end)) => {
-                if keep_label {
-                    out.push_str(&rest[label_from..label_to]);
-                }
-                rest = &rest[end..];
-            }
-            None => {
-                // Not a link here: this character is text, look further on.
-                let step = rest[at..].chars().next().map_or(1, char::len_utf8);
-                out.push_str(&rest[at..at + step]);
-                rest = &rest[at + step..];
-            }
+        // With no `]` ahead, no later opener is a link either.
+        let Some(label_to) = close.next(s, label_from) else {
+            break;
+        };
+        if s.as_bytes().get(label_to + 1) != Some(&b'(') {
+            // Not a link here: look from the next character on.
+            from = at + 1;
+            continue;
         }
+        let Some(end) = paren.next(s, label_to + 2) else {
+            break;
+        };
+        out.push_str(&s[copied..at]);
+        if keep_label {
+            out.push_str(&s[label_from..label_to]);
+        }
+        copied = end + 1;
+        from = end + 1;
     }
-    out.push_str(rest);
+    out.push_str(&s[copied..]);
     out
 }
 
@@ -259,7 +300,9 @@ fn img_with_alt(tag: &str) -> Option<(usize, std::ops::Range<usize>)> {
     let limit = tag.find('>')?;
     let mut from = 4;
     while from <= limit {
-        let hit = from + find_ascii_ci(&tag[from..], "alt=\"")?;
+        // The match has to begin before the `>`: look no further than that.
+        let window = &tag.as_bytes()[from..(limit + 5).min(tag.len())];
+        let hit = from + find_ascii_ci(window, b"alt=\"")?;
         if hit > limit {
             return None;
         }
@@ -275,8 +318,7 @@ fn img_with_alt(tag: &str) -> Option<(usize, std::ops::Range<usize>)> {
     None
 }
 
-fn find_ascii_ci(haystack: &str, needle: &str) -> Option<usize> {
-    let (h, n) = (haystack.as_bytes(), needle.as_bytes());
+fn find_ascii_ci(h: &[u8], n: &[u8]) -> Option<usize> {
     (0..=h.len().checked_sub(n.len())?).find(|&i| h[i..i + n.len()].eq_ignore_ascii_case(n))
 }
 
@@ -372,22 +414,24 @@ pub fn plain_text_with_breaks(html: &str) -> String {
     });
     // An image with an alt is its alt text.
     let mut with_alts = String::with_capacity(s.len());
-    let mut rest = s.as_str();
-    while let Some(lt) = rest.find('<') {
-        with_alts.push_str(&rest[..lt]);
-        match img_with_alt(&rest[lt..]) {
-            Some((len, alt)) => {
-                with_alts.push_str(&rest[lt..][alt]);
-                rest = &rest[lt + len..];
-            }
-            None => {
-                with_alts.push('<');
-                rest = &rest[lt + 1..];
-            }
+    let mut copied = 0;
+    let mut from = 0;
+    let mut gt = Ahead::new('>');
+    while let Some(lt) = s.get(from..).and_then(|t| t.find('<')).map(|i| from + i) {
+        // With no `>` ahead, nothing further on is a tag.
+        if gt.next(&s, lt).is_none() {
+            break;
+        }
+        from = lt + 1;
+        if let Some((len, alt)) = img_with_alt(&s[lt..]) {
+            with_alts.push_str(&s[copied..lt]);
+            with_alts.push_str(&s[lt..][alt]);
+            copied = lt + len;
+            from = copied;
         }
     }
-    with_alts.push_str(rest);
-    let s = replace_tags(&with_alts, "", any_tag);
+    with_alts.push_str(&s[copied..]);
+    let s = strip_tags(&with_alts);
     let s = decode_entities_loosely(&s);
     // Per line: runs of spaces, tabs and no-break spaces are one space.
     let lines: Vec<String> = s

@@ -12,7 +12,7 @@
 
 use super::inline::mention_shown;
 use super::js;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// One `@[…]` token in a text.
 pub(super) struct MentionToken<'a> {
@@ -105,10 +105,11 @@ fn safe_id(digits: &str) -> Option<i64> {
 /// order of first appearance.
 pub(super) fn mention_ids_in_text<'a>(texts: impl IntoIterator<Item = &'a str>) -> Vec<i64> {
     let mut ids = Vec::new();
+    let mut seen = HashSet::new();
     for text in texts {
         for token in mention_tokens(text, false) {
             if let Some(id) = token.id.and_then(safe_id)
-                && !ids.contains(&id)
+                && seen.insert(id)
             {
                 ids.push(id);
             }

@@ -31,15 +31,17 @@ use super::linkify;
 use super::mdurl;
 use super::tables;
 use super::token::{Kind, Token};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// What the mention scan finds (`MentionRefs` in markdown.ts), in source
 /// order, de-duplicated.
-#[derive(Debug, Default, Clone, PartialEq, Eq)]
+#[derive(Debug, Default)]
 pub(super) struct Scan {
     pub usernames: Vec<String>,
     pub user_ids: Vec<u64>,
     pub mentions_everyone: bool,
+    seen_ids: HashSet<u64>,
+    seen_names: HashSet<String>,
 }
 
 /// What the parse is run for.
@@ -720,7 +722,7 @@ impl<'s, 'e, 'p> State<'s, 'e, 'p> {
 
         if let Purpose::Scan(scan) = &mut self.env.purpose {
             if let Some((id, end, _)) = by_id {
-                if !silent && !scan.user_ids.contains(&id) {
+                if !silent && scan.seen_ids.insert(id) {
                     scan.user_ids.push(id);
                 }
                 self.pos = end;
@@ -746,7 +748,7 @@ impl<'s, 'e, 'p> State<'s, 'e, 'p> {
             }
             if !silent {
                 let lower = name.to_lowercase();
-                if !scan.usernames.contains(&lower) {
+                if scan.seen_names.insert(lower.clone()) {
                     scan.usernames.push(lower);
                 }
             }

@@ -59,7 +59,7 @@ impl Options {
         }
     }
 
-    fn render(&self, raw: &str) -> RenderedBody {
+    fn render(&self, raw: &str) -> Result<RenderedBody, Declined> {
         render_body(
             raw,
             &RenderOptions {
@@ -152,6 +152,7 @@ fn the_corpus_renders_byte_for_byte() {
     let mut presets: HashMap<String, Options> = HashMap::new();
     let mut report = Report::default();
     let mut bodies = 0;
+    let mut declined: Vec<(Declined, String)> = Vec::new();
     for line in lines("vectors.jsonl") {
         let (args, want) = (&line["args"], &line["out"]);
         match line["fn"].as_str().expect("fn") {
@@ -165,7 +166,13 @@ fn the_corpus_renders_byte_for_byte() {
                 bodies += 1;
                 let raw = str_of(&args[0]);
                 let options = Options::from(&args[1], &presets);
-                let body = options.render(&raw);
+                let body = match options.render(&raw) {
+                    Ok(body) => body,
+                    Err(why) => {
+                        declined.push((why, raw));
+                        continue;
+                    }
+                };
                 let html = Value::String(body.body_html.clone());
                 report.check("bodyHtml", args, &html, &want["bodyHtml"]);
                 report.check(
@@ -263,7 +270,8 @@ fn the_corpus_renders_byte_for_byte() {
                 report.check("extractMentions", args, &got, want);
             }
             "extractMentionUserIds" => {
-                let got = serde_json::json!(mention_refs(&str_of(&args[0])).user_ids);
+                let got =
+                    serde_json::json!(mention_refs(&str_of(&args[0])).expect("scans").user_ids);
                 report.check("extractMentionUserIds", args, &got, want);
             }
             "mentionShown" => {
@@ -326,6 +334,21 @@ fn the_corpus_renders_byte_for_byte() {
         }
     }
     assert!(bodies > 1000, "the corpus shrank to {bodies} bodies");
+    // The corpus holds bodies past the port's own nesting limit on purpose:
+    // the original renders them, the port declines, and a route would let
+    // the original answer. Those and no others.
+    let stars = "*".repeat(300);
+    for (why, raw) in &declined {
+        assert!(
+            *why == Declined::TooDeep && raw.contains(&stars),
+            "declined ({why}) a body that is not one of the deep-emphasis ones: {raw:?}"
+        );
+    }
+    assert_eq!(
+        declined.len(),
+        2,
+        "the 201-deep emphasis body, bare and with options"
+    );
     report.finish("vectors.jsonl");
 }
 
@@ -479,8 +502,12 @@ fn mention(id: i64, name: Option<&str>) -> ResolvedMention {
     }
 }
 
+fn render(raw: &str, options: &RenderOptions<'_>) -> RenderedBody {
+    render_body(raw, options).unwrap_or_else(|e| panic!("declined ({e}): {raw:?}"))
+}
+
 fn html(raw: &str, mentions: &[ResolvedMention]) -> String {
-    render_body(
+    render(
         raw,
         &RenderOptions {
             mentions,
@@ -490,15 +517,16 @@ fn html(raw: &str, mentions: &[ResolvedMention]) -> String {
     .body_html
 }
 
-// The tests below say in words what the corpus proves in bulk. Their
-// expected strings are copied from `vectors.jsonl`, not written by hand.
+// The tests below say in words what the corpus proves in bulk: each
+// behaviour named here is also a line in `vectors.jsonl`, where the
+// original is the one answering.
 
 #[test]
 fn a_mention_of_a_deleted_account_stays_literal() {
     // The lookup returns live accounts only, so the caller has nothing to
     // pass for a deleted one.
     assert_eq!(html("hej @[42]", &[]), "<p>hej @[42]</p>");
-    assert_eq!(mention_refs("hej @[42]").user_ids, [42]);
+    assert_eq!(mention_refs("hej @[42]").expect("scans").user_ids, [42]);
 }
 
 #[test]
@@ -553,13 +581,97 @@ fn the_everyone_marker_is_only_the_renderers() {
         ..RenderOptions::default()
     };
     assert!(html_mentions_everyone(
-        &render_body("@[alle] møde", &everyone).body_html
+        &render("@[alle] møde", &everyone).body_html
     ));
     assert!(!html_mentions_everyone(
-        &render_body("@[alle] møde", &RenderOptions::default()).body_html
+        &render("@[alle] møde", &RenderOptions::default()).body_html
     ));
     // Typed into a body, the attribute arrives escaped.
     assert!(!html_mentions_everyone(
-        &render_body("<span data-mention-all=\"true\">x</span>", &everyone).body_html
+        &render("<span data-mention-all=\"true\">x</span>", &everyone).body_html
     ));
+}
+
+/// Nesting far past anything the corpus holds, on a thread with a small
+/// stack (a tokio worker has 2 MiB). The original bounds block, link and
+/// image nesting with `maxNesting`, and so does this; emphasis it does not
+/// bound, and at this depth it overflows its own stack (a 500). This
+/// declines instead, so the caller lets the original answer.
+#[test]
+fn deep_nesting_is_rendered_or_declined_never_a_stack_overflow() {
+    let n = 20_000;
+    let rendered = [
+        format!("{}a{}", "![".repeat(n), "](b)".repeat(n)),
+        format!("{}a{}", "[".repeat(n), "](b)".repeat(n)),
+        format!("{}a{}", "<ins>".repeat(n), "</ins>".repeat(n)),
+        format!("{}a", "> ".repeat(n)),
+        format!("{}a", "- ".repeat(n)),
+        format!("{}a", "[![".repeat(n)),
+        "`".repeat(n) + "a",
+        "\"".repeat(n),
+        // Right at the limit: 200 levels of <strong> render (and the corpus
+        // holds this body, so they render as the original's do).
+        format!("{}a{}", "*".repeat(400), "*".repeat(400)),
+        format!("{}a{}", "_*".repeat(n), "*_".repeat(n)),
+        format!("![a](https://a.dk/a.png)\\\n{}b", "\\\n".repeat(n)),
+    ];
+    let declined = [
+        format!("{}a{}", "*".repeat(n), "*".repeat(n)),
+        format!("x {}a{}", "~~".repeat(n), "~~".repeat(n)),
+    ];
+    let worker = std::thread::Builder::new()
+        .stack_size(2 * 1024 * 1024)
+        .spawn(move || {
+            for raw in &rendered {
+                let started = std::time::Instant::now();
+                let body = render(raw, &RenderOptions::default());
+                mention_refs(raw).expect("scans");
+                let _ = blocks_to_html(&body.body_blocks);
+                let _ = serde_json::to_string(&body.body_blocks).expect("blocks serialise");
+                let took = started.elapsed();
+                assert!(
+                    took.as_secs() < 30,
+                    "{} bytes starting {:?} took {took:?}",
+                    raw.len(),
+                    &raw[..12]
+                );
+            }
+            for raw in &declined {
+                assert_eq!(
+                    render_body(raw, &RenderOptions::default()),
+                    Err(Declined::TooDeep)
+                );
+                // The scan builds nothing nested, so it has nothing to decline.
+                mention_refs(raw).expect("scans");
+            }
+        })
+        .expect("thread");
+    worker
+        .join()
+        .expect("the renderer panicked or overflowed its stack");
+}
+
+/// The plain-text helpers read a text once, however it is built.
+#[test]
+fn the_text_helpers_do_not_go_quadratic() {
+    let n = 400_000;
+    let started = std::time::Instant::now();
+    for raw in [
+        "[".repeat(n),
+        "![".repeat(n),
+        "[a]".repeat(n),
+        "<".repeat(n),
+        "<img ".repeat(n),
+        "@[".repeat(n),
+    ] {
+        let _ = excerpt(&raw, 100);
+        let _ = excerpt_from_html(&raw);
+        let _ = plain_text_with_breaks(&raw);
+        let _ = mention_ids_in_text([raw.as_str()]);
+    }
+    assert!(
+        started.elapsed().as_secs() < 30,
+        "took {:?}",
+        started.elapsed()
+    );
 }

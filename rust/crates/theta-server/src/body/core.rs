@@ -57,6 +57,17 @@ pub(super) fn parse(raw: &str, purpose: Purpose<'_>) -> Vec<Token> {
     tokens
 }
 
+/// How deep the inline markup of these tokens nests (emphasis inside
+/// emphasis inside a link …).
+pub(super) fn inline_depth(tokens: &[Token]) -> i32 {
+    tokens
+        .iter()
+        .flat_map(|t| t.children.iter())
+        .map(|t| t.level.max(inline_depth(std::slice::from_ref(t))))
+        .max()
+        .unwrap_or(0)
+}
+
 /// The mention scan (`extractMentionRefs`): the same grammar, collecting.
 pub(super) fn scan(raw: &str) -> inline::Scan {
     let mut env = Env {
