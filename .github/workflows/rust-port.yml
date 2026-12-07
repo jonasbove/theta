@@ -1,0 +1,155 @@
+# The Rust port's own gates. FORK-ONLY: this file does not exist upstream
+# (osogdata/theta) and no upstream workflow is changed by it. It runs for the
+# long-lived `rust-port` branch and pull requests into it.
+#
+# What it proves, in order:
+#   1. the Rust workspace is formatted, lint-clean and tested (the slice tests
+#      run against a real Postgres with the replay snapshot loaded);
+#   2. the egui client builds for the desktop AND for wasm32;
+#   3. the ORIGINAL still answers its own recording (a canary: if this fails,
+#      the recording has rotted or upstream changed, not the port);
+#   4. the front door answers the recording identically, and the replay
+#      report committed in the tree is the one this run produces;
+#   5. PARITY.md is what its generator writes.
+name: Rust port
+
+on:
+  push:
+    branches: [rust-port]
+  pull_request:
+    branches: [rust-port]
+  workflow_dispatch:
+
+concurrency:
+  group: rust-port-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_ANYTHING_VERSION: 5.2.0
+
+jobs:
+  rust-port:
+    name: Rust workspace, wasm build, replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: theta
+          POSTGRES_PASSWORD: theta
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U theta"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: backend/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: backend/pnpm-lock.yaml
+
+      - name: Install the original's dependencies
+        working-directory: backend
+        run: pnpm install --frozen-lockfile
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+          rustup default stable
+
+      - name: Native libraries eframe links against
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libwayland-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            postgresql-client
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin/rust-anything
+            rust/target
+            rust/app/target
+          key: rust-port-${{ runner.os }}-${{ env.RUST_ANYTHING_VERSION }}-${{ hashFiles('rust/Cargo.lock', 'rust/app/Cargo.lock') }}
+          restore-keys: rust-port-${{ runner.os }}-${{ env.RUST_ANYTHING_VERSION }}-
+
+      - name: Install rust-anything (pinned)
+        run: |
+          if ! rust-anything --version 2>/dev/null | grep -q " $RUST_ANYTHING_VERSION\$"; then
+            cargo install rust-anything --version "$RUST_ANYTHING_VERSION" --locked
+          fi
+          rust-anything --version
+
+      - name: Build the replay template (Drizzle schema + committed snapshot)
+        run: rust/scripts/replay/setup-template.sh
+
+      - name: cargo fmt
+        working-directory: rust
+        run: cargo fmt --all -- --check && (cd app && cargo fmt -- --check)
+
+      - name: cargo clippy
+        working-directory: rust
+        run: cargo clippy --workspace --all-targets -- -D warnings && (cd app && cargo clippy --all-targets -- -D warnings)
+
+      - name: cargo test (session, RLS, visibility, contract)
+        working-directory: rust
+        run: cargo test --workspace
+
+      - name: egui, desktop
+        working-directory: rust
+        run: cargo build -p theta-egui
+
+      - name: egui, wasm32
+        working-directory: rust
+        run: |
+          cargo build -p theta-egui --target wasm32-unknown-unknown
+          cargo clippy -p theta-types -p theta-client -p theta-egui --target wasm32-unknown-unknown -- -D warnings
+
+      - name: Build the front door
+        working-directory: rust/app
+        run: cargo build --release
+
+      - name: Canary, the original against its own recording
+        run: |
+          rust-anything app replay .
+          rust-anything app replay rust/writes
+
+      - name: Replay, the front door against the recording
+        run: |
+          rust-anything app replay . --build "bash rust/scripts/replay/front-door.sh reads"
+          rust-anything app replay rust/writes --build "bash ../scripts/replay/front-door.sh writes"
+
+      - name: The committed replay reports are current
+        run: git diff --exit-code -- rust/app-cases/replay-report.md rust/writes/rust/app-cases/replay-report.md
+
+      - name: PARITY.md is current
+        run: node rust/scripts/parity/generate.mjs --check
+
+      - name: Replay reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: replay-reports
+          path: |
+            rust/app-cases/replay-report.md
+            rust/writes/rust/app-cases/replay-report.md
+          if-no-files-found: ignore

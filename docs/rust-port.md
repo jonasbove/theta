@@ -1,0 +1,133 @@
+# The Rust port
+
+This fork (`jonasbove/theta`, branch `rust-port`) ports Theta's Fastify/TypeScript
+backend to Rust and grows an egui client beside the Next.js app, one slice at a
+time, until both are at full parity with upstream. Parity is measured by tools,
+not claimed: [`PARITY.md`](../PARITY.md) has one row per thing to port and says
+which gate proved each one.
+
+Baseline: upstream `v2026.12.01` (`1baff45`). `main` on the fork stays a clean
+mirror of upstream; everything here lives on `rust-port`, in new top-level
+paths (`rust/`, `PARITY.md`, this file, `.github/workflows/rust-port.yml`). No
+upstream file is edited.
+
+## Architecture
+
+```
+            ┌───────────────── front door (rust/app, axum) ─────────────────┐
+ client ──▶ │ wired route?  yes ─▶ theta-server (Rust) ──┐                  │
+            │               no  ─▶ proxy ─▶ Fastify (original, unchanged)   │
+            └────────────────────────────────────────────┼──────────────────┘
+                                                         ▼
+                                              one Postgres, one schema
+                                    (Drizzle is the only migration owner)
+```
+
+- **Backend: a path-based strangler.** The front door owns the listening port.
+  It was scaffolded by [Rust Anything](https://rustanything.ai)
+  (`app front-door`) and routes are moved over one at a time (`app wire`). A
+  route that is not wired, and any request a wired handler cannot answer (it
+  returns an error instead of a response), goes to the original.
+- **`rust/crates/theta-server`** is the port itself: a library with no socket
+  of its own. Each module names the TypeScript it was ported from.
+- **The privacy model is the first constraint.** A Rust handler accepts the
+  session Fastify issued (the `_t` cookie or `Authorization: Bearer`, hashed
+  with the same HKDF/HMAC key ring, looked up in the same `sessions` table,
+  with the same `last_seen_at` stamping) and runs every query in a transaction
+  that has `set_config('app.user_id', <viewer>, true)`, which is what the RLS
+  policies key on. It connects as the unprivileged `theta_app` role and
+  refuses to start as a role that bypasses RLS.
+- **Frontend: a parallel client.** egui cannot replace Next.js page by page, so
+  `rust/crates/theta-egui` (with `theta-types` and `theta-client`) is a second
+  client of the same `/api/v1`. It builds for the desktop and for
+  `wasm32-unknown-unknown`; the web build is the eventual replacement for
+  `next-app`. Its README states what egui cannot yet do for web accessibility.
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `rust/Cargo.toml`, `rust/crates/*` | The cargo workspace: `theta-server`, `theta-types`, `theta-client`, `theta-egui` |
+| `rust/app/` | The front door (its own cargo package; generated once, then ours) |
+| `rust/app-cases/` | The READS recording: `inputs.jsonl`, `http/*` cases, `fixtures/` (the database snapshot), `replay-report.md` |
+| `rust/writes/` | The WRITES recording (paced, with mail and push effects) |
+| `rust/scripts/replay/` | Snapshot, reset, dump, record and launch scripts |
+| `rust/scripts/parity/` | The generator and inventories behind `PARITY.md` |
+| `rust/analysis/` | `rust-anything analyze --whole-app` output for `backend/` |
+
+## The gates
+
+| Gate | Command | Proves |
+| --- | --- | --- |
+| Canary | `rust-anything app replay .` and `… replay rust/writes` | The original still answers its own recording. If this fails, the recording is stale; fix that before reading anything else. |
+| Replay | `rust-anything app replay . --build "bash rust/scripts/replay/front-door.sh reads"` (and the `rust/writes` twin) | The front door answers every recorded request with the same status, headers, body, outbound mail/HTTP and database state. The fallback rate it prints is the share still answered by Fastify. |
+| Slice tests | `cd rust && cargo test --workspace` | Session carriers and edge cases, the RLS viewer not outliving its transaction, the visibility matrix (who gets 404), RLS as a backstop without the handler's predicate, and the contract test below. |
+| Contract (responses) | part of `cargo test -p theta-server` (`responses_match_the_openapi_contract`) | A ported handler's real responses validate against that operation's response schemas in `backend/openapi.json`. |
+| Contract (document) | `pnpm contract:check` | The repository's own four gates. They compare documents generated from the Zod schemas, so they guard the contract the Rust side is held to; they do not exercise Rust. |
+| Lint | `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` (and the same in `rust/app`) | |
+| wasm | `cargo build -p theta-egui --target wasm32-unknown-unknown` | The client stays browser-compatible. |
+| Parity | `node rust/scripts/parity/generate.mjs --check` | `PARITY.md` is what the generator writes from `overrides.json`. |
+
+CI (`.github/workflows/rust-port.yml`, fork only) runs all of them except
+`pnpm contract:check`, which upstream's own `ci-contract.yml` runs.
+
+## Running it
+
+```sh
+docker compose up -d                       # Postgres
+(cd backend && pnpm install)
+cargo install rust-anything --version 5.2.0 --locked
+rust/scripts/replay/setup-template.sh      # Drizzle schema + committed snapshot -> theta_replay_template
+(cd rust/app && cargo build --release)
+rust-anything app replay .                                                       # canary
+rust-anything app replay . --build "bash rust/scripts/replay/front-door.sh reads"
+(cd rust && cargo test --workspace)
+```
+
+The front door as a dev server (Rust on `:4000`, Fastify behind it), against
+the replay database: `PORT=4000 bash rust/scripts/replay/front-door.sh`.
+The egui client: `cd rust && cargo run -p theta-egui`, or
+`cd rust/crates/theta-egui && trunk serve` for the web build.
+
+## The recording
+
+- **The database is a snapshot.** `rust/app-cases/fixtures/seed-data.sql` is the
+  data of `backend/tools/seed-local` plus `make-fixtures.mts` (one pre-made
+  session per persona, and document folders in a public, a private, a secret
+  and a members-only group). `setup-template.sh` runs the Drizzle migrations
+  and loads it; `db-reset.sh` clones that template before every server start.
+  The seed draws random ids, so `make-snapshot.sh` (a new snapshot) always
+  means recording again.
+- **Sessions are pre-made** because a recorded request has fixed headers. The
+  tokens are derived from the persona's name and are valid only under the
+  published dev key ring against this snapshot.
+- **`db-dump.sh`** prints, after every request, the row count and a hash of
+  each table that differs from the snapshot, so "this read stamped
+  `last_seen_at` and nothing else" is part of what is compared.
+- **Reads** (`rust/app-cases`, ~930 requests): every `GET` in `openapi.json` as
+  anonymous, a member, a stranger and a platform admin, over four groups of
+  different privacy; session edge cases; the wired routes' edge cases.
+- **Writes** (`rust/writes`, 21 requests): sign-in, sign-up, password reset,
+  posting, commenting, RSVP, messaging; recorded with a pause after each
+  request, because mail and push leave through pg-boss, which polls every 2 s.
+- **Re-record** with `rust/scripts/replay/record.sh` and nothing else.
+
+What the recording does not cover is listed where it is decided
+(`original.sh`, `gen-inputs.mjs`, `db-dump.sh`): rate limiting and the session
+cache are switched off (both are per-process memory), routes that call third
+parties are not requested, and the `pgboss` schema is not dumped. Those have
+their own rows in `PARITY.md`.
+
+## Porting a slice
+
+1. Pick rows in `PARITY.md`; make sure the recording exercises them (add cases
+   to `gen-inputs.mjs` and re-record if not; the canary must stay at 100%).
+2. Port into `theta-server`, with tests. Visibility-sensitive code needs
+   negative tests: who must NOT see it.
+3. Wire the route in `rust/app` and replay. 100% passed, lower fallback rate.
+4. Add the contract test for the operation.
+5. Set the rows in `rust/scripts/parity/overrides.json`, regenerate
+   `PARITY.md`, commit the new `replay-report.md` with it.
+
+`RUST_ANYTHING_UNIT_THETA_SERVER=original` sends every wired route back to
+Fastify without a rebuild.
