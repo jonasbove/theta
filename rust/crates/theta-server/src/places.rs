@@ -1,5 +1,5 @@
-//! `GET /api/v1/places/areas/{token}/shape`: the outline of a region, a
-//! kommune or a postnummer, for the map. From
+//! `GET /api/v1/places/areas/{token}/shape`: the OUTLINE of an AREA (a
+//! region, a kommune or a postnummer), for the map. From
 //! `backend/src/routes/v1/places.ts` (that one route) and `areaShape` in
 //! `backend/src/modules/places/areas.ts`.
 //!
@@ -21,9 +21,10 @@ use axum::http::{HeaderValue, header};
 use axum::response::Response;
 use serde::{Deserialize, Serialize, Serializer};
 
+use crate::Error;
+use crate::groups::MAX_SAFE_INTEGER;
 use crate::problem::{Problem, ok};
 use crate::request::Caller;
-use crate::Error;
 
 const BOUNDARIES: &str = include_str!("../../../../backend/src/modules/places/boundaries.json");
 
@@ -48,25 +49,24 @@ pub struct Areas {
 /// as rings of `[lat, lng]`.
 #[derive(Debug, Serialize)]
 pub struct AreaShape {
-    bbox: [[Number; 2]; 2],
-    polygons: Vec<Vec<Vec<[Number; 2]>>>,
+    bbox: [[JsNumber; 2]; 2],
+    polygons: Vec<Vec<Vec<[JsNumber; 2]>>>,
 }
 
 /// A number written the way `JSON.stringify` writes it: a whole value has no
-/// fraction (`9`, where serde_json would write `9.0`). The other values of
-/// the dataset are a few decimals of a degree, which both write alike.
+/// fraction (`9`, where serde_json would write `9.0`). The rest of the
+/// dataset is a few decimals of a degree, which both write alike; the two
+/// part ways for magnitudes this data does not hold (below about 1e-5, and
+/// from 1e21), and `tests/places.rs` fails if the dataset ever holds one.
 #[derive(Debug, Clone, Copy, PartialEq)]
-struct Number(f64);
+struct JsNumber(f64);
 
-impl Serialize for Number {
+impl Serialize for JsNumber {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        /// Up to here every whole `f64` is an `i64` and prints without an
-        /// exponent in JavaScript too.
-        const MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_991.0;
-        if self.0.fract() == 0.0 && self.0.abs() <= MAX_SAFE_INTEGER {
-            // Whole and in range, so the cast is exact; `-0` becomes `0`, as
-            // JavaScript writes it.
-            #[allow(clippy::cast_possible_truncation)]
+        // Up to `Number.MAX_SAFE_INTEGER` every whole `f64` is an `i64`, and
+        // the cast is exact; `-0` becomes `0`, as JavaScript writes it.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+        if self.0.fract() == 0.0 && self.0.abs() <= MAX_SAFE_INTEGER as f64 {
             serializer.serialize_i64(self.0 as i64)
         } else {
             serializer.serialize_f64(self.0)
@@ -76,7 +76,7 @@ impl Serialize for Number {
 
 /// `Math.round(n * 1e4) / 1e4`: four decimals, about 10 m. `Math.round`
 /// takes a tie towards positive infinity, which `f64::round` does not.
-fn round4(n: f64) -> Number {
+fn round4(n: f64) -> JsNumber {
     let scaled = n * 1e4;
     let floor = scaled.floor();
     let rounded = if scaled - floor >= 0.5 {
@@ -84,7 +84,7 @@ fn round4(n: f64) -> Number {
     } else {
         floor
     };
-    Number(rounded / 1e4)
+    JsNumber(rounded / 1e4)
 }
 
 impl Areas {
@@ -112,7 +112,7 @@ impl Areas {
     /// unknown one, and the Copenhagen postnumre the dataset leaves out).
     pub fn shape(&self, token: &str) -> Option<AreaShape> {
         let boundary = self.boundaries.get(token)?;
-        let [west, south, east, north] = boundary.bbox.map(Number);
+        let [west, south, east, north] = boundary.bbox.map(JsNumber);
         Some(AreaShape {
             bbox: [[south, west], [north, east]],
             polygons: boundary
@@ -151,27 +151,27 @@ mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
 
-    fn written(n: Number) -> String {
+    fn written(n: JsNumber) -> String {
         serde_json::to_string(&n).unwrap()
     }
 
     #[test]
     fn a_number_is_written_as_javascript_writes_it() {
-        assert_eq!(written(Number(9.0)), "9");
-        assert_eq!(written(Number(-0.0)), "0");
-        assert_eq!(written(Number(55.7212)), "55.7212");
-        assert_eq!(written(Number(12.45304)), "12.45304");
-        assert_eq!(written(Number(-51.5)), "-51.5");
+        assert_eq!(written(JsNumber(9.0)), "9");
+        assert_eq!(written(JsNumber(-0.0)), "0");
+        assert_eq!(written(JsNumber(55.7212)), "55.7212");
+        assert_eq!(written(JsNumber(12.45304)), "12.45304");
+        assert_eq!(written(JsNumber(-51.5)), "-51.5");
     }
 
     #[test]
     fn four_decimals_with_a_tie_towards_positive_infinity() {
-        assert_eq!(round4(55.72122), Number(55.7212));
-        assert_eq!(round4(55.72128), Number(55.7213));
-        assert_eq!(round4(8.99996), Number(9.0));
+        assert_eq!(round4(55.72122), JsNumber(55.7212));
+        assert_eq!(round4(55.72128), JsNumber(55.7213));
+        assert_eq!(round4(8.99996), JsNumber(9.0));
         // `Math.round(-2.5)` is -2 and `Math.round(2.5)` is 3.
-        assert_eq!(round4(-0.00025), Number(-0.0002));
-        assert_eq!(round4(0.00025), Number(0.0003));
+        assert_eq!(round4(-0.00025), JsNumber(-0.0002));
+        assert_eq!(round4(0.00025), JsNumber(0.0003));
         assert_eq!(written(round4(-0.00001)), "0");
     }
 
