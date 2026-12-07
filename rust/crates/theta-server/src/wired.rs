@@ -34,7 +34,7 @@ use axum::http::{HeaderMap, Method, Uri, header};
 use axum::response::Response;
 
 use crate::openapi::{Document, Operation, Param};
-use crate::{AppState, Error, documents};
+use crate::{AppState, Error, documents, group_rules};
 
 /// One wired route, as its author writes it.
 pub struct Wired {
@@ -52,17 +52,32 @@ pub type Handler =
 pub type Answer = Result<Response, Error>;
 
 /// THE DECLARATIONS. Adding a wired route is one row here plus its handler.
-pub static WIRED: &[Wired] = &[Wired {
-    method: Method::GET,
-    path: "/groups/{ref}/documents/folders",
-    handler: |state, call| {
-        Box::pin(documents::get_folders(
-            state,
-            call.headers,
-            call.path("ref"),
-        ))
+pub static WIRED: &[Wired] = &[
+    Wired {
+        method: Method::GET,
+        path: "/groups/{ref}/documents/folders",
+        handler: |state, call| {
+            Box::pin(documents::get_folders(
+                state,
+                call.headers,
+                call.path("ref"),
+            ))
+        },
     },
-}];
+    Wired {
+        method: Method::GET,
+        path: "/groups/{ref}/rules",
+        handler: |state, call| {
+            Box::pin(group_rules::get_rules(
+                state,
+                call.headers,
+                call.path("ref"),
+                call.query("limit"),
+                call.query("cursor"),
+            ))
+        },
+    },
+];
 
 /// A request a wired route accepted: only parameters the operation declares,
 /// with values its schemas admit.

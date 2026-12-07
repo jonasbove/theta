@@ -16,6 +16,7 @@ pub mod crypto;
 pub mod db;
 pub mod dm_crypto;
 pub mod documents;
+pub mod group_rules;
 pub mod groups;
 pub mod http;
 pub mod locale;

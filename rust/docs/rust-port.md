@@ -55,6 +55,15 @@ and only when `THETA_SUITE_OVER_HTTP` is set
   module; the ones every area shares are in `theta-server/src/messages/`.
   When upstream adds a code or changes a sentence, the catalogue test fails
   and says how to regenerate the vectors.
+- **A collection is cursor-paged, one way.** `theta-server/src/paging.rs` is
+  the original's `cursor.ts`: a handler names its collection and everything
+  that decides its rows and order (`Cursors::of`), reads `?cursor=` with
+  `decode` (every bad cursor is the one `400 cursorMismatch`), asks the
+  database for one row more than the page, and answers with `ok_page`. The
+  sort key travels as text and the handler casts it in its own query. A
+  cursor is signed under the `cursor` key of the active key id
+  (`THETA_ACTIVE_KEY_ID`), so either process reads the other's; the paging
+  test runs the original to prove it, in both directions.
 - **The privacy model is the first constraint.** A Rust handler accepts the
   session Fastify issued (the `_t` cookie or `Authorization: Bearer`, hashed
   with the same HKDF/HMAC key ring, looked up in the same `sessions` table,
