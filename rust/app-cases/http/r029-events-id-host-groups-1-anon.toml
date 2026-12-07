@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/events/288582671271047/host-groups"
+path = "/api/v1/events/375738314064962/host-groups"
 
 [response]
 status = 200

@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/users/567254309459191"
+path = "/api/v1/users/972024867742770"
 
 [response]
 status = 401

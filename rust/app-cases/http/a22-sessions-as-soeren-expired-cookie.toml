@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/api/v1/sessions"
+
+[request.headers]
+Cookie = "_t=k1.pB5uaHHk7Z1C2vaKJA-iSiBWtyySHMIwxPjnrK1JQVM"
+
+[response]
+status = 401
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"
+www-authenticate = "Bearer"

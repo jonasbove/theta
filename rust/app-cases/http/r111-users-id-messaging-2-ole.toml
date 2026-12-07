@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/users/129839559312542/messaging"
+path = "/api/v1/users/253696987362463/messaging"
 
 [request.headers]
 Cookie = "_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"

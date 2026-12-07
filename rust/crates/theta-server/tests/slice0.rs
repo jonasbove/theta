@@ -13,6 +13,21 @@
 //!   Planlægning af sommerfesten   secret    mette, karin (admin)
 //!   Bestyrelsen                   private, members-only sub-group of Haveklubben; mette (admin)
 //!   karin is platform staff (site admin) and is in neither Haveklubben nor Bestyrelsen.
+//!
+//! and, since the snapshot was widened (#4; `rust/scripts/replay/personas.mts`
+//! has every persona, `widen-snapshot.mts` makes the rows):
+//!   Kompostholdet                 public, OPEN sub-group of Haveklubben
+//!   Nøgleholdet                   public, members-only sub-group of Haveklubben
+//!   Nedlagt forening              soft-deleted; anne was its admin
+//!   each of these seven groups has a legacy slug (`haveklubben-oesterbro`, …)
+//!   in the public, the private and the secret group: pernille is pending
+//!   (not in the public one), ida invited, bent banned, erik expelled,
+//!   susanne an active member suspended until 2099, mads a moderator
+//!   asta is an admin of Haveklubben only, so an inherited admin of its sub-groups
+//!   kasper's account is suspended, dorte's deleted, ulla's never activated
+//!   (all three are members of the public and the private group)
+//!   emma's stored locale is `en`, nuka's `kl`; both are in the public group only
+//!   stig is platform staff (site moderator) and is in no group at all
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use axum::body::to_bytes;
@@ -144,6 +159,10 @@ fn token(persona: &str) -> String {
 fn cookie(persona: &str) -> HeaderMap {
     headers(&[("cookie", format!("_t={}", token(persona)))])
 }
+/// The same session by the app's carrier.
+fn bearer(persona: &str) -> HeaderMap {
+    headers(&[("authorization", format!("Bearer {}", token(persona)))])
+}
 fn headers(pairs: &[(&'static str, String)]) -> HeaderMap {
     let mut map = HeaderMap::new();
     for (k, v) in pairs {
@@ -242,6 +261,365 @@ async fn who_may_read_which_groups_folders() {
             assert_eq!(status, StatusCode::NOT_FOUND, "{who}: {body}");
             assert_eq!(stable(&body), NOT_FOUND, "{who}");
         }
+    }
+    w.drop().await;
+}
+
+/// The widened snapshot (#4): every membership status, a suspended member,
+/// the accounts that hold no session, both sub-group audiences, and a group
+/// addressed by its slug at each privacy level.
+#[tokio::test]
+async fn a_persona_reads_what_their_standing_allows() {
+    let w = World::new("standing").await;
+    let public = w.group("Haveklubben Østerbro").await.to_string();
+    let private = w.group("Digitale frivillige").await.to_string();
+    let secret = w.group("Planlægning af sommerfesten").await.to_string();
+    let child = w.group("Bestyrelsen").await.to_string();
+    let open = w.group("Kompostholdet").await.to_string();
+    let members_only = w.group("Nøgleholdet").await.to_string();
+    let deleted = w.group("Nedlagt forening").await.to_string();
+    let anon = HeaderMap::new;
+
+    // (who, credentials, group, may read)
+    let mut cases: Vec<(String, HeaderMap, &str, bool)> = Vec::new();
+    // Only an ACTIVE membership opens a private or a secret group. A suspended
+    // member is active (read-only); a moderator is a member like any other.
+    for (persona, standing, allowed) in [
+        ("pernille", "pending", false),
+        ("ida", "invited", false),
+        ("bent", "banned", false),
+        ("erik", "expelled", false),
+        ("susanne", "suspended member", true),
+        ("mads", "moderator", true),
+    ] {
+        for (level, group) in [("private", &private), ("secret", &secret)] {
+            for (carrier, credentials) in [("cookie", cookie(persona)), ("bearer", bearer(persona))]
+            {
+                let who = format!("{standing} / {level} / {carrier}");
+                cases.push((who, credentials, group, allowed));
+            }
+        }
+    }
+    // A public group's content is anyone's, whatever became of their membership.
+    for persona in ["ida", "bent", "erik", "susanne", "pernille"] {
+        cases.push((
+            format!("{persona} / public"),
+            cookie(persona),
+            &public,
+            true,
+        ));
+    }
+    // An admin of another group, and of the parent of none of these, is a stranger.
+    cases.push((
+        "admin elsewhere / private".into(),
+        cookie("asta"),
+        &private,
+        false,
+    ));
+    cases.push((
+        "admin elsewhere / secret".into(),
+        cookie("asta"),
+        &secret,
+        false,
+    ));
+
+    // Platform staff in no group at all: the content rule has no staff arm.
+    for (level, group, allowed) in [
+        ("public", public.as_str(), true),
+        ("private", private.as_str(), false),
+        ("secret", secret.as_str(), false),
+        ("members-only sub-group", child.as_str(), false),
+        (
+            "public members-only sub-group",
+            members_only.as_str(),
+            false,
+        ),
+        ("private slug", "digitale-frivillige", false),
+        ("secret slug", "sommerfesten", false),
+    ] {
+        cases.push((
+            format!("staff in no group / {level}"),
+            cookie("stig"),
+            group,
+            allowed,
+        ));
+        cases.push((
+            format!("staff in no group, bearer / {level}"),
+            bearer("stig"),
+            group,
+            allowed,
+        ));
+    }
+
+    // The account: a suspended or deleted one has no session that authenticates, so its
+    // membership of the private group opens nothing. An unactivated account's
+    // session, once it exists, authenticates (the original's lookup does not
+    // read `active`; refusing to MAKE one is sign-in's job, #10).
+    for (persona, why, allowed) in [
+        ("kasper", "suspended account", false),
+        ("dorte", "deleted account", false),
+        ("ulla", "unactivated account", true),
+    ] {
+        for (carrier, credentials) in [("cookie", cookie(persona)), ("bearer", bearer(persona))] {
+            cases.push((
+                format!("{why}, a member / private / {carrier}"),
+                credentials,
+                &private,
+                allowed,
+            ));
+        }
+        cases.push((format!("{why} / public"), cookie(persona), &public, true));
+    }
+
+    // Sub-groups. An inherited admin (the parent's admin, no row in the sub-group)
+    // reads the sub-group; the parent's moderator and its plain members do not.
+    cases.push((
+        "inherited admin / members-only sub-group".into(),
+        cookie("asta"),
+        &child,
+        true,
+    ));
+    cases.push((
+        "inherited admin, bearer / members-only sub-group".into(),
+        bearer("asta"),
+        &child,
+        true,
+    ));
+    cases.push((
+        "parent's moderator / members-only sub-group".into(),
+        cookie("mads"),
+        &child,
+        false,
+    ));
+    cases.push((
+        "parent's suspended member / members-only sub-group".into(),
+        cookie("susanne"),
+        &child,
+        false,
+    ));
+    // A PUBLIC members-only sub-group is public to the parent's active members only.
+    for (who, credentials, allowed) in [
+        ("anonymous", anon(), false),
+        ("parent member", cookie("ole"), true),
+        ("parent's suspended member", cookie("susanne"), true),
+        ("parent's inherited admin", cookie("asta"), true),
+        ("staff outside the parent", cookie("karin"), false),
+        ("invited to the parent", cookie("ida"), false),
+        ("banned from the parent", cookie("bent"), false),
+        ("expelled from the parent", cookie("erik"), false),
+        ("outside the parent", cookie("pernille"), false),
+        ("suspended account in the parent", cookie("kasper"), false),
+        ("deleted account in the parent", cookie("dorte"), false),
+    ] {
+        cases.push((
+            format!("{who} / public members-only sub-group"),
+            credentials,
+            &members_only,
+            allowed,
+        ));
+    }
+    cases.push(("anonymous / open sub-group".into(), anon(), &open, true));
+    cases.push((
+        "outside the parent / open sub-group".into(),
+        cookie("pernille"),
+        &open,
+        true,
+    ));
+
+    // By slug: the LISTED rule decides whether the slug resolves at all, the
+    // content rule what the resolved group shows.
+    cases.push((
+        "anonymous / public slug".into(),
+        anon(),
+        "haveklubben-oesterbro",
+        true,
+    ));
+    cases.push((
+        "anonymous / public slug, other case".into(),
+        anon(),
+        "Haveklubben-OESTERBRO",
+        true,
+    ));
+    cases.push((
+        "anonymous / open sub-group slug".into(),
+        anon(),
+        "kompostholdet",
+        true,
+    ));
+    cases.push((
+        "member / private slug".into(),
+        cookie("mette"),
+        "digitale-frivillige",
+        true,
+    ));
+    cases.push((
+        "member, bearer / private slug".into(),
+        bearer("mette"),
+        "digitale-frivillige",
+        true,
+    ));
+    cases.push((
+        "stranger / private slug".into(),
+        cookie("ole"),
+        "digitale-frivillige",
+        false,
+    ));
+    cases.push((
+        "anonymous / private slug".into(),
+        anon(),
+        "digitale-frivillige",
+        false,
+    ));
+    cases.push((
+        "member / secret slug".into(),
+        cookie("mette"),
+        "sommerfesten",
+        true,
+    ));
+    cases.push((
+        "suspended member / secret slug".into(),
+        cookie("susanne"),
+        "sommerfesten",
+        true,
+    ));
+    cases.push((
+        "moderator, bearer / secret slug".into(),
+        bearer("mads"),
+        "sommerfesten",
+        true,
+    ));
+    for persona in ["ole", "pernille", "ida", "bent", "erik", "asta", "kasper"] {
+        cases.push((
+            format!("{persona} / secret slug"),
+            cookie(persona),
+            "sommerfesten",
+            false,
+        ));
+    }
+    cases.push((
+        "anonymous / secret slug".into(),
+        anon(),
+        "sommerfesten",
+        false,
+    ));
+    cases.push((
+        "member / members-only sub-group slug".into(),
+        cookie("mette"),
+        "bestyrelsen",
+        true,
+    ));
+    cases.push((
+        "inherited admin / members-only sub-group slug".into(),
+        cookie("asta"),
+        "bestyrelsen",
+        true,
+    ));
+    cases.push((
+        "parent member / members-only sub-group slug".into(),
+        cookie("anne"),
+        "bestyrelsen",
+        false,
+    ));
+    cases.push((
+        "anonymous / members-only sub-group slug".into(),
+        anon(),
+        "bestyrelsen",
+        false,
+    ));
+    cases.push((
+        "anonymous / public members-only sub-group slug".into(),
+        anon(),
+        "noegleholdet",
+        false,
+    ));
+    cases.push((
+        "parent member / public members-only sub-group slug".into(),
+        cookie("ole"),
+        "noegleholdet",
+        true,
+    ));
+    // A deleted group is gone for the person who was its admin.
+    cases.push((
+        "its admin / deleted group".into(),
+        cookie("anne"),
+        &deleted,
+        false,
+    ));
+    cases.push((
+        "its admin / deleted group's slug".into(),
+        cookie("anne"),
+        "nedlagt-forening",
+        false,
+    ));
+
+    for (who, credentials, group, allowed) in cases {
+        let (status, body) = w.folders(&credentials, group).await;
+        if allowed {
+            assert_eq!(status, StatusCode::OK, "{who}: {body}");
+            assert!(!names(&body).is_empty(), "{who}: every group has a folder");
+        } else {
+            assert_eq!(status, StatusCode::NOT_FOUND, "{who}: {body}");
+        }
+    }
+
+    // A denied read is in the language the ACCOUNT stores, whatever the cookie says.
+    for (persona, cookie_locale, message) in [
+        ("emma", "kl", "Not found."),
+        ("nuka", "en", "Nassaarineqanngilaq."),
+    ] {
+        let both = headers(&[(
+            "cookie",
+            format!("theta_locale={cookie_locale}; _t={}", token(persona)),
+        )]);
+        for group in [private.as_str(), "sommerfesten"] {
+            let (status, body) = w.folders(&both, group).await;
+            assert_eq!(status, StatusCode::NOT_FOUND, "{persona}: {body}");
+            assert!(body.contains(message), "{persona} / {group}: {body}");
+        }
+    }
+    // And a refusal by slug is the document a missing slug gets: a secret
+    // group's slug is no oracle for a pending, invited, banned or expelled person.
+    let (_, missing) = w.folders(&cookie("bent"), "ingen-saadan-gruppe").await;
+    for persona in ["pernille", "ida", "bent", "erik"] {
+        let (_, denied) = w.folders(&cookie(persona), "sommerfesten").await;
+        assert_eq!(stable(&denied), stable(&missing), "{persona}");
+        assert_eq!(stable(&denied), NOT_FOUND, "{persona}");
+    }
+    w.drop().await;
+}
+
+/// RLS, on its own, agrees with the content rule for every status: in the
+/// secret group only the active rows read, and a suspended member's is one.
+#[tokio::test]
+async fn the_database_itself_refuses_every_status_but_active() {
+    let w = World::new("rls_status").await;
+    let secret = w.group("Planlægning af sommerfesten").await;
+    let bare = "select count(*) from document_folders where group_id = $1";
+    for (persona, expected) in [
+        ("pernille", 0i64),
+        ("ida", 0),
+        ("bent", 0),
+        ("erik", 0),
+        ("asta", 0),
+        ("susanne", 1),
+        ("mads", 1),
+        // The policy's staff arm lets platform staff through; the content
+        // rule above it does not (`a_persona_reads_what_their_standing_allows`).
+        ("stig", 1),
+    ] {
+        let viewer: i64 = sqlx::query_scalar("select id from users where email = $1")
+            .bind(format!("{persona}@theta.test"))
+            .fetch_one(&w.admin)
+            .await
+            .unwrap();
+        let mut tx = ViewerTx::begin(&w.state.pool, Some(viewer)).await.unwrap();
+        let n: i64 = sqlx::query_scalar(bare)
+            .bind(secret)
+            .fetch_one(tx.conn())
+            .await
+            .unwrap();
+        tx.commit().await.unwrap();
+        assert_eq!(n, expected, "{persona}");
     }
     w.drop().await;
 }

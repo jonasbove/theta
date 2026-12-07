@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/groups/286965799437461/members/567254309459191/removal-preview"
+path = "/api/v1/groups/900194175677628/members/972024867742770/removal-preview"
 
 [response]
 status = 404

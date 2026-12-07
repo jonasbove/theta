@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/groups/286965799437461/documents"
+path = "/api/v1/groups/900194175677628/documents"
 
 [response]
 status = 404

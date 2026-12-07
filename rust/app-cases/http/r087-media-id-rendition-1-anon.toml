@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/media/284981478507742/small"
+path = "/api/v1/media/177673465885888/small"
 
 [response]
 status = 404

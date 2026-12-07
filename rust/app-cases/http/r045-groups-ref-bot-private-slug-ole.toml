@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/digitale-frivillige/bot"
+
+[request.headers]
+Cookie = "_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

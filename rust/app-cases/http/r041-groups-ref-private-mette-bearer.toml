@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/900194175677628"
+
+[request.headers]
+Authorization = "Bearer k1.v6HTl2Tc1MDGFvrcWCcFbVY4yMe4CzHruRVRQdjeEu0"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

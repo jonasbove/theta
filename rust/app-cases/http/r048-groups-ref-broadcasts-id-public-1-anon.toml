@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/586247096632357/broadcasts/865716298851370"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

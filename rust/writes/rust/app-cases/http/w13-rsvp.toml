@@ -1,6 +1,6 @@
 [request]
 method = "PUT"
-path = "/api/v1/events/288582671271047/rsvp"
+path = "/api/v1/events/375738314064962/rsvp"
 body = '{"status":"going"}'
 
 [request.headers]

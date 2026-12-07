@@ -47,7 +47,14 @@ fi
 #    recorder only wildcards what differed between its two runs, which are a
 #    minute apart, so the date and hour would be frozen into the case and the
 #    recording would stop replaying at the top of the hour (it did, in CI).
+#    A successful sign-in answers with a new session: its token is in the
+#    cookie and (without `Origin`) in the body, and the cookie's expiry is a
+#    year from now, in a date format `timestamps` does not know. Left alone,
+#    the day would be frozen into the case and the token beside it refused.
 rust-anything app record rust/writes "${common[@]}" --pace 3000 --normalize timestamps \
+  --normalize 'session_cookie=_t=k[0-9]+\.[A-Za-z0-9_-]+' \
+  --normalize 'session_token="token":"k[0-9]+\.[A-Za-z0-9_-]+"' \
+  --normalize 'cookie_expiry=Expires=[^;"]+' \
   --inputs rust/writes/inputs.jsonl \
   --effects http,smtp --effect-env THETA_EXPO_PUSH_URL=http-url \
   --db-reset "bash db-reset.sh" --db-dump "bash db-dump.sh" \

@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/api/v1/groups/586247096632357/documents/folders"
+body = '{"name":"Fra et medlem"}'
+
+[request.headers]
+Content-Type = "application/json"
+Cookie = "_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"
+X-Theta-Client = "theta-replay/1.0"
+
+[response]
+status = 403
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

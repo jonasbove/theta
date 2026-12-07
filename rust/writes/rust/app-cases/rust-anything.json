@@ -9,9 +9,12 @@
     "timestamps"
   ],
   "normalizers": {
+    "cookie_expiry": "Expires=[^;\"]+",
     "last_seen": "\"lastSeenAt\":\"[0-9T:.Z-]+\"",
     "latency": "\"database_latency_ms\":[0-9.e-]+",
     "request_id": "\"requestId\":\"req_[A-Za-z0-9_-]+\"",
+    "session_cookie": "_t=k[0-9]+\\.[A-Za-z0-9_-]+",
+    "session_token": "\"token\":\"k[0-9]+\\.[A-Za-z0-9_-]+\"",
     "signed_url": "exp=[0-9]+&sig=k[0-9]+\\.[A-Za-z0-9_-]+",
     "uptime": "\"uptime_s\":[0-9]+"
   },
@@ -51,6 +54,18 @@
     "w18-rule-as-admin",
     "w19-rule-as-member",
     "w20-logout",
-    "w21-me-after-logout"
+    "w21-me-after-logout",
+    "w22-login-suspended-account",
+    "w23-login-deleted-account",
+    "w24-login-unactivated-account",
+    "w25-login-wrong-password-stored-english",
+    "w26-create-folder-moderator",
+    "w27-create-folder-suspended-member",
+    "w28-create-folder-banned",
+    "w29-create-folder-by-slug-inherited-admin",
+    "w30-login-unknown-account",
+    "w31-login-legacy-password-hash",
+    "w32-create-folder-plain-member",
+    "w33-create-folder-staff-outside"
   ]
 }

@@ -1,9 +1,9 @@
 db
-public.document_folders rows=8
+public.document_folders rows=11
 public.document_folders md5 [..]
 public.email_tokens rows=2
 public.email_tokens md5 [..]
-public.sessions md5 805ff07430d20f90d42845c666f145e9
+public.sessions md5 03acaca957125b1d885047a6a9190d36
 public.signup_requests rows=1
 public.signup_requests md5 [..]
-public.users md5 01d56b3471775b201e6f9fbfb4542529
+public.users md5 9c49ffb0520ad7dfcb845d2ba8e487af

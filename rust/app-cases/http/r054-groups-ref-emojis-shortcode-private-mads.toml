@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/900194175677628/emojis/gulerod"
+
+[request.headers]
+Cookie = "_t=k1.DoeWQFCu5EGSPzELz9hazqHCTPBSSBvze20qBSMbbIo"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

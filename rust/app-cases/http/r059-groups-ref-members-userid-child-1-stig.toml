@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/163311912076323/members/972024867742770"
+
+[request.headers]
+Cookie = "_t=k1.gx--HLk3OilLujQVaz0e6sLfE-1H79gKssj39iAAPUs"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

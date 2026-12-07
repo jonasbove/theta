@@ -2,8 +2,8 @@
 
 Build: `bash ../scripts/replay/front-door.sh writes`
 
-Passed: 21/21
+Passed: 33/33
 
-Fallback rate: 95.2% (20/21 cases answered by the original)
+Fallback rate: 97.0% (32/33 cases answered by the original)
 
 Every case matches.

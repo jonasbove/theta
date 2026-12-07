@@ -3,7 +3,8 @@
  * Writes rust/app-cases/inputs.jsonl: the requests `app record` sends.
  *
  * Built from two sources so it stays broad without being hand-kept:
- *   - backend/openapi.json: every GET operation, as each persona;
+ *   - backend/openapi.json: every GET operation, as each base persona, and
+ *     every group-scoped one as each persona where they stand (`scoped`);
  *   - the replay snapshot (the template database): real ids to put in the
  *     path, read by NAME, because the seed draws random ids.
  * plus three hand-written sections: the slice routes' edge cases (`s…`), the
@@ -39,7 +40,12 @@ function sql(query) {
     { encoding: "utf8", env: { ...process.env, PGPASSWORD: env("REPLAY_ADMIN_PASSWORD", "theta") } },
   ).trim();
 }
-const one = (query) => sql(query).split("\n")[0] || "1";
+/** The first row. A miss THROWS: a request built on a made-up id records a 404 that proves nothing. */
+const one = (query) => {
+  const row = sql(query).split("\n")[0];
+  if (!row) throw new Error(`gen-inputs: no row for: ${query} (is the template built from the current snapshot?)`);
+  return row;
+};
 
 const group = (name) => one(`select id from groups where name = '${name}'`);
 const user = (email) => one(`select id from users where email = '${email}'`);
@@ -49,6 +55,14 @@ const ids = {
     private: group("Digitale frivillige"),
     secret: group("Planlægning af sommerfesten"),
     child: group("Bestyrelsen"), // private, members-only, under the public one
+    open: group("Kompostholdet"), // public, open, under the public one
+    membersonly: group("Nøgleholdet"), // public, members-only, under the public one
+    deleted: group("Nedlagt forening"), // soft-deleted
+  },
+  // The legacy slugs widen-snapshot.mts gave them.
+  slugs: {
+    public: "haveklubben-oesterbro", private: "digitale-frivillige", secret: "sommerfesten",
+    child: "bestyrelsen", deleted: "nedlagt-forening",
   },
   users: { mette: user("mette@theta.test"), ole: user("ole@theta.test") },
 };
@@ -65,12 +79,13 @@ const resources = {
   users: [ids.users.mette, ids.users.ole],
   members: [ids.users.mette],
   notifications: [one(`select id from notifications where user_id = ${ids.users.mette} order by id limit 1`)],
-  documents: [inGroup("documents", ids.groups.public), inGroup("documents", ids.groups.private)],
+  documents: [inGroup("documents", ids.groups.public), inGroup("documents", ids.groups.private), inGroup("documents", ids.groups.secret)],
+  broadcasts: [one(`select id from broadcasts where parent_group_id = ${ids.groups.public}`)],
   uploads: [one("select id from uploads order by id limit 1")],
   media: [one("select id from uploads order by id limit 1")],
 };
 const placeholders = {
-  token: "replay-not-a-token", shortcode: "tada", kind: "group", old: "1", slug: "mitid", letter: "M",
+  token: "replay-not-a-token", shortcode: "gulerod", kind: "group", old: "1", slug: "mitid", letter: "M",
   colour: "4", file: "48.png", a: "0", b: "0", rendition: "small", videoId: "aaaaaaaaaaa", "*": "index.m3u8",
 };
 const requiredQuery = {
@@ -87,7 +102,43 @@ const skip = [/^\/link-previews/, /^\/places\//, /^\/news/, /^\/media\/\{id\}\/(
   /^\/me\/verifications\/\{slug\}\//, /^\/me\/data-exports\/\{id\}\/download/];
 
 const personas = ["anon", "mette", "ole", "karin"];
-const auth = (persona) => (persona === "anon" ? {} : { Cookie: `_t=${tokens[persona]}` });
+const token = (persona) => {
+  if (!tokens[persona]) throw new Error(`gen-inputs: no session for persona "${persona}" (personas.mts)`);
+  return tokens[persona];
+};
+// `<persona>-bearer` is the same session by the app's carrier instead of the browser's.
+const auth = (persona) =>
+  persona === "anon" ? {}
+    : persona.endsWith("-bearer") ? { Authorization: `Bearer ${token(persona.slice(0, -7))}` }
+    : { Cookie: `_t=${token(persona)}` };
+
+/**
+ * WHO ASKS FOR WHICH GROUP, on every group-scoped read (`/groups/{ref}/…`).
+ * The four base personas ask everywhere, as before. The rest ask where their
+ * standing is (personas.mts), so the matrix grows by what it can show and
+ * not by its full product: a replay runs every case, four times in CI.
+ */
+const standing = ["pernille", "ida", "bent", "erik", "susanne", "mads", "asta"]; // a status or a role in the group
+const localised = ["emma", "nuka"]; // a stored language: the refusal is in it
+const accountStates = ["kasper", "dorte", "ulla"]; // the account is suspended, deleted, unactivated
+// Seen from outside the parent, and from each way of not being in it.
+const outsideParent = ["pernille", "ida", "bent", "stig"];
+const scoped = [
+  // by id, at each privacy level; and once by the bearer carrier
+  ["public", ids.groups.public, [...personas, ...standing, "emma", "ulla", "stig", "mette-bearer"]],
+  ["private", ids.groups.private, [...personas, ...standing, ...localised, ...accountStates, "stig", "mette-bearer"]],
+  ["secret", ids.groups.secret, [...personas, ...standing, "stig", "mette-bearer"]],
+  // the sub-groups, one per audience (`child` is the private members-only one):
+  // the parent's member, its admin (inherited here), a moderator of the parent
+  ["child", ids.groups.child, [...personas, "anne", "asta", "mads", ...outsideParent, "mette-bearer"]],
+  ["open", ids.groups.open, [...personas, "asta", "pernille", "stig", "mette-bearer"]],
+  ["membersonly", ids.groups.membersonly, [...personas, "asta", "susanne", ...outsideParent, "mette-bearer"]],
+  // by slug: the LISTED rule. A secret group's slug resolves for its active members only.
+  ["public-slug", ids.slugs.public, personas],
+  ["private-slug", ids.slugs.private, personas],
+  ["secret-slug", ids.slugs.secret, [...personas, "pernille", "ida", "bent", "erik", "susanne", "stig", "mette-bearer"]],
+  ["child-slug", ids.slugs.child, [...personas, "asta"]],
+];
 const slug = (s) => s.replace(/[{}*]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
 
 const cases = [];
@@ -107,22 +158,23 @@ for (const [path, methods] of Object.entries(openapi.paths).sort(([a], [b]) => a
   if (!methods.get || skip.some((re) => re.test(path))) continue;
   n += 1;
   // Expand the path once per choice of its variable segments.
-  let variants = [{ path: "", tag: "" }];
+  let variants = [{ path: "", tag: "", who: personas }];
   const segs = path.split("/").slice(1);
   segs.forEach((seg, i) => {
     const m = /^\{(.+)\}$/.exec(seg);
     let choices;
     if (!m) choices = [[seg, ""]];
-    else if (m[1] === "ref") choices = Object.entries(ids.groups).map(([k, v]) => [v, `-${k}`]);
+    else if (m[1] === "ref") choices = scoped.map(([k, v, who]) => [v, `-${k}`, who]);
     else if (resources[segs[i - 1]]) choices = resources[segs[i - 1]].map((v, j) => [v, `-${j + 1}`]);
     else if (m[1] === "postId") choices = [[resources.posts[0], ""]];
     else if (m[1] === "userId") choices = [[ids.users.mette, ""]];
     else choices = [[placeholders[m[1]] ?? "1", ""]];
-    variants = variants.flatMap((v) => choices.map(([val, tag]) => ({ path: `${v.path}/${val}`, tag: v.tag + tag })));
+    variants = variants.flatMap((v) =>
+      choices.map(([val, tag, who]) => ({ path: `${v.path}/${val}`, tag: v.tag + tag, who: who ?? v.who })));
   });
   const query = requiredQuery[path] ? `?${requiredQuery[path]}` : "";
   for (const v of variants) {
-    for (const persona of personas) {
+    for (const persona of v.who) {
       add(`r${String(n).padStart(3, "0")}-${slug(path)}${v.tag}-${persona}`, "GET", `/api/v1${v.path}${query}`, auth(persona));
     }
   }
@@ -142,6 +194,14 @@ add("a09-me-no-kid", "GET", me, { Cookie: `_t=${tokens.mette.slice(3)}` });
 add("a10-me-cookie-among-others", "GET", me, { Cookie: `theme=dark; _t=${tokens.mette}; other=1` });
 add("a11-me-service-worker-client", "GET", me, { Cookie: `_t=${tokens.anne}`, "X-Theta-Client": "theta-web-sw/1.0" });
 add("a12-me-anonymous-english", "GET", me, { Cookie: "theta_locale=en" });
+// Every persona's own state, by both carriers (#6): who am I, and which
+// sessions do I hold. `tokens` has one entry per session, the two dead ones too.
+for (const session of Object.keys(tokens)) {
+  add(`a20-me-as-${session}-cookie`, "GET", me, auth(session));
+  add(`a21-me-as-${session}-bearer`, "GET", me, auth(`${session}-bearer`));
+  add(`a22-sessions-as-${session}-cookie`, "GET", "/api/v1/sessions", auth(session));
+  add(`a23-sessions-as-${session}-bearer`, "GET", "/api/v1/sessions", auth(`${session}-bearer`));
+}
 
 /* s: the slice-0 route, at its edges ---------------------------------------- */
 const folders = (ref) => `/api/v1/groups/${ref}/documents/folders`;
@@ -176,6 +236,43 @@ add("s23-folders-request-id-header", "GET", folders(g.public), { "X-Request-Id":
 add("s24-folders-options", "OPTIONS", folders(g.public), {});
 add("s25-folders-uppercase-path", "GET", `/API/V1/groups/${g.public}/documents/folders`, {});
 add("s26-folders-double-slash", "GET", `/api/v1/groups//documents/folders`, {});
+// Slice 0 again, over the widened snapshot (#4): what the matrix above does
+// not reach. The slug compares case-insensitively; a soft-deleted group is
+// gone for its own admin, by id and by slug; an old short id is the
+// original's to answer (the legacy-id shim), also when it names a real group.
+add("s30-folders-slug-uppercase", "GET", folders("Haveklubben-Oesterbro"), {});
+add("s31-folders-deleted-group-its-admin", "GET", folders(g.deleted), auth("anne"));
+add("s32-folders-deleted-group-slug-its-admin", "GET", folders(ids.slugs.deleted), auth("anne"));
+add("s33-folders-legacy-id-member", "GET", folders("4201"), auth("mette"));
+add("s34-folders-legacy-id-private-stranger", "GET", folders("4202"), auth("ole"));
+add("s35-folders-legacy-id-secret-anonymous", "GET", folders("4203"), {});
+add("s36-folders-private-slug-bearer-member", "GET", folders(ids.slugs.private), auth("mette-bearer"));
+add("s37-folders-secret-slug-bearer-suspended-member", "GET", folders(ids.slugs.secret), auth("susanne-bearer"));
+add("s38-folders-secret-slug-bearer-banned", "GET", folders(ids.slugs.secret), auth("bent-bearer"));
+add("s39-folders-private-bearer-suspended-account", "GET", folders(g.private), auth("kasper-bearer"));
+// The account's language beats the cookie's (emma's is `en`, nuka's `kl`).
+add("s40-folders-private-stored-english-beats-cookie", "GET", folders(g.private), { Cookie: `theta_locale=kl; _t=${token("emma")}` });
+add("s41-folders-private-stored-greenlandic-beats-cookie", "GET", folders(g.private), { Cookie: `theta_locale=en; _t=${token("nuka")}` });
+// The shell and the rules of the group that is gone, for the next slices (#5, #7).
+add("s42-shell-deleted-group-its-admin", "GET", `/api/v1/groups/${g.deleted}`, auth("anne"));
+add("s43-shell-deleted-group-slug-anonymous", "GET", `/api/v1/groups/${ids.slugs.deleted}`, {});
+add("s44-rules-deleted-group-its-admin", "GET", `/api/v1/groups/${g.deleted}/rules`, auth("anne"));
+add("s45-shell-legacy-id-member", "GET", "/api/v1/groups/4201", auth("mette"));
+// The sub-groups' own slugs, from inside and outside the parent.
+add("s46-folders-open-subgroup-slug-anonymous", "GET", folders("kompostholdet"), {});
+add("s47-folders-members-only-subgroup-slug-anonymous", "GET", folders("noegleholdet"), {});
+add("s48-folders-members-only-subgroup-slug-parent-member", "GET", folders("noegleholdet"), auth("ole"));
+add("s49-folders-members-only-subgroup-slug-staff-outside", "GET", folders("noegleholdet"), auth("stig"));
+add("s50-folders-secret-slug-suspended-account", "GET", folders(ids.slugs.secret), auth("kasper"));
+add("s51-folders-secret-slug-admin-elsewhere", "GET", folders(ids.slugs.secret), auth("asta"));
+// A page smaller than the list, for the first cursor-paged slice (#5).
+add("s52-rules-first-page-of-two", "GET", `/api/v1/groups/${g.public}/rules?limit=2`, {});
+add("s53-rules-first-page-of-two-member", "GET", `/api/v1/groups/${ids.slugs.public}/rules?limit=2`, auth("mette"));
+// A document by its id, for platform staff outside its group (#8).
+add("s54-document-private-staff-outside", "GET", `/api/v1/documents/${resources.documents[1]}`, auth("stig"));
+add("s55-document-secret-staff-outside", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("stig"));
+add("s56-document-secret-suspended-member", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("susanne"));
+add("s57-document-secret-banned", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("bent"));
 
 /* w: writes, with what they send and store ---------------------------------- */
 const client = { "X-Theta-Client": "theta-replay/1.0" };
@@ -201,6 +298,21 @@ add("w18-rule-as-admin", "POST", `/api/v1/groups/${g.public}/rules`, as("mette")
 add("w19-rule-as-member", "POST", `/api/v1/groups/${g.public}/rules`, as("ole"), { title: "Min regel" });
 add("w20-logout", "DELETE", "/api/v1/sessions/current", as("anne"));
 add("w21-me-after-logout", "GET", me, auth("anne"));
+// The widened snapshot (#4): the accounts that may not sign in (#10), and who
+// may put a folder on a group's shelf (#12), by id and by slug.
+const login = (persona, password = "theta-test-1234") => ({ login: `${persona}@theta.test`, password });
+add("w22-login-suspended-account", "POST", "/api/v1/sessions", client, login("kasper"));
+add("w23-login-deleted-account", "POST", "/api/v1/sessions", client, login("dorte"));
+add("w24-login-unactivated-account", "POST", "/api/v1/sessions", client, login("ulla"));
+add("w25-login-wrong-password-stored-english", "POST", "/api/v1/sessions", client, login("emma", "wrong-password-1234"));
+add("w26-create-folder-moderator", "POST", folders(g.private), as("mads"), { name: "Fra en moderator" });
+add("w27-create-folder-suspended-member", "POST", folders(g.private), as("susanne"), { name: "Fra en suspenderet" });
+add("w28-create-folder-banned", "POST", folders(g.public), as("bent"), { name: "Fra en udelukket" });
+add("w29-create-folder-by-slug-inherited-admin", "POST", folders(ids.slugs.child), as("asta"), { name: "Fra overgruppens administrator" });
+add("w30-login-unknown-account", "POST", "/api/v1/sessions", client, login("ingen"));
+add("w31-login-legacy-password-hash", "POST", "/api/v1/sessions", client, login("gorm"));
+add("w32-create-folder-plain-member", "POST", folders(g.public), as("ole"), { name: "Fra et medlem" });
+add("w33-create-folder-staff-outside", "POST", folders(g.private), as("stig"), { name: "Fra en platformsmoderator" });
 
 cases.sort((x, y) => (x.name < y.name ? -1 : 1));
 const names = new Set(cases.map((c) => c.name));

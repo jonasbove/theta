@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/api/v1/groups/900194175677628/documents/folders"
+body = '{"name":"Fra en moderator"}'
+
+[request.headers]
+Content-Type = "application/json"
+Cookie = "_t=k1.DoeWQFCu5EGSPzELz9hazqHCTPBSSBvze20qBSMbbIo"
+X-Theta-Client = "theta-replay/1.0"
+
+[response]
+status = 201
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

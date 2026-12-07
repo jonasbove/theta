@@ -1,6 +1,6 @@
 [request]
 method = "POST"
-path = "/api/v1/groups/286965799437461/documents/folders"
+path = "/api/v1/groups/900194175677628/documents/folders"
 body = '{"name":"Må ikke"}'
 
 [request.headers]
