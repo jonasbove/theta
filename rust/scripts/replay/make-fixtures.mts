@@ -1,7 +1,7 @@
 /**
- * Prints the SQL that turns a freshly seeded database into the replay
- * snapshot: one pre-made session per persona, and document folders in a
- * public, a private, a secret and a members-only group.
+ * Prints the SQL that finishes the replay snapshot, after the seed and
+ * widen-snapshot.mts: one pre-made session per persona (personas.mts), and
+ * document folders and files in groups of every privacy level.
  *
  * WHY SESSIONS ARE INSERTED AND NOT MINTED OVER `POST /sessions`: a recorded
  * request carries a fixed `Cookie`/`Authorization` header, and the recorder
@@ -13,7 +13,7 @@
  * Run by make-snapshot.sh from backend/ (so `config()` sees the dev defaults).
  */
 import { createHash } from "node:crypto";
-
+import { FAR, PERSONAS, emailOf } from "./personas.mts";
 
 /** `k1.<32 bytes>` like `mintToken()`, but reproducible. */
 export function replayToken(persona: string): string {
@@ -23,16 +23,14 @@ export function replayToken(persona: string): string {
 
 const q = (s: string) => `'${s.replaceAll("'", "''")}'`;
 
-// persona -> [email, expires_at, revoked_at]
-const sessions: [string, string, string, string | null][] = [
-  ["mette", "mette@theta.test", "2099-01-01T00:00:00Z", null],
-  ["ole", "ole@theta.test", "2099-01-01T00:00:00Z", null],
-  ["anne", "anne@theta.test", "2099-01-01T00:00:00Z", null],
-  ["karin", "karin@theta.test", "2099-01-01T00:00:00Z", null],
-  // The two that must NOT authenticate.
-  ["jens-revoked", "jens@theta.test", "2099-01-01T00:00:00Z", "2026-12-01T00:00:00Z"],
-  ["soeren-expired", "soeren@theta.test", "2026-12-01T00:00:00Z", null],
-];
+// session name -> [email, expires_at, revoked_at]. Every persona has one;
+// jens's and soeren's are the two that must NOT authenticate.
+const sessions: [string, string, string, string | null][] = PERSONAS.map((p) => [
+  p.session?.name ?? p.key,
+  emailOf(p.key),
+  p.session?.expires ?? FAR,
+  p.session?.revoked ?? null,
+]);
 
 if (process.argv.includes("--tokens")) {
   // For gen-inputs.mjs: persona -> raw token, as JSON. Needs no database.
@@ -56,7 +54,10 @@ const folders: [string, string[]][] = [
   ["Haveklubben Østerbro", ["Referater", "billeder", "Åbent hus"]], // public
   ["Digitale frivillige", ["Vagtplaner", "Kontrakter"]], // private
   ["Planlægning af sommerfesten", ["Budget"]], // secret
-  ["Bestyrelsen", ["Fortroligt"]], // private, members-only child of Haveklubben
+  ["Bestyrelsen", ["Fortroligt"]], // private, members-only sub-group of Haveklubben
+  ["Kompostholdet", ["Vendeplan"]], // public, open sub-group of Haveklubben
+  ["Nøgleholdet", ["Nøgleliste"]], // public, members-only sub-group of Haveklubben
+  ["Nedlagt forening", ["Arkiv"]], // soft-deleted
 ];
 for (const [group, names] of folders) {
   for (const name of names) {
@@ -66,11 +67,14 @@ for (const [group, names] of folders) {
     );
   }
 }
-// Two files in one public and one private folder, so `documentCount` is not
-// zero everywhere. The upload rows are metadata only; no bytes are served.
+// Files at every privacy level, so `documentCount` is not zero everywhere
+// and a document exists that a stranger must not find. The upload rows are metadata only; no bytes are served.
 for (const [group, folder, n] of [
   ["Haveklubben Østerbro", "Referater", 2],
   ["Digitale frivillige", "Vagtplaner", 1],
+  ["Planlægning af sommerfesten", "Budget", 1],
+  ["Bestyrelsen", "Fortroligt", 1],
+  ["Nøgleholdet", "Nøgleliste", 1],
 ] as const) {
   for (let i = 1; i <= n; i++) {
     const file = `replay-${folder.toLowerCase()}-${i}.pdf`;

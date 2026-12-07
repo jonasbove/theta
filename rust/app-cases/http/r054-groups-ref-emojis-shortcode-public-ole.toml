@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/groups/760154783278244/emojis/tada"
+path = "/api/v1/groups/586247096632357/emojis/gulerod"
 
 [request.headers]
 Cookie = "_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"

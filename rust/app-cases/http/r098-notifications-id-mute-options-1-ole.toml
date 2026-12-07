@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/notifications/147077316256912/mute-options"
+path = "/api/v1/notifications/129547979945133/mute-options"
 
 [request.headers]
 Cookie = "_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"

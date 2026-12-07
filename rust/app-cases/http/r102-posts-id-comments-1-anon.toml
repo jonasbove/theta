@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/posts/191121151915137/comments"
+path = "/api/v1/posts/598023849841673/comments"
 
 [response]
 status = 200

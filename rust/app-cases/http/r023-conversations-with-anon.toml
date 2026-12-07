@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/conversations/with?userIds=129839559312542"
+path = "/api/v1/conversations/with?userIds=253696987362463"
 
 [response]
 status = 401

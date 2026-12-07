@@ -123,23 +123,46 @@ The egui client: `cd rust && cargo run -p theta-egui`, or
 ## The recording
 
 - **The database is a snapshot.** `rust/app-cases/fixtures/seed-data.sql` is the
-  data of `backend/tools/seed-local` plus `make-fixtures.mts` (one pre-made
-  session per persona, and document folders in a public, a private, a secret
-  and a members-only group). `setup-template.sh` runs the Drizzle migrations
-  and loads it; `db-reset.sh` clones that template before every server start.
-  The seed draws random ids, so `make-snapshot.sh` (a new snapshot) always
-  means recording again.
+  data of `backend/tools/seed-local`, widened by `widen-snapshot.mts` and
+  finished by `make-fixtures.mts`. `setup-template.sh` runs the Drizzle
+  migrations and loads it; `db-reset.sh` clones that template before every
+  server start. The seed draws random ids, so `make-snapshot.sh` (a new
+  snapshot) always means recording again.
+- **The personas** are listed in `rust/scripts/replay/personas.mts`, each with
+  where they stand, and named for it where a name could be (Pernille is
+  pending, Ida invited, Bent banned, Erik expelled, Susanne a suspended
+  member, Mads a moderator, Asta an admin of the parent only, Stig platform
+  staff in no group, Dorte's account is deleted, Ulla's unactivated, Kasper's
+  suspended, Emma's language is English, Nuka's Greenlandic, Gorm's password
+  is a legacy PBKDF2 hash). The status personas stand in a public, a private
+  and a secret group; refer to a persona by that key in case names, tests
+  and tickets.
+- **The groups**: Haveklubben Østerbro (public) with three sub-groups, one per
+  audience: Bestyrelsen (private, members-only), Nøgleholdet (public,
+  members-only) and Kompostholdet (public, open); Digitale frivillige
+  (private); Planlægning af sommerfesten (secret); Nedlagt forening
+  (soft-deleted). Each of these has a legacy slug, and the first three
+  top-level ones an old short id for the legacy-id shim (4201 to 4203). They
+  hold rules, document folders and files, custom emoji (`gulerod`), a pinned
+  post and one broadcast from Haveklubben into its sub-groups; Haveklubben has
+  a cover and Kompostholdet hides two tabs.
+- **Dates that decide something are absolute** (suspensions and sessions end
+  in 2099). The two seeded events are still relative to the day of seeding.
 - **Sessions are pre-made** because a recorded request has fixed headers. The
   tokens are derived from the persona's name and are valid only under the
   published dev key ring against this snapshot.
 - **`db-dump.sh`** prints, after every request, the row count and a hash of
   each table that differs from the snapshot, so "this read stamped
   `last_seen_at` and nothing else" is part of what is compared.
-- **Reads** (`rust/app-cases`, ~930 requests): every `GET` in `openapi.json` as
-  anonymous, a member, a stranger and a platform admin, over four groups of
-  different privacy; session edge cases; the wired routes' edge cases.
-- **Writes** (`rust/writes`, 21 requests): sign-in, sign-up, password reset,
-  posting, commenting, RSVP, messaging; recorded with a pause after each
+- **Reads** (`rust/app-cases`, ~3500 requests): every `GET` in `openapi.json` as
+  anonymous, a member, a stranger and a platform admin; every group-scoped
+  read (`/groups/{ref}/…`) also as each persona where they stand, once by the
+  bearer carrier, over the six live groups by id and four of them by slug
+  (the matrix is `scoped` in `gen-inputs.mjs`); `/me` and `/sessions` as every
+  persona by both carriers; session edge cases; the wired routes' edge cases.
+- **Writes** (`rust/writes`, 33 requests): sign-in (also as a suspended, a
+  deleted and an unactivated account), sign-up, password reset, posting,
+  commenting, RSVP, messaging, folders; recorded with a pause after each
   request, because mail and push leave through pg-boss, which polls every 2 s.
 - **Re-record** with `rust/scripts/replay/record.sh` and nothing else.
 

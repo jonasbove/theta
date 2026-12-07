@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/posts/678344682742843/bot/trace"
+path = "/api/v1/posts/375111323407613/bot/trace"
 
 [request.headers]
 Cookie = "_t=k1.kmHspOWN3eAu73udfW4Ql4ePjgH6JskoOVoCuUNfLq8"

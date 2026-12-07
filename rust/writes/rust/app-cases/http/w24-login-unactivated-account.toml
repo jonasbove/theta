@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/api/v1/sessions"
+body = '{"login":"ulla@theta.test","password":"theta-test-1234"}'
+
+[request.headers]
+Content-Type = "application/json"
+X-Theta-Client = "theta-replay/1.0"
+
+[response]
+status = 401
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"
+www-authenticate = "Bearer"

@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/api/v1/me"
+
+[request.headers]
+Authorization = "Bearer k1.z-LsoXuISfTjNJjoBZZANnudaz_gef__B1yAass0GPc"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

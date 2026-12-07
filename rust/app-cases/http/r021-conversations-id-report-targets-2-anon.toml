@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/conversations/803339480614104/report-targets"
+path = "/api/v1/conversations/870885599147249/report-targets"
 
 [response]
 status = 401

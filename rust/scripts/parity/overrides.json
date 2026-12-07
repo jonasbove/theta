@@ -3,7 +3,7 @@
     "backend": "rust-replay-100%",
     "gate": "done (verified by cargo test responses_match_the_openapi_contract)",
     "egui": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)); `theta-server/src/documents.rs`; replay cases `r*-groups-ref-documents-folders-*`, `s*`; negative visibility tests in `tests/slice0.rs`; declared in `theta-server/src/wired.rs` ([#3](https://github.com/jonasbove/theta/issues/3)), which derives what goes to the original from the operation's parameters in `openapi.json`; requests the original answers before its handler still go to it by design: a 1-14 digit id (legacy-id shim), any query string, a percent-escape, an empty or over-100-character ref, non-ASCII credential headers, `Origin` when CORS is configured"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)); `theta-server/src/documents.rs`; replay cases `r*-groups-ref-documents-folders-*`, `s*`; negative visibility tests in `tests/slice0.rs`; declared in `theta-server/src/wired.rs` ([#3](https://github.com/jonasbove/theta/issues/3)), which derives what goes to the original from the operation's parameters in `openapi.json`; requests the original answers before its handler still go to it by design: a 1-14 digit id (legacy-id shim), any query string, a percent-escape, an empty or over-100-character ref, non-ASCII credential headers, `Origin` when CORS is configured; [#4](https://github.com/jonasbove/theta/issues/4): recorded for every persona where they stand (each membership status, a suspended member, suspended, deleted, unactivated and localised accounts, platform staff in no group, both sub-group audiences), by id, by slug and by the bearer carrier; the same personas in `a_persona_reads_what_their_standing_allows`"
   },
   "rls:document_folders.document_folders_all": {
     "backend": "rust-wired",
@@ -18,7 +18,7 @@
   "http:session-resolution": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): cookie and bearer carriers, key-ring hash (golden vectors), last-seen stamping, tested in `tests/slice0.rs`; proven by replay for one route only"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): cookie and bearer carriers, key-ring hash (golden vectors), last-seen stamping, tested in `tests/slice0.rs`; proven by replay for one route only; [#4](https://github.com/jonasbove/theta/issues/4): a suspended and a deleted account's session, and the bearer carrier on every group-scoped read, are in the recording, with `/me` and `/sessions` for every persona by both carriers (`a20`-`a23`, still answered by the original)"
   },
   "http:master-key-ring": {
     "backend": "rust-wired",
@@ -28,7 +28,7 @@
   "http:locale": {
     "backend": "rust-wired",
     "gate": "done (verified by cargo test the_locale_rule_is_the_originals)",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): account, then `theta_locale` cookie, then Danish; [#17](https://github.com/jonasbove/theta/issues/17): `theta-server/src/locale.rs` (the rule over the request's own `Cookie` header, `Localized`: a sentence takes its locale when the response is written, `klCase`, `klNum`, the Intl tags) and `theta-server/src/messages/` (`shared.ts` and `http.ts`); proven in `tests/problem_catalogue.rs` against vectors the original computes (`rust/scripts/parity/problem-vectors.mts`): the rule for an account's locale, a cookie, both, neither and unknown or malformed values, and every message in da, en and kl; found on the way: `cookie` 2.0.2 keeps the quotes of a quoted value, and so does Rust now; replayed for one route only, and the areas' own message tables come with their slices; not ported here: `freezeLocale` (a sign-in answers in the language of the page that asked), which belongs to the sign-in slice"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): account, then `theta_locale` cookie, then Danish; [#17](https://github.com/jonasbove/theta/issues/17): `theta-server/src/locale.rs` (the rule over the request's own `Cookie` header, `Localized`: a sentence takes its locale when the response is written, `klCase`, `klNum`, the Intl tags) and `theta-server/src/messages/` (`shared.ts` and `http.ts`); proven in `tests/problem_catalogue.rs` against vectors the original computes (`rust/scripts/parity/problem-vectors.mts`): the rule for an account's locale, a cookie, both, neither and unknown or malformed values, and every message in da, en and kl; found on the way: `cookie` 2.0.2 keeps the quotes of a quoted value, and so does Rust now; replayed for one route only, and the areas' own message tables come with their slices; not ported here: `freezeLocale` (a sign-in answers in the language of the page that asked), which belongs to the sign-in slice; [#4](https://github.com/jonasbove/theta/issues/4): a stored locale beating the cookie is now proven by replay (`s40`, `s41`)"
   },
   "http:envelope": {
     "backend": "rust-wired",
@@ -48,7 +48,7 @@
   "http:group-ref": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `parse_group_ref` and the access row's columns the content rule reads"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `parse_group_ref` and the access row's columns the content rule reads; [#4](https://github.com/jonasbove/theta/issues/4): slug refs are answered by Rust in the replay"
   },
   "http:route-guard": {
     "backend": "rust-wired",
@@ -68,7 +68,7 @@
   "vis:predicate:groupListed": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): slug refs; the snapshot has no legacy slug, so replay does not exercise the positive case"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): slug refs; [#4](https://github.com/jonasbove/theta/issues/4): the snapshot has a legacy slug at every privacy level and the replay exercises the rule both ways through the folders route (`r*-groups-ref-documents-folders-*-slug-*`, `s30`, `s32`, `s36`-`s38`, `s46`-`s51`, answered by Rust), with `a_persona_reads_what_their_standing_allows` in `tests/slice0.rs`; its other uses (lists, search) are unported"
   },
   "vis:predicate:groupVisible": {
     "backend": "rust-wired",
@@ -2131,7 +2131,7 @@
     "notes": "the recording runs with `CORS_ORIGINS` empty, so CORS is unrecorded; wired routes send a request with `Origin` to the original when it is configured; the rest: [#25](https://github.com/jonasbove/theta/issues/25)"
   },
   "http:legacy-id-shim": {
-    "notes": "not ported: wired routes send 1-14 digit path ids to the original"
+    "notes": "not ported: wired routes send 1-14 digit path ids to the original; [#4](https://github.com/jonasbove/theta/issues/4): the snapshot maps old ids 4201-4203 to the public, private and secret group (and 4301, 4401 to a user and a post); cases `s33`-`s35`, `s45` record the original answering them"
   },
   "http:openapi-document": {
     "notes": "generating it is not ported; the Rust side READS the committed document ([#3](https://github.com/jonasbove/theta/issues/3)): `theta-server/src/openapi.rs` takes each wired operation's path and query parameters and its `x-theta-visibility` from it, for the fallback rules and for the statuses the contract test must see; `pnpm contract:check` runs in the fork's workflow; serving the document is planned: [#50](https://github.com/jonasbove/theta/issues/50)"

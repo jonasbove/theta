@@ -17,5 +17,9 @@ SELECT format(
  WHERE schemaname IN ('public', 'stats')
    -- Rewritten by the worker at boot and on the hour, not by any request.
    AND tablename <> 'group_ranks'
+   -- Filled by the worker at twenty past every hour from the news feeds of
+   -- the day (`theta.news-ingest`), where the runner can reach them: a writes
+   -- replay that crosses that minute would differ by the news, not by the port.
+   AND tablename <> 'news_items'
  ORDER BY schemaname, tablename
 \gexec

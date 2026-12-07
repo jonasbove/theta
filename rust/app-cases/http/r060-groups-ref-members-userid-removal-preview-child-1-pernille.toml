@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/163311912076323/members/972024867742770/removal-preview"
+
+[request.headers]
+Cookie = "_t=k1.14oGBRQX-6U0wuU_z2SZIbGVSmYYuU2xhBhZRy52--Q"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

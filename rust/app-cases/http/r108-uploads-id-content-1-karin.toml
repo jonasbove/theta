@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/uploads/284981478507742/content"
+path = "/api/v1/uploads/177673465885888/content"
 
 [request.headers]
 Cookie = "_t=k1.kmHspOWN3eAu73udfW4Ql4ePjgH6JskoOVoCuUNfLq8"
@@ -11,4 +11,4 @@ optional_headers = []
 
 [response.headers]
 cache-control = "private, max-age=1800"
-location = "/api/v1/media/284981478507742/full"
+location = "/api/v1/media/177673465885888/full"

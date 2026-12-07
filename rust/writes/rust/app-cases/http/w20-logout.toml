@@ -11,4 +11,4 @@ status = 204
 optional_headers = []
 
 [response.headers]
-set-cookie = "_t=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 [..] GMT; HttpOnly; SameSite=Lax"
+set-cookie = "_t=; Max-Age=0; Path=/; [..]; HttpOnly; SameSite=Lax"

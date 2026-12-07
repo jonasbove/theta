@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/conversations/803339480614104/invite-link"
+path = "/api/v1/conversations/870885599147249/invite-link"
 
 [request.headers]
 Cookie = "_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"

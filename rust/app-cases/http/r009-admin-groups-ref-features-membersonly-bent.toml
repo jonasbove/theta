@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/api/v1/admin/groups/137785707447300/features"
+
+[request.headers]
+Cookie = "_t=k1.46YzmeO3SPzoPapgYTchi_r54EwaIZNGaODhtTdnTA8"
+
+[response]
+status = 403
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

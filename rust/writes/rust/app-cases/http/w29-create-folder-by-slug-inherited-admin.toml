@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/api/v1/groups/bestyrelsen/documents/folders"
+body = '{"name":"Fra overgruppens administrator"}'
+
+[request.headers]
+Content-Type = "application/json"
+Cookie = "_t=k1.xa-DIvXbYl4mVNjQ-nR8jDD_-xcZa_ZQ_be-pEXUQFA"
+X-Theta-Client = "theta-replay/1.0"
+
+[response]
+status = 201
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

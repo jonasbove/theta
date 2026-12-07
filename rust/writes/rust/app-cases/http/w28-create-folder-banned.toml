@@ -1,0 +1,16 @@
+[request]
+method = "POST"
+path = "/api/v1/groups/586247096632357/documents/folders"
+body = '{"name":"Fra en udelukket"}'
+
+[request.headers]
+Content-Type = "application/json"
+Cookie = "_t=k1.46YzmeO3SPzoPapgYTchi_r54EwaIZNGaODhtTdnTA8"
+X-Theta-Client = "theta-replay/1.0"
+
+[response]
+status = 403
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

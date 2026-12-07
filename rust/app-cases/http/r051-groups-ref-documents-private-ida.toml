@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/900194175677628/documents"
+
+[request.headers]
+Cookie = "_t=k1.fmrwRn3RtDYyddK28xU6R3h_69ZGvhQxJ_c0w9nlUEg"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

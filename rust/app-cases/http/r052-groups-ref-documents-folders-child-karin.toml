@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/groups/624515960411171/documents/folders"
+path = "/api/v1/groups/163311912076323/documents/folders"
 
 [request.headers]
 Cookie = "_t=k1.kmHspOWN3eAu73udfW4Ql4ePjgH6JskoOVoCuUNfLq8"

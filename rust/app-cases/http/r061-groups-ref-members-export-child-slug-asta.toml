@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/bestyrelsen/members/export"
+
+[request.headers]
+Cookie = "_t=k1.xa-DIvXbYl4mVNjQ-nR8jDD_-xcZa_ZQ_be-pEXUQFA"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-disposition = "attachment; filename*=UTF-8''bestyrelsen-medlemmer.csv"
+content-type = "text/csv; charset=utf-8"

@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/posts/678344682742843/bot/trace"
+path = "/api/v1/posts/375111323407613/bot/trace"
 
 [response]
 status = 401

@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/900194175677628/move-targets"
+
+[request.headers]
+Cookie = "_t=k1.cW3vig6e_smVsoQiE9MeSllf79P-OkqDrTxU_M04Sww"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"

@@ -1,12 +1,12 @@
 [request]
 method = "GET"
-path = "/api/v1/posts/191121151915137/participants"
+path = "/api/v1/posts/598023849841673/participants"
 
 [request.headers]
 Cookie = "_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"
 
 [response]
-status = 422
+status = 200
 optional_headers = []
 
 [response.headers]

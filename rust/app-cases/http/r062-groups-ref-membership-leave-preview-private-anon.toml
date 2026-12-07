@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/groups/286965799437461/membership/leave-preview"
+path = "/api/v1/groups/900194175677628/membership/leave-preview"
 
 [response]
 status = 401

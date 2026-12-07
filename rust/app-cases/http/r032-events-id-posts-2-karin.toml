@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/events/511220948182194/posts"
+path = "/api/v1/events/563481085654112/posts"
 
 [request.headers]
 Cookie = "_t=k1.kmHspOWN3eAu73udfW4Ql4ePjgH6JskoOVoCuUNfLq8"

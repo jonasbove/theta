@@ -1,6 +1,6 @@
 [request]
 method = "POST"
-path = "/api/v1/groups/760154783278244/rules"
+path = "/api/v1/groups/586247096632357/rules"
 body = '{"title":"Tal pænt"}'
 
 [request.headers]
@@ -14,4 +14,4 @@ optional_headers = []
 
 [response.headers]
 content-type = "application/json; charset=utf-8"
-location = "/api/v1/groups/760154783278244/rules/[..]"
+location = "/api/v1/groups/586247096632357/rules/[..]"

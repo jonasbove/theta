@@ -44,6 +44,10 @@ _Avoid_: scope, access level
 One person's relation to one **Group**, with a status (active, pending, invited, banned, expelled) and a role (member, moderator, admin).
 _Avoid_: subscription, follower
 
+**Suspension**:
+A limit with an end date, of two kinds that share nothing but the word. A suspended **Membership** stays active: the member reads the **Group** but may not post, comment, react or vote. A suspended account's **Sessions** do not authenticate, so its requests are the **Anonymous viewer**'s.
+_Avoid_: temporary ban, timeout
+
 **Effective membership**:
 The **Membership** a person has in a **Group** once inheritance is counted: their own active one, or the admin role they hold over a **Sub-group** because they administer its parent.
 _Avoid_: implicit membership
@@ -183,11 +187,11 @@ A **Replay** of the **Original** against its own **Recording**. If it fails, the
 _Avoid_: baseline run, self-test
 
 **Snapshot**:
-The fixed database a **Recording** was made against: the seed's made-up people and groups plus the **Personas**' sessions.
+The fixed database a **Recording** was made against: the seed's made-up people and groups, widened with a **Persona** for every standing and the rows the slices read, plus the personas' sessions.
 _Avoid_: test database, dump (the seed and the fixtures are what it is built from)
 
 **Persona**:
-A made-up person in the **Snapshot**, chosen for where they stand: a member, a stranger, a parent group's member, **Platform staff**.
+A made-up person in the **Snapshot**, chosen for where they stand: a member, a stranger, a parent group's member, **Platform staff**, one for each **Membership** status, a suspended member, and accounts that are suspended, deleted, unactivated or have a stored language.
 _Avoid_: test user, actor
 
 **Parity row**:

@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/events/511220948182194/mention-candidates"
+path = "/api/v1/events/563481085654112/mention-candidates"
 
 [response]
 status = 401

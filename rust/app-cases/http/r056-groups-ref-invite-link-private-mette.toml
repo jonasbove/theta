@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/groups/286965799437461/invite-link"
+path = "/api/v1/groups/900194175677628/invite-link"
 
 [request.headers]
 Cookie = "_t=k1.v6HTl2Tc1MDGFvrcWCcFbVY4yMe4CzHruRVRQdjeEu0"

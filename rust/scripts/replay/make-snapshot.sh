@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Rebuild the replay snapshot from scratch: Drizzle migrations, the local seed,
-# then the replay fixtures; and dump its DATA to rust/app-cases/fixtures/.
+# the personas and rows the seed lacks (widen-snapshot.mts), then the sessions
+# and document folders (make-fixtures.mts); and dump its DATA to
+# rust/app-cases/fixtures/.
 #
 # RARELY RUN, and always followed by a new recording (record.sh): the seed
 # draws random public ids, so a new snapshot invalidates every recorded case.
@@ -16,6 +18,8 @@ export DATABASE_ADMIN_URL="$(replay_admin_url "$tpl")" DATABASE_URL="$(replay_ap
 export NODE_ENV=development HOST=127.0.0.1 THETA_JOBS=off THETA_EMAILS_ENABLED=0
 node --experimental-strip-types src/db/migrate.ts >/dev/null
 node --experimental-strip-types tools/seed-local/main.ts >/dev/null
+# The limiter is per-process memory and this step signs in and writes in a burst.
+RATE_LIMIT_ENABLED=0 node --experimental-strip-types "$here/widen-snapshot.mts" >/dev/null
 node --experimental-strip-types "$here/make-fixtures.mts" | replay_psql "$tpl"
 
 out="$repo/rust/app-cases/fixtures/seed-data.sql"

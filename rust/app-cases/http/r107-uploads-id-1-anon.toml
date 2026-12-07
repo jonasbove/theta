@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/uploads/284981478507742"
+path = "/api/v1/uploads/177673465885888"
 
 [response]
 status = 200

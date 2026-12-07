@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/groups/624515960411171/messenger-import"
+path = "/api/v1/groups/163311912076323/messenger-import"
 
 [response]
 status = 404
