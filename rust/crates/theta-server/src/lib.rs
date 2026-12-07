@@ -20,6 +20,7 @@ pub mod groups;
 pub mod http;
 pub mod locale;
 pub mod messages;
+pub mod notification_catalogue;
 pub mod openapi;
 pub mod problem;
 pub mod session;

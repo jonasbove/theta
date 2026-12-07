@@ -82,6 +82,7 @@ and only when `THETA_SUITE_OVER_HTTP` is set
 | `rust/scripts/parity/` | The generator and inventories behind `PARITY.md`, and `problem-vectors.mts`: the original's problem catalogue, messages and locale rule as vectors (`theta-server/tests/vectors/problem-catalogue.json`), which the catalogue test runs to hold Rust to them |
 | `rust/scripts/dm/` | The original's DM cipher as a filter (`original-cipher.mts`): the DM crypto tests run it to compare Rust with the TypeScript it was ported from |
 | `rust/scripts/body/` | The scripts that have the original compute the body renderer's vectors (`rust/crates/theta-server/tests/body/`) and data tables |
+| `rust/scripts/notifications/` | The scripts that have the original compute the notification catalogue's registry and vectors (`rust/crates/theta-server/tests/notification_catalogue/`) |
 | `rust/docs/` | This file, the decision records (`adr/`) and the run handoffs (`handoffs/`) |
 | `rust/analysis/` | `rust-anything analyze --whole-app` output for `backend/` |
 
@@ -98,6 +99,7 @@ and only when `THETA_SUITE_OVER_HTTP` is set
 | Lint | `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` (and the same in `rust/app`) | |
 | wasm | `cargo build -p theta-egui --target wasm32-unknown-unknown` | The client stays browser-compatible. |
 | Body vectors | part of `cargo test -p theta-server` (`body::tests`) | `theta-server/src/body.rs` renders HTML, blocks, mention scan and excerpts byte for byte as the original does, over a corpus the original answered (`rust/scripts/body/make-vectors.sh` recomputes it; rerun after the snapshot changes), and its sanitizer strips what the original's strips, per tag, attribute and URL scheme. Nothing regenerates the vectors in CI: a stale file shows up when the script is next run. |
+| Notification vectors | part of `cargo test -p theta-server` (`--test notification_catalogue`) | `theta-server/src/notification_catalogue.rs` has every notification type the original has, classified as the original classifies it, and renders each one's sentence, excerpt, link and template byte for byte as the original does in Danish, English and Greenlandic, over a corpus the original answered (`rust/scripts/notifications/make-vectors.sh` recomputes it). Nothing regenerates the files in CI, but the test reads the original's source: it fails when `types.ts` declares other types than Rust has, and when any file the answers came from has changed since they were computed. |
 | Parity | `node rust/scripts/parity/generate.mjs --check` | `PARITY.md` is what the generator writes from `overrides.json`. |
 
 CI (`.github/workflows/rust-port.yml`, fork only) runs all of them, on pushes

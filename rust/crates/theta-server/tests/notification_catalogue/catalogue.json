@@ -1,0 +1,561 @@
+{
+  "comment": "Computed by rust/scripts/notifications/make-vectors.sh from the original. Do not edit.",
+  "icu": "78.3",
+  "sources": {
+    "backend/src/modules/notifications/types.ts": "4558388454bdeb9da06278ce386452f087e7b0e3b072297855090884c8ce9da9",
+    "backend/src/modules/notifications/render.ts": "7172f775546a4a53dfc7311c053d827e1fb5ceb5f083b2214eaa4c4bd7dffdb5",
+    "backend/src/messages/notifications.ts": "b2ecd7abe01aaedd6a9b363c22211372d017b4a58a2f4385c6f3483f0092c6fb",
+    "backend/src/messages/shared.ts": "f9cee3945e76c364f9a4fce683e846c4b1af01d0b02371eed03bef465d3e6c2b",
+    "backend/src/lib/i18n.ts": "478fd2b450181f47b45fe2daff71a32c5e41117c48c579a7f0c7ab32eaeda2c8",
+    "backend/src/lib/anonymous.ts": "ab0d8c82a8f4ac90e21de6f7aed56e1f7c2494e14400f5626d4d315b3b0dffd2",
+    "backend/src/modules/users/display-name.ts": "3ab284fd5f5d26635b559557d0da440e626e3041a76aa13fab8a1f23ea852c18",
+    "backend/src/modules/groups/path.ts": "0a4280ec14e0b0de1038dbd9548bb196649905b978af3b01b13a140309ea982a",
+    "backend/src/modules/groups/suspension.ts": "bf08bd5730e2800a7f31192e8e735e1f7bcbe5ce88580d103cef7b166f792f0a",
+    "backend/src/modules/events/series.ts": "a7a7b8cf0cc7d5ae4d4c3af43ca2a03d731fc1f441c09178b3bf7b2f3e9e273f"
+  },
+  "unknownWireName": "unknown",
+  "sets": [
+    "ABOUT_ME_TYPES",
+    "BELL_TYPES",
+    "EVENT_TYPES",
+    "GROUPABLE_BY_EVENT_TYPES",
+    "GROUPABLE_BY_GROUP_TYPES",
+    "GROUPABLE_BY_POST_TYPES",
+    "GROUPABLE_BY_TYPE_TYPES",
+    "GROUPABLE_TYPES",
+    "GROUP_OVERRIDE_EXEMPT_TYPES",
+    "INSTANT_OPT_IN_TYPES",
+    "NON_BELL_TYPES",
+    "POST_AUTHOR_IDENTITY_TYPES",
+    "PUSH_GROUPED_TYPES",
+    "RSVP_FOLLOWING_EVENT_TYPES"
+  ],
+  "types": [
+    {
+      "name": "reaction",
+      "id": 1001,
+      "wireName": "reaction",
+      "legacyName": "theta_reaction",
+      "preferenceGroup": "reactions",
+      "groupOverrideField": null,
+      "muteCategory": "reactions",
+      "moderation": false,
+      "sets": [
+        "ABOUT_ME_TYPES",
+        "BELL_TYPES",
+        "GROUPABLE_BY_POST_TYPES",
+        "GROUPABLE_TYPES"
+      ]
+    },
+    {
+      "name": "membershipApproved",
+      "id": 1002,
+      "wireName": "membership_approved",
+      "legacyName": "theta_membership_approved",
+      "preferenceGroup": "groups",
+      "groupOverrideField": null,
+      "muteCategory": "groups",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES"
+      ]
+    },
+    {
+      "name": "membershipRequest",
+      "id": 1003,
+      "wireName": "membership_request",
+      "legacyName": "theta_membership_request",
+      "preferenceGroup": "groups",
+      "groupOverrideField": null,
+      "muteCategory": null,
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES"
+      ]
+    },
+    {
+      "name": "groupMention",
+      "id": 1004,
+      "wireName": "group_mention",
+      "legacyName": "theta_group_mention",
+      "preferenceGroup": "mentions",
+      "groupOverrideField": null,
+      "muteCategory": "mentions",
+      "moderation": false,
+      "sets": [
+        "ABOUT_ME_TYPES",
+        "BELL_TYPES",
+        "GROUPABLE_TYPES",
+        "POST_AUTHOR_IDENTITY_TYPES"
+      ]
+    },
+    {
+      "name": "reply",
+      "id": 1005,
+      "wireName": "reply",
+      "legacyName": "theta_reply",
+      "preferenceGroup": "activity",
+      "groupOverrideField": null,
+      "muteCategory": "activity",
+      "moderation": false,
+      "sets": [
+        "ABOUT_ME_TYPES",
+        "BELL_TYPES",
+        "GROUPABLE_TYPES",
+        "POST_AUTHOR_IDENTITY_TYPES"
+      ]
+    },
+    {
+      "name": "inviteAccepted",
+      "id": 1006,
+      "wireName": "invite_accepted",
+      "legacyName": "theta_invite_accepted",
+      "preferenceGroup": "groups",
+      "groupOverrideField": null,
+      "muteCategory": "groups",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES"
+      ]
+    },
+    {
+      "name": "eventCreated",
+      "id": 1007,
+      "wireName": "event_created",
+      "legacyName": "theta_event_created",
+      "preferenceGroup": "events",
+      "groupOverrideField": "eventsOverride",
+      "muteCategory": "events",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "EVENT_TYPES",
+        "INSTANT_OPT_IN_TYPES"
+      ]
+    },
+    {
+      "name": "eventReminder",
+      "id": 1008,
+      "wireName": "event_reminder",
+      "legacyName": "theta_event_reminder",
+      "preferenceGroup": "events",
+      "groupOverrideField": null,
+      "muteCategory": "events",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "EVENT_TYPES",
+        "RSVP_FOLLOWING_EVENT_TYPES"
+      ]
+    },
+    {
+      "name": "eventUpdated",
+      "id": 1009,
+      "wireName": "event_updated",
+      "legacyName": "theta_event_updated",
+      "preferenceGroup": "events",
+      "groupOverrideField": null,
+      "muteCategory": "events",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "EVENT_TYPES",
+        "RSVP_FOLLOWING_EVENT_TYPES"
+      ]
+    },
+    {
+      "name": "eventCancelled",
+      "id": 1010,
+      "wireName": "event_cancelled",
+      "legacyName": "theta_event_cancelled",
+      "preferenceGroup": "events",
+      "groupOverrideField": null,
+      "muteCategory": "events",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "EVENT_TYPES",
+        "RSVP_FOLLOWING_EVENT_TYPES"
+      ]
+    },
+    {
+      "name": "eventRsvp",
+      "id": 1011,
+      "wireName": "event_rsvp",
+      "legacyName": "theta_event_rsvp",
+      "preferenceGroup": "events",
+      "groupOverrideField": null,
+      "muteCategory": "events",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "EVENT_TYPES",
+        "GROUPABLE_BY_EVENT_TYPES",
+        "PUSH_GROUPED_TYPES",
+        "RSVP_FOLLOWING_EVENT_TYPES"
+      ]
+    },
+    {
+      "name": "eventFull",
+      "id": 1012,
+      "wireName": "event_full",
+      "legacyName": "theta_event_full",
+      "preferenceGroup": "events",
+      "groupOverrideField": null,
+      "muteCategory": "events",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "EVENT_TYPES",
+        "RSVP_FOLLOWING_EVENT_TYPES"
+      ]
+    },
+    {
+      "name": "contentFlagged",
+      "id": 1013,
+      "wireName": "content_flagged",
+      "legacyName": "theta_content_flagged",
+      "preferenceGroup": "moderation",
+      "groupOverrideField": null,
+      "muteCategory": null,
+      "moderation": true,
+      "sets": [
+        "BELL_TYPES",
+        "POST_AUTHOR_IDENTITY_TYPES"
+      ]
+    },
+    {
+      "name": "postRejected",
+      "id": 1014,
+      "wireName": "post_rejected",
+      "legacyName": "theta_post_rejected",
+      "preferenceGroup": "moderation",
+      "groupOverrideField": null,
+      "muteCategory": null,
+      "moderation": true,
+      "sets": [
+        "BELL_TYPES"
+      ]
+    },
+    {
+      "name": "coComment",
+      "id": 1015,
+      "wireName": "co_comment",
+      "legacyName": "theta_co_comment",
+      "preferenceGroup": "activity",
+      "groupOverrideField": null,
+      "muteCategory": "activity",
+      "moderation": false,
+      "sets": [
+        "ABOUT_ME_TYPES",
+        "BELL_TYPES",
+        "GROUPABLE_TYPES",
+        "POST_AUTHOR_IDENTITY_TYPES"
+      ]
+    },
+    {
+      "name": "directMessage",
+      "id": 1016,
+      "wireName": "direct_message",
+      "legacyName": "theta_direct_message",
+      "preferenceGroup": "messages",
+      "groupOverrideField": null,
+      "muteCategory": "messages",
+      "moderation": false,
+      "sets": [
+        "NON_BELL_TYPES"
+      ]
+    },
+    {
+      "name": "dmReport",
+      "id": 1017,
+      "wireName": "dm_report",
+      "legacyName": "theta_dm_report",
+      "preferenceGroup": "moderation",
+      "groupOverrideField": null,
+      "muteCategory": null,
+      "moderation": true,
+      "sets": [
+        "BELL_TYPES"
+      ]
+    },
+    {
+      "name": "postCreated",
+      "id": 1018,
+      "wireName": "post_created",
+      "legacyName": null,
+      "preferenceGroup": "posts",
+      "groupOverrideField": "postsOverride",
+      "muteCategory": "posts",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "POST_AUTHOR_IDENTITY_TYPES"
+      ]
+    },
+    {
+      "name": "groupComment",
+      "id": 1019,
+      "wireName": "group_comment",
+      "legacyName": null,
+      "preferenceGroup": "posts",
+      "groupOverrideField": "commentsOverride",
+      "muteCategory": "posts",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "GROUPABLE_TYPES",
+        "POST_AUTHOR_IDENTITY_TYPES"
+      ]
+    },
+    {
+      "name": "inviteReceived",
+      "id": 1020,
+      "wireName": "invite_received",
+      "legacyName": null,
+      "preferenceGroup": "groups",
+      "groupOverrideField": null,
+      "muteCategory": "groups",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES"
+      ]
+    },
+    {
+      "name": "mediaFailed",
+      "id": 1021,
+      "wireName": "media_failed",
+      "legacyName": null,
+      "preferenceGroup": "activity",
+      "groupOverrideField": null,
+      "muteCategory": "activity",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES"
+      ]
+    },
+    {
+      "name": "pendingApproval",
+      "id": 1022,
+      "wireName": "pending_approval",
+      "legacyName": null,
+      "preferenceGroup": "moderation",
+      "groupOverrideField": null,
+      "muteCategory": null,
+      "moderation": true,
+      "sets": [
+        "BELL_TYPES",
+        "POST_AUTHOR_IDENTITY_TYPES"
+      ]
+    },
+    {
+      "name": "eventMention",
+      "id": 1023,
+      "wireName": "event_mention",
+      "legacyName": null,
+      "preferenceGroup": "mentions",
+      "groupOverrideField": null,
+      "muteCategory": "mentions",
+      "moderation": false,
+      "sets": [
+        "ABOUT_ME_TYPES",
+        "BELL_TYPES",
+        "EVENT_TYPES"
+      ]
+    },
+    {
+      "name": "inviteeJoined",
+      "id": 1024,
+      "wireName": "invitee_joined",
+      "legacyName": null,
+      "preferenceGroup": "invites",
+      "groupOverrideField": null,
+      "muteCategory": "invites",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "GROUPABLE_BY_TYPE_TYPES",
+        "PUSH_GROUPED_TYPES"
+      ]
+    },
+    {
+      "name": "membershipSuspended",
+      "id": 1025,
+      "wireName": "membership_suspended",
+      "legacyName": null,
+      "preferenceGroup": "moderation",
+      "groupOverrideField": null,
+      "muteCategory": null,
+      "moderation": true,
+      "sets": [
+        "BELL_TYPES"
+      ]
+    },
+    {
+      "name": "membershipSuspensionEnded",
+      "id": 1026,
+      "wireName": "membership_suspension_ended",
+      "legacyName": null,
+      "preferenceGroup": "moderation",
+      "groupOverrideField": null,
+      "muteCategory": null,
+      "moderation": true,
+      "sets": [
+        "BELL_TYPES"
+      ]
+    },
+    {
+      "name": "appNotification",
+      "id": 1027,
+      "wireName": "app_notification",
+      "legacyName": null,
+      "preferenceGroup": "activity",
+      "groupOverrideField": null,
+      "muteCategory": "activity",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES"
+      ]
+    },
+    {
+      "name": "eventEditorAdded",
+      "id": 1028,
+      "wireName": "event_editor_added",
+      "legacyName": null,
+      "preferenceGroup": "events",
+      "groupOverrideField": null,
+      "muteCategory": "events",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "EVENT_TYPES"
+      ]
+    },
+    {
+      "name": "eventAttendanceRequested",
+      "id": 1029,
+      "wireName": "event_attendance_requested",
+      "legacyName": null,
+      "preferenceGroup": "events",
+      "groupOverrideField": null,
+      "muteCategory": null,
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "EVENT_TYPES",
+        "GROUPABLE_BY_EVENT_TYPES",
+        "PUSH_GROUPED_TYPES"
+      ]
+    },
+    {
+      "name": "eventAttendanceApproved",
+      "id": 1030,
+      "wireName": "event_attendance_approved",
+      "legacyName": null,
+      "preferenceGroup": "events",
+      "groupOverrideField": null,
+      "muteCategory": "events",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "EVENT_TYPES"
+      ]
+    },
+    {
+      "name": "eventAttendanceDeclined",
+      "id": 1031,
+      "wireName": "event_attendance_declined",
+      "legacyName": null,
+      "preferenceGroup": "events",
+      "groupOverrideField": null,
+      "muteCategory": "events",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "EVENT_TYPES"
+      ]
+    },
+    {
+      "name": "joinedViaSubGroup",
+      "id": 1032,
+      "wireName": "joined_via_sub_group",
+      "legacyName": null,
+      "preferenceGroup": "groups",
+      "groupOverrideField": null,
+      "muteCategory": "groups",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES",
+        "GROUPABLE_BY_GROUP_TYPES"
+      ]
+    },
+    {
+      "name": "groupReportResolved",
+      "id": 1033,
+      "wireName": "group_report_resolved",
+      "legacyName": null,
+      "preferenceGroup": "moderation",
+      "groupOverrideField": null,
+      "muteCategory": null,
+      "moderation": true,
+      "sets": [
+        "BELL_TYPES",
+        "GROUP_OVERRIDE_EXEMPT_TYPES"
+      ]
+    },
+    {
+      "name": "eventPost",
+      "id": 1034,
+      "wireName": "event_post",
+      "legacyName": null,
+      "preferenceGroup": "events",
+      "groupOverrideField": null,
+      "muteCategory": "events",
+      "moderation": false,
+      "sets": [
+        "BELL_TYPES"
+      ]
+    },
+    {
+      "name": "contentRemovedByTheta",
+      "id": 1035,
+      "wireName": "content_removed_by_theta",
+      "legacyName": null,
+      "preferenceGroup": "moderation",
+      "groupOverrideField": null,
+      "muteCategory": null,
+      "moderation": true,
+      "sets": [
+        "BELL_TYPES",
+        "GROUP_OVERRIDE_EXEMPT_TYPES"
+      ]
+    },
+    {
+      "name": "groupContentRemovedByTheta",
+      "id": 1036,
+      "wireName": "group_content_removed_by_theta",
+      "legacyName": null,
+      "preferenceGroup": "moderation",
+      "groupOverrideField": null,
+      "muteCategory": null,
+      "moderation": true,
+      "sets": [
+        "BELL_TYPES"
+      ]
+    },
+    {
+      "name": "contentReportResolved",
+      "id": 1037,
+      "wireName": "content_report_resolved",
+      "legacyName": null,
+      "preferenceGroup": "moderation",
+      "groupOverrideField": null,
+      "muteCategory": null,
+      "moderation": true,
+      "sets": [
+        "BELL_TYPES",
+        "GROUP_OVERRIDE_EXEMPT_TYPES"
+      ]
+    }
+  ]
+}
