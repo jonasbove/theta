@@ -42,6 +42,16 @@ paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
   path parameter over 100 characters, a 1 to 14 digit id that may be a legacy
   id, credential headers outside ASCII, `Origin` when CORS is configured)
   hold for every wired route and are written once in the same module.
+- **A refusal is raised by name.** `theta-server/src/problem.rs` holds the
+  original's whole problem catalogue: every code, its status and its sentence
+  in Danish, English and Greenlandic. A handler answers
+  `Problem::NotFound.into_response(locale, &request_id)`, or adds to a code
+  with `.detail()` (a sentence of its own, fields, a retry hint); it cannot
+  make up a code, and a slice does not edit the catalogue. The sentences a
+  slice needs that are its own area's implement `Localized` in the slice's
+  module; the ones every area shares are in `theta-server/src/messages/`.
+  When upstream adds a code or changes a sentence, the catalogue test fails
+  and says how to regenerate the vectors.
 - **The privacy model is the first constraint.** A Rust handler accepts the
   session Fastify issued (the `_t` cookie or `Authorization: Bearer`, hashed
   with the same HKDF/HMAC key ring, looked up in the same `sessions` table,
@@ -64,7 +74,7 @@ paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
 | `rust/app-cases/` | The READS recording: `inputs.jsonl`, `http/*` cases, `fixtures/` (the database snapshot), `replay-report.md`, `replay-routes.md` |
 | `rust/writes/` | The WRITES recording (paced, with mail and push effects) |
 | `rust/scripts/replay/` | Snapshot, reset, dump, record and launch scripts |
-| `rust/scripts/parity/` | The generator and inventories behind `PARITY.md` |
+| `rust/scripts/parity/` | The generator and inventories behind `PARITY.md`, and `problem-vectors.mts`: the original's problem catalogue, messages and locale rule as vectors (`theta-server/tests/vectors/problem-catalogue.json`), which the catalogue test runs to hold Rust to them |
 | `rust/scripts/dm/` | The original's DM cipher as a filter (`original-cipher.mts`): the DM crypto tests run it to compare Rust with the TypeScript it was ported from |
 | `rust/scripts/body/` | The scripts that have the original compute the body renderer's vectors (`rust/crates/theta-server/tests/body/`) and data tables |
 | `rust/docs/` | This file, the decision records (`adr/`) and the run handoffs (`handoffs/`) |
@@ -76,7 +86,7 @@ paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
 | --- | --- | --- |
 | Canary | `rust-anything app replay .` and `… replay rust/writes` | The original still answers its own recording. If this fails, the recording is stale; fix that before reading anything else. |
 | Replay | `bash rust/scripts/replay/replay.sh reads` and `… replay.sh writes` (each is `rust-anything app replay <recording> --build "bash …/front-door.sh <mode>"` plus the routes file) | The front door answers every recorded request with the same status, headers, body, outbound mail/HTTP and database state. `replay-report.md` has the fallback rate, the share still answered by Fastify; `replay-routes.md` beside it names the routes: which were answered by Rust, which fell back, and which cases of a wired route fell back. |
-| Slice tests | `cd rust && cargo test --workspace` | Session carriers and edge cases, the RLS viewer not outliving its transaction, the visibility matrix (who gets 404), RLS as a backstop without the handler's predicate, the wired routes' fallback rules, and the contract test below. `cd rust/app && cargo test` checks that the paths the front door routes to Rust are the declared ones. |
+| Slice tests | `cd rust && cargo test --workspace` | The problem catalogue, every message in three languages and the locale rule against vectors the original computes (needs `node` and `backend/node_modules`); session carriers and edge cases, the RLS viewer not outliving its transaction, the visibility matrix (who gets 404), RLS as a backstop without the handler's predicate, the wired routes' fallback rules, and the contract test below. `cd rust/app && cargo test` checks that the paths the front door routes to Rust are the declared ones. |
 | Contract (responses) | part of `cargo test -p theta-server` (`responses_match_the_openapi_contract`) | Walks the wired routes: each handler's real responses validate against its operation's response schemas in `backend/openapi.json`. It fails for a wired operation whose cases (`contract_cases`) do not answer every status it has to prove: each success the operation documents, and each status its rule of visibility denies with (`x-theta-visibility`: 404 for a group rule, 401 for `authenticated`, 401 and 403 for `staff`). The document lists the same eleven error statuses on every operation, so "every documented status" is not a usable bar. |
 | Contract (document) | `pnpm contract:check` | The repository's own four gates. They compare documents generated from the Zod schemas, so they guard the contract the Rust side is held to; they do not exercise Rust. |
 | Lint | `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` (and the same in `rust/app`) | |

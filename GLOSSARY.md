@@ -134,6 +134,16 @@ _Avoid_: login, token
 How a request presents its **Session**: the browser's cookie, or the app's bearer header. One session, either carrier.
 _Avoid_: auth method, credential type
 
+### Refusing
+
+**Problem**:
+A refusal under `/api/v1`: one of a closed catalogue of codes, each with the status it means and a sentence in the **Viewer**'s language. The code is what a client switches on; the sentence is for a person.
+_Avoid_: error (unqualified), exception, fault
+
+**Legacy error**:
+A refusal in the older shape the **Original** still answers with outside `/api/v1`, with its own codes and no 401. "Legacy" is the original's own word for that shape, and is used for nothing else.
+_Avoid_: API error, old error, root error
+
 ### The port
 
 **Original**:
