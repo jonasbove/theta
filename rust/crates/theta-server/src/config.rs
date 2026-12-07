@@ -18,6 +18,65 @@ pub struct Config {
     pub pool_max: u32,
     pub keys: KeyRing,
     pub shared: SharedSettings,
+    pub settings: Settings,
+}
+
+/// The original's plain settings a ported handler reads, from the same names
+/// with the same defaults. `Default` is the original's defaults, for a test
+/// that builds an `AppState` by hand.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Settings {
+    /// `MEDIA_SIGNED_WINDOW_SECONDS` (3600): the window a signed media URL's
+    /// expiry is rounded to (`media_url`).
+    pub media_signed_window_seconds: u64,
+    /// `THETA_INTEROP` (off): the interop surface. A route whose answer
+    /// depends on it leaves the request to the original while it is on.
+    pub interop: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            media_signed_window_seconds: 3600,
+            interop: false,
+        }
+    }
+}
+
+impl Settings {
+    pub fn from_lookup(env: impl Fn(&str) -> Option<String>) -> Result<Self, Error> {
+        let set = |name: &str| env(name).filter(|v| !v.is_empty());
+        let default = Self::default();
+        // `z.coerce.number().int().positive()`.
+        let media_signed_window_seconds = match set("MEDIA_SIGNED_WINDOW_SECONDS") {
+            None => default.media_signed_window_seconds,
+            Some(raw) => raw
+                .trim()
+                .parse::<u64>()
+                .ok()
+                .filter(|n| *n > 0)
+                .ok_or_else(|| {
+                    Error::Config(format!(
+                        "MEDIA_SIGNED_WINDOW_SECONDS={raw} is not a positive whole number"
+                    ))
+                })?,
+        };
+        // `booleanish` in config.ts: "1" and "true" are on.
+        let interop = match set("THETA_INTEROP").as_deref() {
+            None => default.interop,
+            Some("1" | "true") => true,
+            Some("0" | "false") => false,
+            Some(other) => {
+                return Err(Error::Config(format!(
+                    "THETA_INTEROP={other} is not 0, 1, true or false"
+                )));
+            }
+        };
+        Ok(Self {
+            media_signed_window_seconds,
+            interop,
+        })
+    }
 }
 
 /// What `shared_state` is started with: the original's own settings for the
@@ -154,6 +213,7 @@ impl Config {
             pool_max,
             keys,
             shared: SharedSettings::from_lookup(&env)?,
+            settings: Settings::from_lookup(&env)?,
         })
     }
 }
@@ -336,6 +396,31 @@ mod tests {
         ] {
             assert!(settings(&[SHARED, pair]).is_err(), "{pair:?}");
         }
+    }
+
+    #[test]
+    fn the_plain_settings_have_the_originals_defaults() {
+        let with = |pairs: &[(&str, &str)]| {
+            let mut all = vec![
+                ("DATABASE_URL", "postgres://x/y"),
+                ("NODE_ENV", "development"),
+                ("HOST", "127.0.0.1"),
+                ("RATE_LIMIT_ENABLED", "0"),
+            ];
+            all.extend_from_slice(pairs);
+            cfg(&all).map(|c| c.settings)
+        };
+        assert_eq!(with(&[]).ok(), Some(Settings::default()));
+        let set = with(&[("MEDIA_SIGNED_WINDOW_SECONDS", "2"), ("THETA_INTEROP", "1")]).ok();
+        assert_eq!(
+            set,
+            Some(Settings {
+                media_signed_window_seconds: 2,
+                interop: true
+            })
+        );
+        assert!(with(&[("MEDIA_SIGNED_WINDOW_SECONDS", "0")]).is_err());
+        assert!(with(&[("THETA_INTEROP", "yes")]).is_err());
     }
 
     #[test]

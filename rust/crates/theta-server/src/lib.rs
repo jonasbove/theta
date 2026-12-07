@@ -20,6 +20,7 @@ pub mod group_rules;
 pub mod groups;
 pub mod http;
 pub mod locale;
+pub mod media_url;
 pub mod messages;
 pub mod notification_catalogue;
 pub mod openapi;
@@ -39,6 +40,8 @@ pub struct AppState {
     pub keys: std::sync::Arc<crypto::KeyRing>,
     /// The request limiter and the session cache, shared with the original.
     pub shared: shared_state::SharedState,
+    /// The original's plain settings a handler reads.
+    pub settings: config::Settings,
 }
 
 /// Why a ported handler could not answer. The front door treats any of these
@@ -69,6 +72,7 @@ impl AppState {
             pool,
             keys: std::sync::Arc::new(cfg.keys),
             shared,
+            settings: cfg.settings,
         })
     }
 }

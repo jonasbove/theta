@@ -24,7 +24,19 @@ pub struct KeyRing {
     token_hash: HashMap<String, [u8; 32]>,
     /// The `cursor` key of the active key id.
     cursor: [u8; 32],
+    /// The `media-url` key of the active key id, and that id.
+    media_url: [u8; 32],
+    active: String,
     masters: Vec<[u8; 32]>,
+}
+
+/// What a signature is for (`Purpose` in `backend/src/crypto/keys.ts`): one
+/// HKDF derivation of the master key per purpose, so a value signed for one
+/// cannot verify as another. Only the purposes a ported route signs with.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Purpose {
+    /// The signature on a protected media URL (`media_url.rs`).
+    MediaUrl,
 }
 
 /// `THETA_ACTIVE_KEY_ID`'s default.
@@ -107,6 +119,8 @@ impl KeyRing {
                 purpose_key(master, "token-hash"),
             )]),
             cursor: purpose_key(master, "cursor"),
+            media_url: purpose_key(master, "media-url"),
+            active: DEFAULT_ACTIVE_KEY_ID.to_owned(),
             masters: vec![*master],
         }
     }
@@ -123,6 +137,8 @@ impl KeyRing {
                 .map(|(kid, master)| ((*kid).to_owned(), purpose_key(master, "token-hash")))
                 .collect(),
             cursor: purpose_key(active_master, "cursor"),
+            media_url: purpose_key(active_master, "media-url"),
+            active: active.to_owned(),
             masters: masters.iter().map(|(_, master)| *master).collect(),
         })
     }
@@ -137,6 +153,18 @@ impl KeyRing {
     pub(crate) fn cursor_mac(&self, message: &[u8]) -> String {
         base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(hmac_sha256(&self.cursor, message))
     }
+
+    /// `signWithKeyId`: `<kid>.<base64url HMAC-SHA256>` under the ACTIVE
+    /// key's derivation for `purpose`.
+    pub fn sign_with_key_id(&self, purpose: Purpose, message: &str) -> String {
+        let key = match purpose {
+            Purpose::MediaUrl => &self.media_url,
+        };
+        let signature = base64::engine::general_purpose::URL_SAFE_NO_PAD
+            .encode(hmac_sha256(key, message.as_bytes()));
+        format!("{}.{signature}", self.active)
+    }
+
     /// `hashToken`: what a `sessions.token_hash` lookup matches on, or `None`
     /// for a token no row can match (no key id, or one not in the ring).
     ///

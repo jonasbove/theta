@@ -23,7 +23,7 @@
   "http:master-key-ring": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): the `token-hash` purpose; [#5](https://github.com/jonasbove/theta/issues/5): `THETA_ACTIVE_KEY_ID` (default `k1`, refused when it is not in the ring) and the `cursor` purpose under the active key id, proven against the original under a rotated ring in `tests/paging.rs`; the other purposes come with their slices"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): the `token-hash` purpose; [#5](https://github.com/jonasbove/theta/issues/5): `THETA_ACTIVE_KEY_ID` (default `k1`, refused when it is not in the ring) and the `cursor` purpose under the active key id, proven against the original under a rotated ring in `tests/paging.rs`; [#7](https://github.com/jonasbove/theta/issues/7): `signWithKeyId` and the `media-url` purpose under the active key id, proven against the original's signatures under one- and two-key rings in `tests/group_shell.rs`; verifying and the other purposes come with their slices"
   },
   "http:locale": {
     "backend": "rust-wired",
@@ -48,7 +48,7 @@
   "http:group-ref": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `parse_group_ref` and the access row's columns the content rule reads; [#4](https://github.com/jonasbove/theta/issues/4): slug refs are answered by Rust in the replay"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `parse_group_ref` and the access row's columns the content rule reads; [#4](https://github.com/jonasbove/theta/issues/4): slug refs are answered by Rust in the replay; [#7](https://github.com/jonasbove/theta/issues/7): `groups::open` is the one way from a `{ref}` to a group (parse, the old-number translation, the whole access row, the rule), used by every group-scoped route; the access row is the original's `GroupAccessRow` in full, with the rules and capabilities of `modules/groups/access.ts` as pure functions of it"
   },
   "http:route-guard": {
     "backend": "rust-wired",
@@ -63,12 +63,12 @@
   "vis:predicate:groupExists": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): as SQL in `groups.rs`, null-safe for the anonymous viewer"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): as SQL in `groups.rs`, null-safe for the anonymous viewer; [#7](https://github.com/jonasbove/theta/issues/7): the page rule for a route of its own (`GET /groups/{ref}`), replayed for every persona over every privacy level and both sub-group audiences, with `a_shell_that_is_not_there_for_this_viewer` in `tests/group_shell.rs`"
   },
   "vis:predicate:groupListed": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): slug refs; [#4](https://github.com/jonasbove/theta/issues/4): the snapshot has a legacy slug at every privacy level and the replay exercises the rule both ways through the folders route (`r*-groups-ref-documents-folders-*-slug-*`, `s30`, `s32`, `s36`-`s38`, `s46`-`s51`, answered by Rust), with `a_persona_reads_what_their_standing_allows` in `tests/slice0.rs`; its other uses (lists, search) are unported"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): slug refs; [#4](https://github.com/jonasbove/theta/issues/4): the snapshot has a legacy slug at every privacy level and the replay exercises the rule both ways through the folders route (`r*-groups-ref-documents-folders-*-slug-*`, `s30`, `s32`, `s36`-`s38`, `s46`-`s51`, answered by Rust), with `a_persona_reads_what_their_standing_allows` in `tests/slice0.rs`; [#7](https://github.com/jonasbove/theta/issues/7): also what names a parent, the ancestors, the sub-group count and the groups of a list card on the shell, and what an old group number is translated under; its other uses (lists, search) are unported"
   },
   "vis:predicate:groupVisible": {
     "backend": "rust-wired",
@@ -107,10 +107,12 @@
     "notes": "needed first by [#6](https://github.com/jonasbove/theta/issues/6): `/me` answers with a state token and honours `ifChanged`; the pollable lists follow in their own slices"
   },
   "http:serialization": {
-    "notes": "needed first by [#6](https://github.com/jonasbove/theta/issues/6) (the avatar object on `/me`) and [#8](https://github.com/jonasbove/theta/issues/8) (media URLs signed per viewer)"
+    "notes": "needed first by [#6](https://github.com/jonasbove/theta/issues/6) (the avatar object on `/me`) and [#8](https://github.com/jonasbove/theta/issues/8) (media URLs signed per viewer); [#7](https://github.com/jonasbove/theta/issues/7): `theta-server/src/media_url.rs` mints the signed media URL (`mediaUrlV1Variant`, the hour-rounded expiry) and asks an upload's tier (`publicTierFor`), with golden vectors from the original (`rust/scripts/parity/group-shell-vectors.mts`); first used for a group's cover; the tier cache and verifying a signature are not ported"
   },
   "rls:groups.groups_select": {
-    "notes": "planned: [#7](https://github.com/jonasbove/theta/issues/7)"
+    "backend": "rust-wired",
+    "gate": "in progress",
+    "notes": "[#7](https://github.com/jonasbove/theta/issues/7): read as the Rust viewer by the shell and the access row; `the_database_itself_hides_the_row` in `tests/group_shell.rs` (a deleted group and a members-only sub-group from outside, with no predicate in the statement)"
   },
   "rls:documents.documents_all": {
     "notes": "planned: [#8](https://github.com/jonasbove/theta/issues/8)"
@@ -2083,7 +2085,9 @@
     "notes": "planned: [#6](https://github.com/jonasbove/theta/issues/6)"
   },
   "op:GET /groups/{ref}": {
-    "notes": "planned: [#7](https://github.com/jonasbove/theta/issues/7)"
+    "backend": "rust-replay-100%",
+    "gate": "done (verified by cargo test responses_match_the_openapi_contract)",
+    "notes": "[#7](https://github.com/jonasbove/theta/issues/7): `theta-server/src/groups/shell.rs` (the row, counted as the viewer, and `serializeGroup`) over the access row and capabilities of `groups.rs`; replay cases `r*-groups-ref-{public,private,secret,child,open,membersonly}-*` and `-slug-*` (every persona, by id, by slug and by the bearer carrier), `s42`, `s43`, `s45`, answered by Rust; proven against the original with no database in `tests/group_shell.rs` (vectors from `rust/scripts/parity/group-shell-vectors.mts`): every `can` capability and the membership on the wire for every access row a viewer can have, and the document byte for byte for rows the recording has none of (sidebar cards, mentions, a pin, a signed cover, an invitation that is gone); against the database there: who must not see a shell, the member count a stranger sees, unread and follows, the cover's tier, cards and mentions read as the viewer; goes to the original: `joinRequirement` while `THETA_INTEROP` is on ([#77](https://github.com/jonasbove/theta/issues/77)), a body the renderer declines, `/groups/near`; the egui group header is a follow-up frontend ticket"
   },
   "op:GET /groups/{ref}/documents": {
     "notes": "planned: [#8](https://github.com/jonasbove/theta/issues/8)"
@@ -2148,7 +2152,9 @@
     "notes": "the recording runs with `CORS_ORIGINS` empty, so CORS is unrecorded; wired routes send a request with `Origin` to the original when it is configured; the rest: [#25](https://github.com/jonasbove/theta/issues/25)"
   },
   "http:legacy-id-shim": {
-    "notes": "not ported: wired routes send 1-14 digit path ids to the original; [#4](https://github.com/jonasbove/theta/issues/4): the snapshot maps old ids 4201-4203 to the public, private and secret group (and 4301, 4401 to a user and a post); cases `s33`-`s35`, `s45` record the original answering them"
+    "backend": "rust-wired",
+    "gate": "in progress",
+    "notes": "[#7](https://github.com/jonasbove/theta/issues/7): a group's `{ref}` only: `groups::open` translates a 1-14 digit number (the mapping read as the anonymous viewer, then the listed rule as the viewer), so `s33`-`s35`, `s45` are answered by Rust, with `an_old_group_number_is_translated` in `tests/group_shell.rs`; every other path parameter with a 1-14 digit value still goes to the original, and the other entities and `GET /legacy-ids/{kind}/{old}` are [#18](https://github.com/jonasbove/theta/issues/18); [#4](https://github.com/jonasbove/theta/issues/4): the snapshot maps old ids 4201-4203 to the public, private and secret group (and 4301, 4401 to a user and a post)"
   },
   "http:openapi-document": {
     "notes": "generating it is not ported; the Rust side READS the committed document ([#3](https://github.com/jonasbove/theta/issues/3)): `theta-server/src/openapi.rs` takes each wired operation's path and query parameters and its `x-theta-visibility` from it, for the fallback rules and for the statuses the contract test must see; `pnpm contract:check` runs in the fork's workflow; serving the document is planned: [#50](https://github.com/jonasbove/theta/issues/50)"

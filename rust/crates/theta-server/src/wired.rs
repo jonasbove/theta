@@ -36,7 +36,7 @@ use axum::response::Response;
 use crate::openapi::{Document, Operation, Param};
 use crate::request::{self, Caller, Incoming};
 use crate::session::Freshness;
-use crate::{AppState, Error, documents, group_rules};
+use crate::{AppState, Error, documents, group_rules, groups};
 use std::net::IpAddr;
 
 /// One wired route, as its author writes it.
@@ -86,7 +86,23 @@ pub static WIRED: &[Wired] = &[
             ))
         },
     },
+    Wired {
+        method: Method::GET,
+        path: "/groups/{ref}",
+        freshness: Freshness::MayBeCached,
+        handler: |state, call, caller| {
+            Box::pin(groups::shell::get_group(state, caller, call.path("ref")))
+        },
+    },
 ];
+
+/// The path parameters whose OLD ids the port translates itself, as
+/// `(the segment before it, its name)`: `PARAM_ENTITIES` in
+/// `backend/src/http/legacy-ids.ts`, as far as it is ported. A group's
+/// `{ref}` is rewritten by `groups::open`, which every group-scoped handler
+/// goes through. Any other parameter with a 1 to 14 digit value still goes to
+/// the original.
+const LEGACY_IDS_TRANSLATED_HERE: [(&str, &str); 1] = [("groups", "ref")];
 
 /// The routes the original declares `freshSession` (`defineRoute` in
 /// `backend/src/http/define-route.ts`; today `GET /me`,
@@ -131,6 +147,11 @@ pub struct Route {
     /// The route as the front door is wired with it: prefix and path.
     template: String,
     freshness: Freshness,
+    /// `(parameter, value)`: a value that is a literal route of the original
+    /// (`/groups/near` beside `/groups/{ref}`).
+    literal_siblings: Vec<(String, String)>,
+    /// The parameters whose old ids the handler translates.
+    legacy_ids_translated: Vec<String>,
     handler: Handler,
 }
 
@@ -188,7 +209,19 @@ impl Table {
                     param.name
                 )));
             }
+            let segments: Vec<&str> = declared.path.split('/').collect();
+            let legacy_ids_translated = segments
+                .windows(2)
+                .filter_map(|pair| {
+                    let name = pair[1].strip_prefix('{')?.strip_suffix('}')?;
+                    LEGACY_IDS_TRANSLATED_HERE
+                        .contains(&(pair[0], name))
+                        .then(|| name.to_owned())
+                })
+                .collect();
             routes.push(Route {
+                literal_siblings: doc.literal_siblings(declared.path),
+                legacy_ids_translated,
                 template: format!("{prefix}{}", declared.path),
                 operation,
                 freshness: declared.freshness,
@@ -244,7 +277,18 @@ impl Route {
                 .get(&param.name)
                 .map(String::as_str)
                 .unwrap_or_default();
-            path_param(param, value)?;
+            if self
+                .literal_siblings
+                .iter()
+                .any(|(name, literal)| *name == param.name && literal == value)
+            {
+                return Err("a literal route of the original takes this path");
+            }
+            path_param(
+                param,
+                value,
+                self.legacy_ids_translated.contains(&param.name),
+            )?;
             accepted.insert(param.name.clone(), value.to_owned());
         }
         let query = query(
@@ -306,12 +350,16 @@ fn every_route(uri: &Uri, headers: &HeaderMap) -> Result<(), &'static str> {
     Ok(())
 }
 
-fn path_param(param: &Param, value: &str) -> Result<(), &'static str> {
+fn path_param(param: &Param, value: &str, legacy_id_translated: bool) -> Result<(), &'static str> {
     // The legacy-id shim (`backend/src/http/legacy-ids.ts`), a `preValidation`
     // hook, rewrites a path id of 1 to 14 digits to the id the row has now.
     // It names the parameters it applies to; the document does not, so every
-    // path parameter is treated as one of them.
-    if (1..=14).contains(&value.len()) && value.bytes().all(|b| b.is_ascii_digit()) {
+    // path parameter is treated as one of them, except the ones the port
+    // translates itself (`LEGACY_IDS_TRANSLATED_HERE`).
+    if !legacy_id_translated
+        && (1..=14).contains(&value.len())
+        && value.bytes().all(|b| b.is_ascii_digit())
+    {
         return Err("a short numeric id may be a legacy id");
     }
     if value.is_empty() {
@@ -446,6 +494,23 @@ mod tests {
             None
         );
         assert_eq!(declined("/x", &"a".repeat(MAX_PARAM_LENGTH), &none), None);
+        // 1 to 14 digits is an old id: a group's is translated by the
+        // handler (`groups::open`), so it is not the original's any more.
+        assert_eq!(declined("/x", "42", &none), None);
+        assert_eq!(declined("/x", "12345678901234", &none), None);
+    }
+
+    /// The shim's range still goes to the original for a parameter the port
+    /// does not translate.
+    #[test]
+    fn an_old_id_the_port_does_not_translate_is_the_originals() {
+        let doc = Document::committed().unwrap();
+        let operation = doc.operation(&Method::GET, "/groups/{ref}").unwrap();
+        let param = &operation.path_params[0];
+        assert!(path_param(param, "42", false).is_err());
+        assert!(path_param(param, "12345678901234", false).is_err());
+        assert!(path_param(param, "123456789012345", false).is_ok());
+        assert!(path_param(param, "42", true).is_ok());
     }
 
     #[test]
@@ -455,9 +520,16 @@ mod tests {
         assert!(declined("/api/v1/groups/a/documents/folders?limit=1", "a", &none).is_some());
         assert!(declined("/api/v1/groups//documents/folders", "", &none).is_some());
         assert!(declined("/x", &"a".repeat(MAX_PARAM_LENGTH + 1), &none).is_some());
-        // 1 to 14 digits: the legacy-id shim's range.
-        assert!(declined("/x", "42", &none).is_some());
-        assert!(declined("/x", "12345678901234", &none).is_some());
+        // A literal route of the original beside the parameter.
+        let table = table();
+        let shell = table.route(&Method::GET, "/api/v1/groups/{ref}").unwrap();
+        let near = HashMap::from([("ref".to_owned(), "near".to_owned())]);
+        assert_eq!(
+            shell
+                .accept(&"/api/v1/groups/near".parse().unwrap(), &near, &none)
+                .err(),
+            Some("a literal route of the original takes this path")
+        );
         let mut latin1 = HeaderMap::new();
         latin1.insert(
             "cookie",
