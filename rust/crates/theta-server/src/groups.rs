@@ -362,11 +362,8 @@ fn access_query(selector: &str) -> String {
     )
 }
 
-/// `loadGroupAccessByRef`. A `{ref}` in a PATH goes through [`open`]
-/// (the legacy-id shim, then the rule); a ref in a QUERY (`?parent=`,
-/// `resolveParentFilter`) reaches the original's repository directly, without
-/// the shim (`backend/src/http/legacy-ids.ts`: paths only), so it calls this.
-pub(crate) async fn load_access(tx: &mut ViewerTx, group: &GroupRef) -> Result<Option<GroupAccess>, Error> {
+/// `loadGroupAccessByRef`.
+async fn load_access(tx: &mut ViewerTx, group: &GroupRef) -> Result<Option<GroupAccess>, Error> {
     let viewer = tx.viewer();
     let row = match group {
         GroupRef::Id(id) => {
@@ -483,10 +480,24 @@ pub async fn open(
         },
         Some(slug) => slug,
     };
-    let mut tx = ViewerTx::begin(pool, viewer).await?;
-    let access = load_access(&mut tx, &group).await?;
-    tx.commit().await?;
+    let access = load_by_ref(pool, viewer, &group).await?;
     Ok(access.filter(|a| rule == Rule::Exists || a.content_rule_allows()))
+}
+
+/// A parsed ref's access row as this viewer, in its own transaction, with NO
+/// legacy-id shim and no rule (`loadGroupAccessByRef` as a route calls it). A
+/// `{ref}` in a PATH goes through [`open`]; a ref in a QUERY (`?parent=`,
+/// `resolveParentFilter`) is read with this, because the original translates
+/// old ids in paths only (`backend/src/http/legacy-ids.ts`).
+pub(crate) async fn load_by_ref(
+    pool: &PgPool,
+    viewer: Option<i64>,
+    group: &GroupRef,
+) -> Result<Option<GroupAccess>, Error> {
+    let mut tx = ViewerTx::begin(pool, viewer).await?;
+    let access = load_access(&mut tx, group).await?;
+    tx.commit().await?;
+    Ok(access)
 }
 
 /// THE CAPABILITIES (`GroupCapabilities`): the `can` block on the wire, from

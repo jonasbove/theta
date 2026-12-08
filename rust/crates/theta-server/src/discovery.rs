@@ -39,7 +39,7 @@
 use std::sync::LazyLock;
 
 use crate::db::ViewerTx;
-use crate::groups::{group_listed, js_trim, load_access, parse_group_ref};
+use crate::groups::{group_listed, js_trim, load_by_ref, parse_group_ref};
 use crate::locale::{Locale, Localized};
 use crate::problem::{Problem, ProblemField, ok};
 use crate::request::Caller;
@@ -378,9 +378,7 @@ async fn resolve_parent(
     let Some(group) = parse_group_ref(raw) else {
         return Ok(None);
     };
-    let mut tx = ViewerTx::begin(&state.pool, viewer).await?;
-    let access = load_access(&mut tx, &group).await?;
-    tx.commit().await?;
+    let access = load_by_ref(&state.pool, viewer, &group).await?;
     Ok(Some(access.map_or(Parent::Nothing, |access| {
         Parent::Of(access.group_id)
     })))
