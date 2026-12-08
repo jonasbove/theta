@@ -90,6 +90,9 @@ pub fn router() -> Router<Original> {
         .route("/api/v1/groups/{ref}", any(route_3))
         .route("/api/v1/groups/{ref}/documents/folders", any(route_1))
         .route("/api/v1/groups/{ref}/rules", any(route_2))
+        .route("/api/v1/me", any(route_5))
+        .route("/api/v1/meta", any(route_6))
+        .route("/api/v1/places/areas/{token}/shape", any(route_4))
         .fallback(original::proxy)
 }
 
@@ -134,4 +137,30 @@ async fn route_3(State(original): State<Original>, req: Request) -> Response {
         req,
     )
     .await
+}
+
+async fn route_4(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("THETA_SERVER") {
+        return original::proxy(State(original), req).await;
+    }
+    theta_server::handle(
+        "/api/v1/places/areas/{token}/shape",
+        path_params("/api/v1/places/areas/{token}/shape", req.uri().path()),
+        req,
+    )
+    .await
+}
+
+async fn route_5(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("THETA_SERVER") {
+        return original::proxy(State(original), req).await;
+    }
+    theta_server::handle("/api/v1/me", HashMap::new(), req).await
+}
+
+async fn route_6(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("THETA_SERVER") {
+        return original::proxy(State(original), req).await;
+    }
+    theta_server::handle("/api/v1/meta", HashMap::new(), req).await
 }

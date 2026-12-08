@@ -80,7 +80,7 @@ mod tests {
         assert_eq!(
             wired, declared,
             "rust/app/rust-anything.json and theta_server::wired::WIRED disagree. From the \
-             repository root:\n  rust-anything app wire . theta-server --skip-gate --no-check{flags}"
+             repository root:\n  rust-anything app wire . rust/crates/theta-server --skip-gate --no-check{flags}"
         );
         let router = include_str!("mod.rs");
         for route in declared {

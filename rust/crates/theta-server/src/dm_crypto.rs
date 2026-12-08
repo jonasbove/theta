@@ -42,9 +42,10 @@ pub use openbao::{OpenBaoAuth, OpenBaoOptions};
 
 use crate::Error;
 use crate::db::ViewerTx;
+use crate::http::URI_COMPONENT;
 use futures_util::future::try_join_all;
 use kek::{KeyProvider, LocalKek};
-use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
+use percent_encoding::utf8_percent_encode;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -173,18 +174,6 @@ pub struct FieldRef {
     field: String,
     conversation_id: i64,
 }
-
-/// What `encodeURIComponent` leaves alone besides letters and digits.
-const URI_COMPONENT: &AsciiSet = &NON_ALPHANUMERIC
-    .remove(b'-')
-    .remove(b'_')
-    .remove(b'.')
-    .remove(b'!')
-    .remove(b'~')
-    .remove(b'*')
-    .remove(b'\'')
-    .remove(b'(')
-    .remove(b')');
 
 impl FieldRef {
     fn new(

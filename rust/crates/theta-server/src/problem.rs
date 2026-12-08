@@ -68,10 +68,30 @@ pub fn new_request_id() -> String {
     )
 }
 
+/// `ResponseMetaSchema`, in its key order (the response is serialized
+/// through the schema, so that order is the wire's): the request id, and what
+/// a pollable read adds. The keys no ported route sets are not here yet.
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 struct Meta<'a> {
-    #[serde(rename = "requestId")]
     request_id: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    state: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    unchanged: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    poll_after_ms: Option<u64>,
+}
+
+impl<'a> Meta<'a> {
+    fn plain(request_id: &'a str) -> Self {
+        Self {
+            request_id,
+            state: None,
+            unchanged: None,
+            poll_after_ms: None,
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -554,7 +574,7 @@ impl ProblemDetail {
                 takeover: self.takeover.as_ref(),
                 call_id: self.call_id,
             },
-            meta: Meta { request_id },
+            meta: Meta::plain(request_id),
         })
     }
 
@@ -590,12 +610,54 @@ pub fn retry_after_seconds_of(seconds: f64) -> Option<u64> {
 pub fn ok_body<T: Serialize>(data: T, request_id: &str) -> String {
     to_json(&Success {
         data,
-        meta: Meta { request_id },
+        meta: Meta::plain(request_id),
     })
 }
 
 pub fn ok<T: Serialize>(data: T, request_id: &str) -> Response {
     json(StatusCode::OK, ok_body(data, request_id))
+}
+
+/// A pollable read's document: `ok(data, {state, pollAfterMs})`. `data_json`
+/// is the document AS ITS STATE WAS COMPUTED FROM IT (`crate::state`), so the
+/// bytes that were hashed are the bytes that are sent. `poll_after_ms` is the
+/// cadence after the floor (`platform::Settings::poll_after_ms`).
+pub fn ok_polled(data_json: &str, state: &str, poll_after_ms: u64, request_id: &str) -> Response {
+    json(
+        StatusCode::OK,
+        polled_body(data_json, state, poll_after_ms, request_id),
+    )
+}
+
+fn polled_body(data_json: &str, state: &str, poll_after_ms: u64, request_id: &str) -> String {
+    let meta = to_json(&Meta {
+        request_id,
+        state: Some(state),
+        unchanged: None,
+        poll_after_ms: Some(poll_after_ms),
+    });
+    format!(r#"{{"data":{data_json},"meta":{meta}}}"#)
+}
+
+/// `unchanged(state, pollAfterMs)`: the answer to `?ifChanged=` while
+/// nothing rendered has changed. `state` is the token the CLIENT sent.
+pub fn unchanged(state: &str, poll_after_ms: u64, request_id: &str) -> Response {
+    json(
+        StatusCode::OK,
+        unchanged_body(state, poll_after_ms, request_id),
+    )
+}
+
+fn unchanged_body(state: &str, poll_after_ms: u64, request_id: &str) -> String {
+    to_json(&Success {
+        data: (),
+        meta: Meta {
+            request_id,
+            state: Some(state),
+            unchanged: Some(true),
+            poll_after_ms: Some(poll_after_ms),
+        },
+    })
 }
 
 fn to_json<T: Serialize>(value: &T) -> String {
@@ -635,6 +697,18 @@ mod tests {
         assert_eq!(
             ok_body(Vec::<u8>::new(), "req_x"),
             r#"{"data":[],"meta":{"requestId":"req_x"}}"#
+        );
+    }
+
+    #[test]
+    fn a_polled_document_and_its_unchanged_answer() {
+        assert_eq!(
+            polled_body("null", "st_74234e98afe7498f", 15_000, "req_x"),
+            r#"{"data":null,"meta":{"requestId":"req_x","state":"st_74234e98afe7498f","pollAfterMs":15000}}"#
+        );
+        assert_eq!(
+            unchanged_body("st_1.2-3", 15_000, "req_x"),
+            r#"{"data":null,"meta":{"requestId":"req_x","state":"st_1.2-3","unchanged":true,"pollAfterMs":15000}}"#
         );
     }
 

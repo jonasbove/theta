@@ -7,17 +7,20 @@
  *     every group-scoped one as each persona where they stand (`scoped`);
  *   - the replay snapshot (the template database): real ids to put in the
  *     path, read by NAME, because the seed draws random ids.
- * plus three hand-written sections: the slice routes' edge cases (`s…`), the
- * session edge cases (`a…`) and a set of writes with their side effects (`w…`).
+ * plus four hand-written sections: the slice routes' edge cases (`s…`), the
+ * session edge cases (`a…`), a place's outline (`t…`) and a set of writes
+ * with their side effects (`w…`).
  *
  * Cases run in NAME order against one server, so the names are the schedule:
- * `a` auth, `r` reads, `s` slice edges. The `w` writes go to a recording of
- * their own (rust/writes), where a write cannot change what a read recorded
- * and the recorder can wait for the job queue after each one.
+ * `a` auth, `r` reads, `s` slice edges, `t` place outlines. The `w` writes go
+ * to a recording of their own (rust/writes), where a write cannot change
+ * what a read recorded and the recorder can wait for the job queue after
+ * each one.
  *
  *   node rust/scripts/replay/gen-inputs.mjs        (needs setup-template.sh run)
  */
 import { execFileSync } from "node:child_process";
+import { createHmac, hkdfSync } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -207,6 +210,33 @@ for (const session of Object.keys(tokens)) {
   add(`a22-sessions-as-${session}-cookie`, "GET", "/api/v1/sessions", auth(session));
   add(`a23-sessions-as-${session}-bearer`, "GET", "/api/v1/sessions", auth(`${session}-bearer`));
 }
+// What a fixed set of sessions cannot show of those two routes and `/meta` (#6): the
+// conditional read, a page smaller than the default, a cursor that cannot be
+// used, and the query strings the original refuses. `st_74234e98afe7498f` is
+// the state of `null`, the anonymous document, whatever the snapshot holds.
+const anonymousState = "st_74234e98afe7498f";
+add("a30-me-if-changed-hit-anonymous", "GET", `${me}?ifChanged=${anonymousState}`, {});
+add("a31-me-if-changed-miss-anonymous", "GET", `${me}?ifChanged=st_0000000000000000`, {});
+add("a32-me-if-changed-anonymous-state-signed-in", "GET", `${me}?ifChanged=${anonymousState}`, auth("mette"));
+add("a33-me-if-changed-hit-revoked-session", "GET", `${me}?ifChanged=${anonymousState}`, auth("jens-revoked"));
+add("a34-me-if-changed-deadline-far-off", "GET", `${me}?ifChanged=${anonymousState}.4102444800-a1b2c3`, {});
+add("a35-me-if-changed-deadline-passed", "GET", `${me}?ifChanged=${anonymousState}.1700000000-a1b2c3`, {});
+add("a36-me-if-changed-empty", "GET", `${me}?ifChanged=`, auth("ole"));
+add("a37-me-unknown-query", "GET", `${me}?fields=id`, auth("ole"));
+add("a38-meta-unknown-query", "GET", "/api/v1/meta?build=1", {});
+add("a40-sessions-page-of-one", "GET", "/api/v1/sessions?limit=1", auth("mette"));
+add("a41-sessions-page-of-one-bearer", "GET", "/api/v1/sessions?limit=1", auth("karin-bearer"));
+add("a42-sessions-cursor-garbage", "GET", "/api/v1/sessions?cursor=garbage", auth("mette"));
+add("a43-sessions-cursor-two-parts-of-garbage", "GET", "/api/v1/sessions?cursor=x.y&limit=5", auth("mette-bearer"));
+add("a44-sessions-cursor-garbage-anonymous", "GET", "/api/v1/sessions?cursor=garbage", {});
+add("a45-sessions-cursor-garbage-stored-english", "GET", "/api/v1/sessions?cursor=garbage", auth("emma"));
+add("a46-sessions-cursor-empty", "GET", "/api/v1/sessions?cursor=", auth("mette"));
+add("a47-sessions-limit-zero", "GET", "/api/v1/sessions?limit=0", auth("mette"));
+add("a48-sessions-limit-over-the-maximum", "GET", "/api/v1/sessions?limit=101", auth("mette"));
+add("a49-sessions-unknown-query", "GET", "/api/v1/sessions?sort=oldest", auth("mette"));
+add("a50-sessions-anonymous-english", "GET", "/api/v1/sessions", { Cookie: "theta_locale=en" });
+add("a51-sessions-anonymous-greenlandic", "GET", "/api/v1/sessions", { Cookie: "theta_locale=kl" });
+add("a52-sessions-suspended-account-english-cookie", "GET", "/api/v1/sessions", { Cookie: `theta_locale=en; _t=${token("kasper")}` });
 
 /* s: the slice-0 route, at its edges ---------------------------------------- */
 const folders = (ref) => `/api/v1/groups/${ref}/documents/folders`;
@@ -273,11 +303,79 @@ add("s51-folders-secret-slug-admin-elsewhere", "GET", folders(ids.slugs.secret),
 // A page smaller than the list, for the first cursor-paged slice (#5).
 add("s52-rules-first-page-of-two", "GET", `/api/v1/groups/${g.public}/rules?limit=2`, {});
 add("s53-rules-first-page-of-two-member", "GET", `/api/v1/groups/${ids.slugs.public}/rules?limit=2`, auth("mette"));
+// The pages after it, and cursors that cannot be used (#5, recorded with #6).
+// A cursor is what the original mints for this snapshot under the published
+// dev key ring (`encodeCursor` in backend/src/http/cursor.ts): the position
+// and id of a page's last rule, signed. If this copy of the recipe were
+// wrong the recording would hold a 400 where a page belongs; record.sh's
+// canary and the 200s of s60 and s61 are what hold it.
+const cursorKey = Buffer.from(hkdfSync("sha256", Buffer.from("dev-insecure-master-key-00000000"), Buffer.alloc(0), "theta:cursor:v1", 32));
+const cursorMac = (text) => createHmac("sha256", cursorKey).update(text).digest("base64url");
+const rulesCursor = (groupId, rule) => {
+  const fingerprint = cursorMac(["groupRules", groupId].join("\u0000")).slice(0, 12);
+  const body = Buffer.from(JSON.stringify({ f: fingerprint, u: true, k: String(rule.position), i: Number(rule.id) })).toString("base64url");
+  return `${body}.${cursorMac(body).slice(0, 22)}`;
+};
+const publicRules = sql(`select position, id from group_rules where group_id = ${g.public} order by position, id`)
+  .split("\n").map((row) => { const [position, id] = row.split("|"); return { position, id }; });
+if (publicRules.length < 5) throw new Error("gen-inputs: the public group needs five rules for three pages of two");
+const rules = (ref, query) => `/api/v1/groups/${ref}/rules?${query}`;
+const afterTwo = rulesCursor(g.public, publicRules[1]);
+add("s60-rules-second-page-of-two", "GET", rules(g.public, `limit=2&cursor=${afterTwo}`), {});
+add("s61-rules-third-page-of-two", "GET", rules(g.public, `limit=2&cursor=${rulesCursor(g.public, publicRules[3])}`), {});
+add("s62-rules-cursor-of-another-group", "GET", rules(g.private, `limit=2&cursor=${afterTwo}`), {});
+add("s63-rules-cursor-garbage", "GET", rules(g.public, "cursor=x"), {});
+add("s64-rules-cursor-garbage-members-only-subgroup-anonymous", "GET", rules(g.membersonly, "cursor=x"), {});
 // A document by its id, for platform staff outside its group (#8).
 add("s54-document-private-staff-outside", "GET", `/api/v1/documents/${resources.documents[1]}`, auth("stig"));
 add("s55-document-secret-staff-outside", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("stig"));
 add("s56-document-secret-suspended-member", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("susanne"));
 add("s57-document-secret-banned", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("bent"));
+
+/* t: a place's outline (#26) -------------------------------------------------
+ * `/places/` is skipped above for the address search, which calls a third
+ * party; the outline is answered from a file the original ships. Named `t` to
+ * run after every other read: these are public, but a signed-in request still
+ * stamps the session, and nothing recorded before them should move. */
+const shape = (token) => `/api/v1/places/areas/${token}/shape`;
+// One token per tier; the region is the largest answer there is (~160 kB).
+add("t01-shape-region", "GET", shape("region:1083"));
+add("t02-shape-kommune", "GET", shape("kommune:0751"));
+add("t03-shape-postnummer", "GET", shape("postnummer:8000"));
+// A coordinate that rounds to a whole number: JSON writes `9`, not `9.0`.
+add("t04-shape-whole-number-coordinate", "GET", shape("postnummer:8940"));
+// The same answer whoever asks, by either carrier, and with a dead session.
+add("t05-shape-kommune-member", "GET", shape("kommune:0751"), auth("mette"));
+add("t06-shape-kommune-stranger", "GET", shape("kommune:0751"), auth("ole"));
+add("t07-shape-kommune-admin", "GET", shape("kommune:0751"), auth("karin"));
+add("t08-shape-kommune-bearer", "GET", shape("kommune:0751"), { Authorization: `Bearer ${tokens.anne}` });
+add("t09-shape-kommune-revoked", "GET", shape("kommune:0751"), { Cookie: `_t=${tokens["jens-revoked"]}` });
+add("t10-shape-kommune-expired", "GET", shape("kommune:0751"), { Cookie: `_t=${tokens["soeren-expired"]}` });
+// No shape: the country, an unknown area, a Copenhagen postnummer the dataset
+// leaves out, a key every JavaScript object has, a near miss.
+add("t11-shape-country", "GET", shape("land:dk"));
+add("t12-shape-unknown-kommune", "GET", shape("kommune:9999"));
+add("t13-shape-postnummer-without-a-shape", "GET", shape("postnummer:1050"));
+add("t14-shape-prototype-key", "GET", shape("constructor"));
+add("t15-shape-wrong-case", "GET", shape("Kommune:0751"));
+add("t16-shape-unknown-member", "GET", shape("kommune:9999"), auth("mette"));
+add("t17-shape-unknown-cookie-english", "GET", shape("kommune:9999"), { Cookie: "theta_locale=en" });
+add("t18-shape-unknown-cookie-greenlandic", "GET", shape("kommune:9999"), { Cookie: "theta_locale=kl" });
+add("t19-shape-token-40-characters", "GET", shape("k".repeat(40)));
+// What the original answers before its handler: these stay the original's.
+add("t20-shape-token-41-characters", "GET", shape("k".repeat(41)));
+add("t21-shape-token-too-long", "GET", shape("k".repeat(101)));
+// All digits: the original's legacy-id shim does not list `areas/:token`, so
+// its handler answers the 404; the shared rule in `wired.rs` sends every
+// all-digit path value to the original, so this one stays the original's too.
+add("t22-shape-token-digits", "GET", shape("0751"));
+// The colon as the web client sends it (openapi-fetch escapes path values).
+add("t23-shape-kommune-encoded-colon", "GET", shape("kommune%3A0751"));
+add("t24-shape-unknown-query", "GET", `${shape("kommune:0751")}?simplify=1`);
+add("t25-shape-empty-token", "GET", shape(""));
+add("t26-shape-trailing-slash", "GET", `${shape("kommune:0751")}/`);
+add("t27-shape-head", "HEAD", shape("kommune:0751"));
+add("t28-shape-post", "POST", shape("kommune:0751"), {}, {});
 
 /* w: writes, with what they send and store ---------------------------------- */
 const client = { "X-Theta-Client": "theta-replay/1.0" };

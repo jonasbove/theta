@@ -37,6 +37,7 @@ use super::{
 };
 use crate::body::{Block, RenderOptions, ResolvedMention, mention_ids_in_text, render_body};
 use crate::db::ViewerTx;
+use crate::js_number::JsNumber;
 use crate::media_url::{
     COVER_VARIANT, SQUARE_VARIANT, SQUARE_VARIANT_2X, Signer, THUMB_VARIANT, THUMB_VARIANT_2X,
     public_tier,
@@ -458,21 +459,6 @@ pub struct SidebarCard {
 pub struct Point {
     pub lat: JsNumber,
     pub lng: JsNumber,
-}
-
-/// A double as JavaScript prints it in JSON: a whole number has no `.0`.
-#[derive(Clone, Copy, Debug)]
-pub struct JsNumber(pub f64);
-
-impl Serialize for JsNumber {
-    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        // 2^53: below it every whole double is an exact integer.
-        if self.0.fract() == 0.0 && self.0.abs() < 9_007_199_254_740_992.0 {
-            #[allow(clippy::cast_possible_truncation)]
-            return serializer.serialize_i64(self.0 as i64);
-        }
-        serializer.serialize_f64(self.0)
-    }
 }
 
 #[derive(Clone, Debug, Serialize)]

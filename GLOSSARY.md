@@ -128,6 +128,20 @@ _Avoid_: DEK, conversation secret
 A note to one person that something concerning them happened.
 _Avoid_: alert, activity
 
+### Places
+
+**Area**:
+A part of Denmark a **Group** can lie in: a postnummer, a kommune or a region, and the country as a whole.
+_Avoid_: zone, district
+
+**Area token**:
+The name an **Area** goes by in the API: its tier and its code, as in `kommune:0751`, or `land:dk` for the country. Not a credential.
+_Avoid_: area id, place id
+
+**Outline**:
+The simplified polygons of an **Area** and the box around them, as a map draws them. The country and some Copenhagen postnumre have none. The API calls it the area's `shape`, and the original's data file `boundaries.json`.
+_Avoid_: geometry, border
+
 ### Signing in
 
 **Session**:
@@ -147,6 +161,16 @@ _Avoid_: error (unqualified), exception, fault
 **Legacy error**:
 A refusal in the older shape the **Original** still answers with outside `/api/v1`, with its own codes and no 401. "Legacy" is the original's own word for that shape, and is used for nothing else.
 _Avoid_: API error, old error, root error
+
+### Reading again
+
+**Cursor**:
+Where the next page of a collection starts: an opaque value the server signs and binds to the sort and the filters the page came from. One from another collection, or one that was changed, is refused with one **Problem** (`cursorMismatch`).
+_Avoid_: offset, page number, page token
+
+**State token**:
+What a read that clients poll (`GET /me`, a feed, a thread) answers with (`meta.state`), so that a client can ask again with `?ifChanged=` and be told `unchanged` while nothing it renders has moved.
+_Avoid_: ETag, version, revision
 
 ### The port
 

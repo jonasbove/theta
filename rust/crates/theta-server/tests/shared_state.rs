@@ -122,6 +122,10 @@ impl World {
             keys: std::sync::Arc::new(KeyRing::dev(b"dev-insecure-master-key-00000000")),
             shared,
             settings: Default::default(),
+            platform: std::sync::Arc::new(theta_server::platform::Settings::from_lookup(
+                |_| None,
+                None,
+            )),
         }
     }
 

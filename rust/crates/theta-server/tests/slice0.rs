@@ -123,6 +123,10 @@ impl World {
                 // (tests/shared_state.rs); here every request asks the database.
                 shared: SharedState::off(),
                 settings: Default::default(),
+                platform: std::sync::Arc::new(theta_server::platform::Settings::from_lookup(
+                    |_| None,
+                    None,
+                )),
             },
             admin,
         }
@@ -1326,6 +1330,40 @@ async fn contract_cases(w: &World, operation: &str) -> Vec<ContractCase> {
                 })
                 .collect()
         }
+        // Public: one outline per tier, and a token without a shape.
+        "GET /places/areas/{token}/shape" => [
+            ("region:1083", 200),
+            ("kommune:0751", 200),
+            ("postnummer:8000", 200),
+            ("land:dk", 404),
+        ]
+        .into_iter()
+        .map(|(token, expect)| ContractCase {
+            label: token.to_owned(),
+            headers: HeaderMap::new(),
+            path: vec![("token", token.to_owned())],
+            expect,
+        })
+        .collect(),
+        // #6: a person's own account and what the server offers. Both are
+        // 200 for everybody, the anonymous viewer included (`/me` with
+        // `data: null`).
+        "GET /me" | "GET /meta" => [
+            ("anonymous", HeaderMap::new()),
+            ("mette", cookie("mette")),
+            (
+                "karin, by bearer",
+                headers(&[("authorization", format!("Bearer {}", token("karin")))]),
+            ),
+        ]
+        .into_iter()
+        .map(|(who, headers)| ContractCase {
+            label: format!("as {who}"),
+            headers,
+            path: Vec::new(),
+            expect: 200,
+        })
+        .collect(),
         _ => Vec::new(),
     }
 }
