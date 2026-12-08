@@ -36,8 +36,11 @@
  *
  * OVERRIDES
  *
- * Every row starts as `fastify` / `todo` / `todo` (or the `n/a (...)` default a data
- * file gives it). overrides.json changes that, keyed by the row id printed in each
+ * A backend row starts as `fastify` / `todo` / `todo` (backend, gate, egui), a frontend
+ * row as `todo` / `todo` / `todo` (web, mobile, desktop), or with the `n/a (...)` default
+ * a data file gives it: data entries may carry the same status fields as overrides.json
+ * for their kind of row (mobile-native.json entries must give `desktop`, and `web`
+ * defaults to `n/a` there). overrides.json changes that, keyed by the row id printed in each
  * section's intro (and, for curated rows, in the Item cell):
  *
  *   {
@@ -354,22 +357,27 @@ if (args.has("--refresh")) {
 
 const BACKEND_RE = /^(fastify|rust-wired|rust-replay-100%|n\/a \(.+\))$/;
 const GATE_RE = /^(todo|in progress|done \(verified by .+\)|done \(mock-tested\)|n\/a \(.+\))$/;
-const EGUI_RE = /^(todo|in progress|done \(verified by .+\)|n\/a \(.+\))$/;
+/** egui on backend rows, and the web and desktop columns. */
+const STATUS_RE = /^(todo|in progress|done \(verified by .+\)|n\/a \(.+\))$/;
 const MOBILE_RE = /^(todo|in progress|n\/a \(.+\))$/;
 
 /** The frontend columns (ADR 0010): the key in overrides.json, the heading, the status rule. */
 const FRONTENDS = [
-  { key: "web", label: "web (dioxus)", re: EGUI_RE },
+  { key: "web", label: "web (dioxus)", re: STATUS_RE },
   { key: "mobile", label: "mobile (dioxus)", re: MOBILE_RE },
-  { key: "desktop", label: "desktop (egui)", re: EGUI_RE },
+  { key: "desktop", label: "desktop (egui)", re: STATUS_RE },
 ];
 const FRONTEND_KEYS = FRONTENDS.map((f) => f.key);
+const FRONTEND_LABELS = FRONTENDS.map((f) => f.label).join(", ");
 
 const rows = new Map();
 
 /** kind: "backend" (sections 1-4) or "frontend" (section 5). */
 function addRow(row) {
   if (rows.has(row.id)) die(`duplicate row id ${row.id}`);
+  // A data file's status for the other kind of row would be dropped silently.
+  const foreign = row.kind === "backend" ? FRONTEND_KEYS : ["backend", "gate", "egui"];
+  for (const key of foreign) if (key in row) die(`${row.id}: a ${row.kind} row has no ${JSON.stringify(key)} status`);
   const full =
     row.kind === "backend"
       ? { backend: "fastify", gate: "todo", egui: "todo", notes: [], ...row }
@@ -601,7 +609,7 @@ for (const f of flows) {
 
 const mobile = readJson(path.join(DATA, "mobile-native.json"));
 for (const m of mobile) {
-  if (!m.id || !m.title || !m.source || !m.web || !m.desktop) die(`mobile-native.json: incomplete entry ${JSON.stringify(m)}`);
+  if (!m.id || !m.title || !m.source || !m.desktop) die(`mobile-native.json: incomplete entry ${JSON.stringify(m)}`);
   addRow({
     id: `mobile:${m.id}`,
     kind: "frontend",
@@ -609,6 +617,7 @@ for (const m of mobile) {
     item: `${code(`mobile:${m.id}`)} ${m.title}`,
     ops: checkOps(`mobile-native.json ${m.id}`, m.ops),
     notes: [m.notes, src(m.source)],
+    web: "n/a (a native mobile feature; the web app has no counterpart)",
     ...defaults(m),
   });
 }
@@ -639,7 +648,7 @@ for (const row of rows.values()) {
   if (row.kind === "backend") {
     if (!BACKEND_RE.test(row.backend)) die(`${row.id}: bad backend status ${JSON.stringify(row.backend)}`);
     if (!GATE_RE.test(row.gate)) die(`${row.id}: bad contract gate ${JSON.stringify(row.gate)}`);
-    if (!EGUI_RE.test(row.egui)) die(`${row.id}: bad egui status ${JSON.stringify(row.egui)}`);
+    if (!STATUS_RE.test(row.egui)) die(`${row.id}: bad egui status ${JSON.stringify(row.egui)}`);
   } else {
     for (const f of FRONTENDS) {
       if (!f.re.test(row[f.key])) die(`${row.id}: bad ${f.label} status ${JSON.stringify(row[f.key])}`);
@@ -782,9 +791,13 @@ p(
       ["Contract gate", "`done (verified by <gate>)`", "The named gate passes against the Rust implementation."],
       ["Contract gate", "`done (mock-tested)`", "Verified against a mock of the external service."],
       ["Contract gate", "`n/a (reason)`", "No contract to gate."],
-      ["egui status (sections 1-4)", "any", "Information only: what the egui app does with the row; not counted."],
-      ["web (dioxus), mobile (dioxus), desktop (egui)", "`todo` / `in progress`", "Not usable in that app yet."],
-      ["web (dioxus), mobile (dioxus), desktop (egui)", "`n/a (reason)`", "Has no place in that app; left out of its denominator."],
+      [
+        "egui status (sections 1-4)",
+        "`todo` / `in progress` / `done (verified by <gate>)` / `n/a (reason)`",
+        "Information only: what the egui app does with the row; not counted.",
+      ],
+      [FRONTEND_LABELS, "`todo` / `in progress`", "Not usable in that app yet."],
+      [FRONTEND_LABELS, "`n/a (reason)`", "Has no place in that app; left out of its denominator."],
       [
         "web (dioxus)",
         "`done (verified by <gate>)`",
