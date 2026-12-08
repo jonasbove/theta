@@ -18,7 +18,7 @@
   "http:session-resolution": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): cookie and bearer carriers, key-ring hash (golden vectors), last-seen stamping, tested in `tests/slice0.rs`; proven by replay for one route only; [#4](https://github.com/jonasbove/theta/issues/4): a suspended and a deleted account's session, and the bearer carrier on every group-scoped read, are in the recording, with `/me` and `/sessions` for every persona by both carriers (`a20`-`a23`, still answered by the original)"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): cookie and bearer carriers, key-ring hash (golden vectors), last-seen stamping, tested in `tests/slice0.rs`; proven by replay for one route only; [#4](https://github.com/jonasbove/theta/issues/4): a suspended and a deleted account's session, and the bearer carrier on every group-scoped read, are in the recording, with `/me` and `/sessions` for every persona by both carriers (`a20`-`a23`); [#6](https://github.com/jonasbove/theta/issues/6): `/me` is answered by Rust now, so the carriers and the dead, suspended and deleted cases are proven by replay there too (`a20`/`a21`); `/sessions` is still the original's"
   },
   "http:master-key-ring": {
     "backend": "rust-wired",
@@ -33,7 +33,7 @@
   "http:envelope": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `data` + `meta.requestId`; [#5](https://github.com/jonasbove/theta/issues/5): the collection envelope, `data` + `page` + `meta` (`paging.rs`, replayed by the rules list); no `pollAfterMs`"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): `data` + `meta.requestId`; [#5](https://github.com/jonasbove/theta/issues/5): the collection envelope, `data` + `page` + `meta` (`paging.rs`, replayed by the rules list); [#6](https://github.com/jonasbove/theta/issues/6): `meta.state`, `meta.unchanged` and `meta.pollAfterMs` raised to `THETA_POLL_AFTER_FLOOR_MS`, in the schema's key order; the other `meta` keys come with the routes that set them"
   },
   "http:problem-catalogue": {
     "backend": "rust-wired",
@@ -98,16 +98,22 @@
     "notes": "[#5](https://github.com/jonasbove/theta/issues/5): one of its routes, `GET /groups/{ref}/rules` (`theta-server/src/group_rules.rs`): the ref resolved under the page rule by `load_access` in `groups.rs`, a miss and a denial the same 404, before anything else in the request is read (a bad cursor on a group the rule refuses is the 404); replayed by id for all seven groups and by slug for four of them, for the personas the recording has on each (`r*-groups-ref-rules-*`, `s44`); negative tests in `tests/group_rules.rs`: outside a members-only sub-group, a deleted group, and a secret group's slug for a stranger, each byte for byte the missing group's 404"
   },
   "vis:route:viewerScoped": {
-    "notes": "planned: [#6](https://github.com/jonasbove/theta/issues/6)"
+    "backend": "rust-wired",
+    "gate": "in progress",
+    "notes": "[#6](https://github.com/jonasbove/theta/issues/6): the guard lets everybody in and the handler shapes the answer by viewer; `GET /me` is the first route (nobody gets `data: null`, proven by replay and `tests/account.rs`); every other viewerScoped route is still the original's"
   },
   "vis:route:authenticated": {
-    "notes": "planned: [#6](https://github.com/jonasbove/theta/issues/6)"
+    "backend": "rust-wired",
+    "gate": "in progress",
+    "notes": "[#6](https://github.com/jonasbove/theta/issues/6): no session is 401 `unauthenticated` with `WWW-Authenticate: Bearer`, in the request's language, before anything about the request is read; implemented for `GET /sessions` and tested in `tests/account.rs`, but that route is not wired yet (see its row), so no authenticated route is answered by Rust"
   },
   "http:if-changed-polling": {
-    "notes": "needed first by [#6](https://github.com/jonasbove/theta/issues/6): `/me` answers with a state token and honours `ifChanged`; the pollable lists follow in their own slices"
+    "backend": "rust-wired",
+    "gate": "in progress",
+    "notes": "[#6](https://github.com/jonasbove/theta/issues/6): `theta-server/src/state.rs`: the hash-of-the-document token (`stateOfPayload`, credential redacted) and `stateHit` with a token's deadline and refresh lead, held to the original by `tests/account_vectors.rs` and replayed on `GET /me` (`a30`-`a36`); not ported: the fingerprint kind of token (`stateOfParts`), the deadline a bare media address gets on such a read, and verifying a signed URL's own deadline (a document that carries one goes to the original); they come with the first pollable list"
   },
   "http:serialization": {
-    "notes": "needed first by [#6](https://github.com/jonasbove/theta/issues/6) (the avatar object on `/me`) and [#8](https://github.com/jonasbove/theta/issues/8) (media URLs signed per viewer); [#7](https://github.com/jonasbove/theta/issues/7): `theta-server/src/media_url.rs` mints the signed media URL (`mediaUrlV1Variant`, the hour-rounded expiry) and asks an upload's tier (`publicTierFor`), with golden vectors from the original (`rust/scripts/parity/group-shell-vectors.mts`); first used for a group's cover; the tier cache and verifying a signature are not ported"
+    "notes": "needed first by [#6](https://github.com/jonasbove/theta/issues/6) (the avatar object on `/me`) and [#8](https://github.com/jonasbove/theta/issues/8) (media URLs signed per viewer); [#7](https://github.com/jonasbove/theta/issues/7): `theta-server/src/media_url.rs` mints the signed media URL (`mediaUrlV1Variant`, the hour-rounded expiry) and asks an upload's tier (`publicTierFor`), with golden vectors from the original (`rust/scripts/parity/group-shell-vectors.mts`); first used for a group's cover; the tier cache and verifying a signature are not ported; [#6](https://github.com/jonasbove/theta/issues/6): the avatar object (`theta-server/src/avatar.rs`: an upload's three sizes, or the letter avatar's glyph and colour from the display name) and `displayName` (`users.rs`), held to the original by `tests/account_vectors.rs` over 60 names"
   },
   "rls:groups.groups_select": {
     "backend": "rust-wired",
@@ -2073,16 +2079,22 @@
   "http:cursor-pagination": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "[#5](https://github.com/jonasbove/theta/issues/5): `theta-server/src/paging.rs` (`Cursors`: the fingerprint, encode, decode, the `page` object; `limit_of`, `rows_to_fetch`, `keep_page`; `ok_page`); held to the original's `cursor.ts` in both directions in `tests/paging.rs`: vectors it computes (`rust/scripts/parity/cursor-vectors.mts`: fingerprints, cursors, refusals, blobs it never mints, `pageInfo`, under the dev ring and a rotated one), and cursors Rust mints handed to its `decodeCursor`; chaining, another group's and another collection's cursor at the route in `tests/group_rules.rs`. NOT done, by ADR 0005: the recording mints a cursor (`s52`, `s53`, and Rust mints the same one) but no recorded case PRESENTS one, and the original's own suite does not either, so the next re-record should add `rules?limit=2&cursor=…` cases (a chain, another group's cursor, a broken one); one route uses it so far; not ported, no ported collection needs them: `prevCursor` (always `null`), `packKey`/`unpackKey`, `sealKeyPart`/`openKeyPart` (the `cursor-enc` purpose)"
+    "notes": "[#5](https://github.com/jonasbove/theta/issues/5): `theta-server/src/paging.rs` (`Cursors`: the fingerprint, encode, decode, the `page` object; `limit_of`, `rows_to_fetch`, `keep_page`; `ok_page`); held to the original's `cursor.ts` in both directions in `tests/paging.rs`: vectors it computes (`rust/scripts/parity/cursor-vectors.mts`: fingerprints, cursors, refusals, blobs it never mints, `pageInfo`, under the dev ring and a rotated one), and cursors Rust mints handed to its `decodeCursor`; chaining, another group's and another collection's cursor at the route in `tests/group_rules.rs`. NOT done, by ADR 0005: the recording mints a cursor (`s52`, `s53`, and Rust mints the same one) and recorded cases PRESENT one since the re-record with [#6](https://github.com/jonasbove/theta/issues/6): the second and third page of the public group's rules, that cursor against another group and a broken one (`s60`-`s64`), all answered by Rust; one route uses it so far; not ported, no ported collection needs them: `prevCursor` (always `null`), `packKey`/`unpackKey`, `sealKeyPart`/`openKeyPart` (the `cursor-enc` purpose)"
   },
   "op:GET /me": {
-    "notes": "planned: [#6](https://github.com/jonasbove/theta/issues/6)"
+    "backend": "rust-replay-100%",
+    "gate": "done (verified by the front-door replay of the reads recording and cargo test responses_match_the_openapi_contract)",
+    "notes": "[#6](https://github.com/jonasbove/theta/issues/6): `theta-server/src/me.rs`; replay cases `a01`-`a12`, `a20`/`a21` (every persona's session by both carriers, the suspended, deleted and unactivated accounts and the two dead sessions among them), `a30`-`a36` (`?ifChanged=`), `r*-me-*`, recorded with the limiter and the session cache on; the route is `Freshness::Fresh`, so its session is never the cache's; `tests/account.rs` for the arms no persona has (verified by MitID, by Theta, a bot; experiments; a picture; no name; the welcome screen) and for `ifChanged` across a change; goes to the original by design: an undeclared query parameter, a document that quotes a signed media URL (its deadline needs the `media-url` signature verified), `THETA_POLL_FLOOR_ADAPTIVE`, a setting written in a way `platform.rs` does not read; known difference: `groupActivity` hashes a timestamp as text in the session's time zone, UTC on the Rust side and the database's default on the original's (equal where that is UTC)"
   },
   "op:GET /meta": {
-    "notes": "planned: [#6](https://github.com/jonasbove/theta/issues/6)"
+    "backend": "rust-replay-100%",
+    "gate": "done (verified by the front-door replay of the reads recording and cargo test responses_match_the_openapi_contract)",
+    "notes": "[#6](https://github.com/jonasbove/theta/issues/6): `theta-server/src/meta.rs` over `platform.rs`; replay cases `r*-meta-*`; `tests/account_vectors.rs` holds the document to the original's `platformMeta()` under ten environments (limits, a build date, push, the verification date on both sides of Danish midnight in winter and summer time); `build_info.json` is read from the original's directory by the checkout's path, so a deployment elsewhere must set `THETA_VERSION`, `THETA_BUILD_COMMIT` and `THETA_BUILD_DATE`"
   },
   "op:GET /sessions": {
-    "notes": "planned: [#6](https://github.com/jonasbove/theta/issues/6)"
+    "backend": "rust-wired",
+    "gate": "in progress",
+    "notes": "[#6](https://github.com/jonasbove/theta/issues/6): implemented and tested, not wired: the suite-over-HTTP gate needs a passing test file that asks it (`api-v1-auth` is `fails`); see the follow-up ticket. `theta-server/src/sessions.rs`, paged by `paging.rs`; negative tests in `tests/account.rs` call the handler: nobody else's session in a list, also not by the other person's cursor; revoked and expired sessions are not listed; a suspended or deleted account and every dead carrier is refused; paging without losing a row. The recorded cases (`a22`/`a23`, `a40`-`a52`, `r*-sessions-*`) are answered by the original and wait for the wiring; `api-v1-auth.test.ts` run alone over HTTP with the route wired passed all nine of its session-list tests. Known difference: the cursor's key is a timestamp as text in the session's time zone (see `GET /me`)"
   },
   "op:GET /groups/{ref}": {
     "backend": "rust-replay-100%",

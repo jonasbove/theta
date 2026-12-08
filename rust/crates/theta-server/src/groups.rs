@@ -34,7 +34,7 @@ pub enum GroupRef {
 }
 
 /// `Number.MAX_SAFE_INTEGER`: the largest id the original can address.
-const MAX_SAFE_INTEGER: i64 = 9_007_199_254_740_991;
+pub(crate) const MAX_SAFE_INTEGER: i64 = 9_007_199_254_740_991;
 
 /// `parseGroupRef`. `None` is a 404, never a 400: a malformed ref is a guess
 /// at an address and must not answer differently from a good-looking miss.
@@ -62,7 +62,7 @@ pub fn parse_group_ref(raw: &str) -> Option<GroupRef> {
 
 /// `String.prototype.trim`: Unicode White_Space plus U+FEFF, minus U+0085
 /// (which Rust counts as whitespace and JavaScript does not).
-fn js_trim(s: &str) -> &str {
+pub(crate) fn js_trim(s: &str) -> &str {
     s.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}')
 }
 
