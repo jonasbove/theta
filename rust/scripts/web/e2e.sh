@@ -14,7 +14,7 @@
 # Needs: the replay template (rust/scripts/replay/setup-template.sh) and
 # REPLAY_PGPORT; dioxus-cli 0.7.10 on PATH; next-app/node_modules with
 # Playwright's Chromium (PLAYWRIGHT_BROWSERS_PATH, default ~/.cache/ms-playwright).
-# WEB_PORT (default 4100) and the three after it are used.
+# WEB_PORT (default 4100), and the two ports two and three after it, are used.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; repo="$(cd "$here/../../.." && pwd)"
 which="${1:-all}"
@@ -25,7 +25,10 @@ logs="$(mktemp -d "${TMPDIR:-/tmp}/theta-web-e2e.XXXXXX")"
 groups=()
 cleanup() {
   for g in "${groups[@]}"; do kill -- "-$g" 2>/dev/null || true; done
-  rm -f "$repo/next-app/AGENTS.md" # `next dev` writes one; it is not ours
+  # `next dev` writes next-app/AGENTS.md; remove it only if it is untracked.
+  if [ -f "$repo/next-app/AGENTS.md" ] && ! git -C "$repo" ls-files --error-unmatch next-app/AGENTS.md >/dev/null 2>&1; then
+    rm -f "$repo/next-app/AGENTS.md"
+  fi
 }
 trap cleanup EXIT
 
@@ -47,20 +50,20 @@ run_specs() { # leg, origin
   local leg="$1" origin="$2"
   echo "== $leg ($origin)"
   (cd "$repo/next-app" \
-    && WEB_E2E_BASE_URL="$origin" npx playwright test -c e2e-fork/playwright.config.ts \
+    && WEB_E2E_BASE_URL="$origin" PLAYWRIGHT_JSON_OUTPUT_NAME="$logs/$leg.json" \
+       npx playwright test -c e2e-fork/playwright.config.ts \
          --reporter=list,json > "$logs/$leg.out" 2> "$logs/$leg.err") \
     || status=1
   grep -E "✓|✘" "$logs/$leg.out" | sed 's/^/  /' || true
   # The house rules' findings, reported (the json reporter's annotations).
   node -e '
-    const text = require("fs").readFileSync(process.argv[1], "utf8");
-    const json = JSON.parse(text.slice(text.indexOf("\n{") + 1));
+    const json = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
     const walk = (s) => [...(s.specs ?? []), ...(s.suites ?? []).flatMap(walk)];
     for (const spec of json.suites.flatMap(walk))
       for (const t of spec.tests)
         for (const a of t.annotations.filter((a) => a.type === "house-count"))
           console.log(`  house: ${spec.title}: ${a.description} finding(s)`);
-  ' "$logs/$leg.out" || true
+  ' "$logs/$leg.json" || true
   (cd "$repo/next-app" \
     && PORT_E2E_BASE_URL="$origin" PORT_E2E_EMAIL=mette@theta.test PORT_E2E_PASSWORD=theta-test-1234 \
        npx playwright test -c playwright.port.config.ts e2e-port/smoke.spec.ts \

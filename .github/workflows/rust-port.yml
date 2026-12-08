@@ -89,6 +89,11 @@ jobs:
         working-directory: backend
         run: pnpm install --frozen-lockfile
 
+      # Before the Rust tests too: theta-web's test reads next-app's messages
+      # with next-app's own TypeScript.
+      - name: Install the frontend workspace
+        run: pnpm install --frozen-lockfile
+
       - name: Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
@@ -173,8 +178,6 @@ jobs:
 
       # The contract gates last: they need a second install (the frontend
       # workspace) that nothing above does, and they do not exercise Rust.
-      - name: Install the frontend workspace
-        run: pnpm install --frozen-lockfile
 
       - name: Install oasdiff (pinned)
         run: |
@@ -356,16 +359,18 @@ jobs:
           fi
           dx --version
 
-      - name: theta-web, server
+      - name: theta-web, server (lint and tests)
         working-directory: rust
-        run: cargo clippy -p theta-web --features server --all-targets -- -D warnings
+        run: |
+          cargo clippy -p theta-web --features server --all-targets -- -D warnings
+          cargo test -p theta-web --features server
 
       - name: theta-web, wasm
         working-directory: rust
         run: cargo clippy -p theta-web --features web --target wasm32-unknown-unknown -- -D warnings
 
       - name: theta-web, the bundle (dx build)
-        run: rust/scripts/web/build.sh
+        run: echo "DIOXUS_PUBLIC_PATH=$(rust/scripts/web/build.sh)" >> "$GITHUB_ENV"
 
       - name: Build the replay template (Drizzle schema + committed snapshot)
         run: rust/scripts/replay/setup-template.sh

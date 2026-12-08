@@ -30,6 +30,7 @@ pub fn add(router: Router<Original>) -> Router<Original> {
         Err(why) => panic!("front door: the web bundle: {why}"),
     };
     let _ = PAGES.set(service);
+    original::SERVES_PAGES.store(true, std::sync::atomic::Ordering::Relaxed);
     let mut router = router;
     for page in theta_web::serve::PAGES {
         router = router.route(page, any(page_or_original));

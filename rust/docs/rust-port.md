@@ -109,8 +109,9 @@ ratchets CONVENTIONS.md describes, on the fork only). Upstream has no
   suite never see it. While rendering, a page asks `/api/v1` of the front
   door over loopback as the browser (its `Cookie` forwarded, its address in
   `X-Forwarded-For`); in the browser it asks its own origin. A write from a
-  page the front door served carries an `Origin` equal to its `Host`, and the
-  front door passes that `Host` on so the original's same-origin rule holds.
+  page the front door served carries an `Origin` equal to its `Host`, and a
+  front door that serves pages passes that `Host` on, so the original's
+  same-origin rule holds (one that does not leaves every request as it was).
 - **Frontend: a parallel client.** egui cannot replace Next.js page by page, so
   `rust/crates/theta-egui` (with `theta-types` and `theta-client`) is a second
   client of the same `/api/v1`. It builds for the desktop and for

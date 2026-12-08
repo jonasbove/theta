@@ -14,7 +14,7 @@ use dioxus::prelude::*;
 use theta_client::ApiError;
 use theta_client::types::{DocumentFolder, GroupHeading};
 
-use crate::locale::use_locale;
+use crate::locale::{Locale, use_locale};
 use crate::text::{documents_title, file_count, t};
 
 /// What the server said, in a form that travels with the page.
@@ -29,11 +29,13 @@ enum Shelf {
     Missing(String),
 }
 
-async fn read(slug: String) -> Shelf {
+async fn read(slug: String, locale: Locale) -> Shelf {
     let client = crate::api::client();
+    // The server's own sentence when it answered; next-app's "try again"
+    // when nothing came back that could be shown.
     let message = |err: ApiError| match err {
         ApiError::Api { message, .. } => message,
-        other => other.to_string(),
+        _ => t(locale, "auth.somethingWentWrong").to_owned(),
     };
     let group = match client.group_heading(&slug).await {
         Ok(group) => group,
@@ -48,7 +50,7 @@ async fn read(slug: String) -> Shelf {
 #[component]
 pub fn Documents(slug: String) -> Element {
     let locale = use_locale()?;
-    let shelf = use_server_future(move || read(slug.clone()))?;
+    let shelf = use_server_future(move || read(slug.clone(), locale))?;
     let shelf = shelf.read();
     let Some(shelf) = shelf.as_ref() else {
         return rsx! {};
@@ -58,7 +60,7 @@ pub fn Documents(slug: String) -> Element {
             return rsx! {
                 document::Title { "Theta" }
                 main { class: "group-page not-found",
-                    p { role: "alert", {sentence.clone()} }
+                    p { {sentence.clone()} }
                 }
             };
         }

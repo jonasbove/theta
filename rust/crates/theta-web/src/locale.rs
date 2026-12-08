@@ -18,12 +18,7 @@ pub fn from_cookie_header(header: Option<&str>, i18n_enabled: bool) -> Locale {
         .flat_map(|h| h.split(';'))
         .filter_map(|pair| pair.trim().split_once('='))
         .find(|(name, _)| *name == COOKIE)
-        .and_then(|(_, value)| match value {
-            "da" => Some(Locale::Da),
-            "en" => Some(Locale::En),
-            "kl" => Some(Locale::Kl),
-            _ => None,
-        })
+        .and_then(|(_, value)| Locale::from_code(value))
         .unwrap_or(Locale::Da)
 }
 
@@ -32,11 +27,10 @@ pub fn from_cookie_header(header: Option<&str>, i18n_enabled: bool) -> Locale {
 pub fn use_locale() -> Result<Locale, RenderError> {
     let code = use_server_future(|| async { server_locale().code().to_owned() })?;
     let code = code.read();
-    Ok(match code.as_deref() {
-        Some("en") => Locale::En,
-        Some("kl") => Locale::Kl,
-        _ => Locale::Da,
-    })
+    Ok(code
+        .as_deref()
+        .and_then(Locale::from_code)
+        .unwrap_or(Locale::Da))
 }
 
 fn server_locale() -> Locale {

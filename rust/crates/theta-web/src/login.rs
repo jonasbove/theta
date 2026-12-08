@@ -94,6 +94,8 @@ pub fn Login(redirect: String) -> Element {
                                 r#type: "button",
                                 aria_label: t(locale, "auth.showPassword"),
                                 aria_pressed: if shown() { "true" } else { "false" },
+                                // The field keeps the focus (and the caret).
+                                onmousedown: move |event: MouseEvent| event.prevent_default(),
                                 onclick: move |_| shown.toggle(),
                                 svg {
                                     width: "20",

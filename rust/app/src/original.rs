@@ -266,6 +266,12 @@ async fn journal_http(
     }
 }
 
+/// Whether this front door serves web pages (`web::add` turns it on): only
+/// then can a same-origin write come from a page it served, and only then is
+/// the browser's `Host` passed on (see [`same_origin_host`]). Off, every
+/// request reaches the original exactly as before.
+pub static SERVES_PAGES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 /// The browser's `Host`, when the request is a SAME-ORIGIN one from a page
 /// this front door served: its `Origin` names the host it was sent to. The
 /// original refuses a cookie-authenticated write whose `Origin` is neither
@@ -336,7 +342,11 @@ pub async fn proxy(State(original): State<Original>, req: Request) -> Response {
             request = request.header(name, value);
         }
     }
-    if let Some(host) = same_origin_host(&parts.headers) {
+    if let Some(host) = SERVES_PAGES
+        .load(std::sync::atomic::Ordering::Relaxed)
+        .then(|| same_origin_host(&parts.headers))
+        .flatten()
+    {
         request = request.header(header::HOST, host);
     }
     match request.send().await {
@@ -614,7 +624,9 @@ mod same_origin_tests {
     fn only_a_same_origin_request_keeps_its_host() {
         let same = headers("127.0.0.1:4100", Some("http://127.0.0.1:4100"));
         assert_eq!(same_origin_host(&same).unwrap(), "127.0.0.1:4100");
-        assert!(same_origin_host(&headers("127.0.0.1:4100", Some("http://localhost:3000"))).is_none());
+        assert!(
+            same_origin_host(&headers("127.0.0.1:4100", Some("http://localhost:3000"))).is_none()
+        );
         assert!(same_origin_host(&headers("127.0.0.1:4100", None)).is_none());
         assert!(same_origin_host(&headers("127.0.0.1:4100", Some("null"))).is_none());
     }

@@ -72,6 +72,16 @@ pub enum Locale {
 }
 
 impl Locale {
+    /// The locale a code names (`theta_locale`'s values), if any.
+    pub fn from_code(code: &str) -> Option<Self> {
+        match code {
+            "da" => Some(Self::Da),
+            "en" => Some(Self::En),
+            "kl" => Some(Self::Kl),
+            _ => None,
+        }
+    }
+
     pub fn code(self) -> &'static str {
         match self {
             Self::Da => "da",
@@ -111,8 +121,6 @@ impl Client {
         }
     }
 
-    /// Called (from any thread) when a response lands, so an immediate-mode UI
-    /// can repaint instead of waiting for the next input event.
     /// Name another client in `X-Theta-Client` (the web pages are
     /// `theta-web/…`).
     pub fn with_client_id(mut self, client_id: &'static str) -> Self {
@@ -126,6 +134,8 @@ impl Client {
         self
     }
 
+    /// Called (from any thread) when a response lands, so an immediate-mode UI
+    /// can repaint instead of waiting for the next input event.
     pub fn with_wake(mut self, wake: impl Fn() + Send + Sync + 'static) -> Self {
         self.wake = Some(Arc::new(wake));
         self
