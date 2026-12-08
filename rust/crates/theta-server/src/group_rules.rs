@@ -60,7 +60,10 @@ pub struct GroupRuleCapabilities {
 }
 
 /// `Date.prototype.toISOString`: UTC, milliseconds (cut, not rounded), `Z`.
-fn iso_millis<S: Serializer>(at: &DateTime<Utc>, serializer: S) -> Result<S::Ok, S::Error> {
+pub(crate) fn iso_millis<S: Serializer>(
+    at: &DateTime<Utc>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
     serializer.collect_str(&at.format("%Y-%m-%dT%H:%M:%S%.3fZ"))
 }
 

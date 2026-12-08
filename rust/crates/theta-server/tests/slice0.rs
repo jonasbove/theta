@@ -1306,6 +1306,86 @@ async fn contract_cases(w: &World, operation: &str) -> Vec<ContractCase> {
             }
             cases
         }
+        "GET /groups/{ref}/documents" => {
+            // The CONTENT rule, as for the folders. One public file is given
+            // an uploader first, so a row with a `UserSummary` is validated
+            // too (the snapshot's files have none).
+            let ole: i64 =
+                sqlx::query_scalar("select id from users where email = 'ole@theta.test'")
+                    .fetch_one(&w.admin)
+                    .await
+                    .unwrap();
+            sqlx::query(
+                "update documents set uploaded_by_id = $1 where id = (
+                   select d.id from documents d join groups g on g.id = d.group_id
+                    where g.name = 'Haveklubben Østerbro' order by d.id limit 1)",
+            )
+            .bind(ole)
+            .execute(&w.admin)
+            .await
+            .unwrap();
+            let mut cases = Vec::new();
+            for (group, readers) in [
+                (
+                    "Haveklubben Østerbro",
+                    &["anonymous", "mette", "ole", "stig"][..],
+                ),
+                ("Digitale frivillige", &["mette"]),
+                ("Planlægning af sommerfesten", &["mette"]),
+            ] {
+                let id = w.group(group).await.to_string();
+                for (who, headers) in [
+                    ("anonymous", HeaderMap::new()),
+                    ("mette", cookie("mette")),
+                    ("ole", cookie("ole")),
+                    ("stig", cookie("stig")),
+                ] {
+                    cases.push(ContractCase {
+                        label: format!("{group} as {who}"),
+                        headers,
+                        path: vec![("ref", id.clone())],
+                        expect: if readers.contains(&who) { 200 } else { 404 },
+                    });
+                }
+            }
+            cases
+        }
+        "GET /documents/{id}" => {
+            // VIEWER-SCOPED: nothing to deny by rule, but a document of a
+            // group the viewer may not read is the 404 a missing one is.
+            let mut cases = Vec::new();
+            for (group, readers) in [
+                (
+                    "Haveklubben Østerbro",
+                    &["anonymous", "mette", "ole", "stig"][..],
+                ),
+                ("Digitale frivillige", &["mette"]),
+                ("Planlægning af sommerfesten", &["mette"]),
+            ] {
+                let doc: i64 = sqlx::query_scalar(
+                    "select d.id from documents d join groups g on g.id = d.group_id
+                      where g.name = $1 order by d.id limit 1",
+                )
+                .bind(group)
+                .fetch_one(&w.admin)
+                .await
+                .unwrap();
+                for (who, headers) in [
+                    ("anonymous", HeaderMap::new()),
+                    ("mette", cookie("mette")),
+                    ("ole", cookie("ole")),
+                    ("stig", cookie("stig")),
+                ] {
+                    cases.push(ContractCase {
+                        label: format!("a file of {group} as {who}"),
+                        headers,
+                        path: vec![("id", doc.to_string())],
+                        expect: if readers.contains(&who) { 200 } else { 404 },
+                    });
+                }
+            }
+            cases
+        }
         _ => Vec::new(),
     }
 }

@@ -1,0 +1,16 @@
+[request]
+method = "GET"
+path = "/api/v1/documents/327364329890921"
+
+[request.headers]
+Cookie = "_t=k1.DoeWQFCu5EGSPzELz9hazqHCTPBSSBvze20qBSMbbIo"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"
+x-ratelimit-limit = "100000"
+x-ratelimit-remaining = "99879"
+x-ratelimit-reset = "[..]"

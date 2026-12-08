@@ -1,0 +1,1 @@
+{"error":{"code":"badRequest","message":"Ugyldig forespørgsel.","fields":[{"path":"folderId","code":"validationFailed","message":"folderId skal være et id eller tomt."}],"retryAfter":null},"meta":{[..]}}

@@ -46,23 +46,31 @@ pub fn parse_group_ref(raw: &str) -> Option<GroupRef> {
         return None;
     }
     if r.bytes().all(|b| b.is_ascii_digit()) {
-        // More than 16 significant digits cannot be a safe integer.
-        let digits = r.trim_start_matches('0');
-        if digits.is_empty() || digits.len() > 16 {
-            return None;
-        }
-        return digits
-            .parse::<i64>()
-            .ok()
-            .filter(|id| *id <= MAX_SAFE_INTEGER)
-            .map(GroupRef::Id);
+        return safe_id(r).map(GroupRef::Id);
     }
     Some(GroupRef::Slug(r.to_owned()))
 }
 
+/// `Number(digits)` for a string of ASCII digits, when it is a safe integer
+/// above zero (`Number.isSafeInteger(n) && n > 0`): leading zeros are
+/// nothing, and more than 16 significant digits is no safe integer.
+pub(crate) fn safe_id(digits: &str) -> Option<i64> {
+    if !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let significant = digits.trim_start_matches('0');
+    if significant.is_empty() || significant.len() > 16 {
+        return None;
+    }
+    significant
+        .parse::<i64>()
+        .ok()
+        .filter(|id| *id <= MAX_SAFE_INTEGER)
+}
+
 /// `String.prototype.trim`: Unicode White_Space plus U+FEFF, minus U+0085
 /// (which Rust counts as whitespace and JavaScript does not).
-fn js_trim(s: &str) -> &str {
+pub(crate) fn js_trim(s: &str) -> &str {
     s.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}')
 }
 
@@ -387,6 +395,14 @@ async fn load_access(tx: &mut ViewerTx, group: &GroupRef) -> Result<Option<Group
         }
     };
     Ok(row)
+}
+
+/// `loadGroupAccess`: the access row of the group with this id, in the
+/// caller's transaction, if it passes the page rule. For a route whose group
+/// comes from a row rather than from a `{ref}` (`GET /documents/{id}`): no
+/// ref to parse and no legacy-id shim.
+pub async fn access_by_id(tx: &mut ViewerTx, group_id: i64) -> Result<Option<GroupAccess>, Error> {
+    load_access(tx, &GroupRef::Id(group_id)).await
 }
 
 /// `LEGACY_ID_LIMIT` (`backend/src/lib/legacy-id.ts`): an id below it is one
