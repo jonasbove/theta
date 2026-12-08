@@ -93,6 +93,7 @@ pub fn router() -> Router<Original> {
         .route("/api/v1/me", any(route_5))
         .route("/api/v1/meta", any(route_6))
         .route("/api/v1/places/areas/{token}/shape", any(route_4))
+        .route("/api/v1/sessions", any(route_7))
         .fallback(original::proxy)
 }
 
@@ -163,4 +164,11 @@ async fn route_6(State(original): State<Original>, req: Request) -> Response {
         return original::proxy(State(original), req).await;
     }
     theta_server::handle("/api/v1/meta", HashMap::new(), req).await
+}
+
+async fn route_7(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("THETA_SERVER") {
+        return original::proxy(State(original), req).await;
+    }
+    theta_server::handle("/api/v1/sessions", HashMap::new(), req).await
 }
