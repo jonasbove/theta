@@ -1,0 +1,16 @@
+# Wired routes whose evidence is their own recorded cases, not the suite over
+# HTTP (rust/docs/adr/0007, "Amendment"). The suite gate requires every wired
+# route to be answered by Rust in a passing `http` file, except the routes
+# listed here. Each row is checked by `suite.mjs check`, so the list cannot
+# say more than is true:
+#   · the route is wired (rust/app/rust-anything.json);
+#   · every case pattern matches at least one recorded case of the READS
+#     recording, every matched case asks that route, and none of them is a
+#     fallback in the committed rust/app-cases/replay-routes.md (Rust answered
+#     each one in the front-door replay);
+#   · and, when the suite runs, no request on the route was answered by Rust:
+#     once an `http` file asks it, the suite proves it and the row goes.
+#
+#   route (as in rust/app/rust-anything.json)<TAB>case patterns (comma-separated, `*` a wildcard)<TAB>why no `http` file asks it
+#
+/api/v1/sessions	a22-sessions-as-*,a23-sessions-as-*,a40-sessions-*,a41-sessions-*,a42-sessions-*,a43-sessions-*,a44-sessions-*,a45-sessions-*,a46-sessions-*,a50-sessions-*,a51-sessions-*,a52-sessions-*,a6?-sessions-*	the only test file that sends GET /sessions is test/api-v1-auth.test.ts, which is `fails` over HTTP for test-process seams (the mail outbox, spies, resetConfig) and #87; run alone over HTTP its nine session-list tests pass against Rust (#6, #96)

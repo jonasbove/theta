@@ -27,7 +27,10 @@
 # ../replay/env.sh), handed to the suite under the names it reads (TEST_PG_*).
 #
 # Exits non-zero when a test fails, a selected file did not run, or no request
-# on a wired route was answered by Rust. With
+# on a wired route was answered by Rust. The one exception is a route listed in
+# recorded-routes.tsv: it is proven by its own recorded cases (ADR 0007,
+# "Amendment"), and suite.mjs checks the list against the recording and the
+# committed replay report. With
 # RUST_ANYTHING_UNIT_THETA_SERVER=original the same run goes to the original
 # alone: the control, when a failure might be the harness rather than Rust.
 set -euo pipefail

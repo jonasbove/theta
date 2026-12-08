@@ -14,7 +14,7 @@
 //       requests the tests sent, the requests the front door passed to the
 //       original) and prints the result. Exits non-zero when a file failed,
 //       a selected file did not run, or a wired route was never answered by
-//       Rust.
+//       Rust, unless recorded-routes.tsv lists it (see `recordedRoutes`).
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,6 +87,67 @@ function check() {
     }
   }
   if (problems.length) fail(`files.tsv and backend/test disagree:\n  ${problems.join("\n  ")}`);
+  return rows;
+}
+
+/**
+ * recorded-routes.tsv: the wired routes whose evidence is their own recorded
+ * cases (ADR 0007, "Amendment"), checked here against the recording and the
+ * committed front-door replay report, so a row cannot claim more than is
+ * true. Returns the checked rows; any problem fails the run.
+ */
+function recordedRoutes() {
+  const rows = [];
+  const problems = [];
+  const text = readFileSync(join(here, "recorded-routes.tsv"), "utf8").split("\n");
+  text.forEach((line, i) => {
+    if (!line.trim() || line.startsWith("#")) return;
+    const [route, patterns = "", why = ""] = line.split("\t");
+    if (!route || !patterns.trim() || !why.trim()) {
+      problems.push(`recorded-routes.tsv line ${i + 1} is not "route<TAB>case patterns<TAB>why": ${line}`);
+      return;
+    }
+    rows.push({ route, patterns: patterns.split(",").map((p) => p.trim()).filter(Boolean), why });
+  });
+  const wired = wiredRoutes();
+  const cases = JSON.parse(readFileSync(join(repo, "rust/app-cases/rust-anything.json"), "utf8")).recorded;
+  const report = readFileSync(join(repo, "rust/app-cases/replay-routes.md"), "utf8");
+  // The report lists every case that fell back on a wired path as
+  // "- `<case>` (`<METHOD> <path>`)".
+  const fellBack = new Set([...report.matchAll(/^- `([^`]+)` \(`/gm)].map((m) => m[1]));
+  for (const row of rows) {
+    const route = wired.find((r) => r.template === row.route);
+    if (!route) {
+      problems.push(`recorded-routes.tsv: ${row.route} is not wired: remove its row`);
+      continue;
+    }
+    // The wired table of the report: "| `GET <route>` | cases | by Rust | fell back |".
+    const tableRow = report.match(new RegExp(`^\\| \`[A-Z]+ ${row.route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\` \\| \\d+ \\| (\\d+) \\|`, "m"));
+    if (!tableRow || Number(tableRow[1]) === 0) {
+      problems.push(`recorded-routes.tsv: replay-routes.md has no case of ${row.route} answered by Rust`);
+    }
+    if (rows.filter((other) => other.route === row.route).length > 1) {
+      problems.push(`recorded-routes.tsv: ${row.route} has two rows`);
+    }
+    for (const pattern of row.patterns) {
+      const re = new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`);
+      const matched = cases.filter((name) => re.test(name));
+      if (!matched.length) problems.push(`recorded-routes.tsv: ${row.route}: ${pattern} matches no recorded case`);
+      for (const name of matched) {
+        const toml = readFileSync(join(repo, "rust/app-cases/http", `${name}.toml`), "utf8");
+        const path = (toml.match(/^path = "([^"]*)"/m) ?? [])[1]?.split("?")[0] ?? "";
+        if (!route.matches.test(path)) {
+          problems.push(`recorded-routes.tsv: ${row.route}: case ${name} asks ${path}, not this route`);
+        }
+        if (fellBack.has(name)) {
+          problems.push(
+            `recorded-routes.tsv: ${row.route}: case ${name} fell back to the original in replay-routes.md: it is no evidence for Rust`,
+          );
+        }
+      }
+    }
+  }
+  if (problems.length) fail(problems.join("\n  "));
   return rows;
 }
 
@@ -232,7 +293,18 @@ function report(mode, dir) {
   if (switchedOff) {
     console.log("A RUST_ANYTHING_UNIT_* switch is set to `original`: this run did not test Rust (a control run).");
   } else {
-    for (const route of routes.filter((r) => r.rust === 0)) {
+    const recorded = new Set(recordedRoutes().map((row) => row.route));
+    for (const route of routes.filter((r) => recorded.has(r.template))) {
+      if (route.rust > 0) {
+        problems.push(
+          `${route.template} is in recorded-routes.tsv but the suite now has Rust answering it: ` +
+            `an http file asks it, so remove its row`,
+        );
+      } else {
+        console.log(`  ${route.template}: proven by its recorded cases (recorded-routes.tsv), not by this run`);
+      }
+    }
+    for (const route of routes.filter((r) => r.rust === 0 && !recorded.has(r.template))) {
       problems.push(
         `no request of this run was answered by Rust on ${route.template}: the gate proves nothing about it ` +
           `(does a selected file ask for it? does every request fall back?)`,
@@ -245,6 +317,7 @@ function report(mode, dir) {
 const [command, mode, dir] = process.argv.slice(2);
 if (command === "check") {
   const rows = check();
+  const recorded = recordedRoutes();
   const count = (status) => rows.filter((row) => row.status === status).length;
   console.log(
     `files.tsv: ${rows.length} test files; ${count("http")} http, ${count("fails")} fails, ${count("cannot")} cannot, ${count("in-process")} in-process`,

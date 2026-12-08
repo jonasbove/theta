@@ -103,9 +103,9 @@
     "notes": "[#6](https://github.com/jonasbove/theta/issues/6): the guard lets everybody in and the handler shapes the answer by viewer; `GET /me` is the first route (nobody gets `data: null`, proven by replay and `tests/account.rs`); every other viewerScoped route is still the original's"
   },
   "vis:route:authenticated": {
-    "backend": "rust-wired",
-    "gate": "in progress",
-    "notes": "[#6](https://github.com/jonasbove/theta/issues/6): no session is 401 `unauthenticated` with `WWW-Authenticate: Bearer`, in the request's language, before anything about the request is read; implemented for `GET /sessions` and tested in `tests/account.rs`, but that route is not wired yet (see its row), so no authenticated route is answered by Rust"
+    "backend": "rust-replay-100%",
+    "gate": "done (verified by the front-door replay of the reads recording on GET /sessions, cases in rust/scripts/suite/recorded-routes.tsv)",
+    "notes": "[#6](https://github.com/jonasbove/theta/issues/6), [#96](https://github.com/jonasbove/theta/issues/96): no session is 401 `unauthenticated` with `WWW-Authenticate: Bearer`, in the request's language, before anything about the request is read (a bad cursor included); the first such route answered by Rust is `GET /sessions`: replay cases `a50`-`a52`, `a44`, `a6b` and every dead carrier in `a22`/`a23`/`a66`-`a69`, and `tests/account.rs`"
   },
   "http:if-changed-polling": {
     "backend": "rust-wired",
@@ -2100,9 +2100,9 @@
     "notes": "[#6](https://github.com/jonasbove/theta/issues/6): `theta-server/src/meta.rs` over `platform.rs`; replay cases `r*-meta-*`; `tests/account_vectors.rs` holds the document to the original's `platformMeta()` under ten environments (limits, a build date, push, the verification date on both sides of Danish midnight in winter and summer time); `build_info.json` is read from the original's directory by the checkout's path, so a deployment elsewhere must set `THETA_VERSION`, `THETA_BUILD_COMMIT` and `THETA_BUILD_DATE`"
   },
   "op:GET /sessions": {
-    "backend": "rust-wired",
-    "gate": "in progress",
-    "notes": "[#6](https://github.com/jonasbove/theta/issues/6): implemented and tested, not wired: the suite-over-HTTP gate needs a passing test file that asks it (`api-v1-auth` is `fails`); [#96](https://github.com/jonasbove/theta/issues/96) wires it. `theta-server/src/sessions.rs`, paged by `paging.rs`; negative tests in `tests/account.rs` call the handler: nobody else's session in a list, also not by the other person's cursor; revoked and expired sessions are not listed; a suspended or deleted account and every dead carrier is refused; paging without losing a row. The recorded cases (`a22`/`a23`, `a40`-`a52`, `r*-sessions-*`) are answered by the original and wait for the wiring; `api-v1-auth.test.ts` run alone over HTTP with the route wired passed all nine of its session-list tests. Known difference: the cursor's key is a timestamp as text in the session's time zone (see `GET /me`)"
+    "backend": "rust-replay-100%",
+    "gate": "done (verified by the front-door replay of the reads recording, its own recorded cases per rust/scripts/suite/recorded-routes.tsv, and cargo test responses_match_the_openapi_contract)",
+    "notes": "[#6](https://github.com/jonasbove/theta/issues/6), [#96](https://github.com/jonasbove/theta/issues/96): `theta-server/src/sessions.rs`, paged by `paging.rs`. Proven by its OWN recorded cases, not by the suite over HTTP (ADR 0007, amendment): no `http` test file asks it (`api-v1-auth.test.ts` is `fails`; run alone over HTTP, its nine session-list tests pass against Rust). The cases: `a22`/`a23` (every persona's session by both carriers: members, strangers, platform staff, the revoked, expired, suspended and deleted ones), `a40`-`a52` (a page of one, unusable cursors, limits, the 401 in en and kl), `a60`-`a6b` (the pages after the first by cursors the original mints: member, stranger, platform admin, both carriers; after the last row; her cursor in his hands; a revoked, an expired and a deleted account's session with a cursor; the rules list's cursor), `r*-sessions-*`; `a47`-`a49` (a limit and a query the schema refuses) go to the original by design and are not in the list. `tests/account.rs` calls the handler: nobody else's session in a list, also not by the other person's cursor; revoked and expired sessions are not listed; paging walks 6 sessions without losing a row. Known difference: the cursor's key is a timestamp as text in the session's time zone (see `GET /me`)"
   },
   "op:GET /groups/{ref}": {
     "backend": "rust-replay-100%",

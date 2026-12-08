@@ -15,7 +15,8 @@
         "/api/v1/groups/{ref}",
         "/api/v1/places/areas/{token}/shape",
         "/api/v1/me",
-        "/api/v1/meta"
+        "/api/v1/meta",
+        "/api/v1/sessions"
       ],
       "switch": "RUST_ANYTHING_UNIT_THETA_SERVER"
     }

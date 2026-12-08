@@ -20,3 +20,23 @@ A front door is started per `buildServer()` call, not per run, and that is the c
 - `backend/test/fork-over-http/` is inside upstream's `tsc` project (`test/**/*.ts`), so upstream's typecheck compiles it also with the variable unset. It has to type-check; it changes nothing that runs.
 - A slice is not done until the files that ask for its routes pass over HTTP with Rust answering; this is in every ticket's acceptance criteria and in CI.
 - Upstream's Backend CI runs on the fork's pull requests with the variable unset and must stay green: it is the proof that the default path is unchanged.
+
+## Amendment (2026-12-08): a route proven by its own recorded cases
+
+The owner decided this on [#96](https://github.com/jonasbove/theta/issues/96). Normally a wired route needs a passing `http` test file that asks it. A route no such file asks may instead be proven by recorded cases made for it in `gen-inputs.mjs`, and replayed against Rust like every other case. The first is `GET /sessions`. The only file that asks it, `test/api-v1-auth.test.ts`, is `fails` over HTTP because of test-process seams.
+
+Without this, such a route would stay unwired until upstream's file changed. Its recorded cases still compare whole responses and are written for the arms that matter: who asks, each dead carrier, and the pages after the first. The other options considered were running a file's passing tests per test, which is rejected above, and leaving the route unwired.
+
+The exception is a committed, checked list, `rust/scripts/suite/recorded-routes.tsv`. Each row gives the route, the patterns of the cases that prove it, and why no `http` file asks it.
+
+`suite.mjs check` and the gate's report fail when any of the following holds:
+- a listed route is not wired;
+- a pattern matches no recorded case;
+- a matched case asks another route;
+- a matched case fell back to the original in the committed `replay-routes.md`;
+- the report shows no case of the route answered by Rust;
+- the suite over HTTP has Rust answering the route.
+
+The last one means an `http` file now asks the route, so its row must go.
+
+Every route that is not listed is held to the gate exactly as before. A row is a decision to review, and the replay gate (which CI diff-checks) stays the proof.

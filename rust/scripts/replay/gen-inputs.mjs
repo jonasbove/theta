@@ -311,11 +311,12 @@ add("s53-rules-first-page-of-two-member", "GET", `/api/v1/groups/${ids.slugs.pub
 // canary and the 200s of s60 and s61 are what hold it.
 const cursorKey = Buffer.from(hkdfSync("sha256", Buffer.from("dev-insecure-master-key-00000000"), Buffer.alloc(0), "theta:cursor:v1", 32));
 const cursorMac = (text) => createHmac("sha256", cursorKey).update(text).digest("base64url");
-const rulesCursor = (groupId, rule) => {
-  const fingerprint = cursorMac(["groupRules", groupId].join("\u0000")).slice(0, 12);
-  const body = Buffer.from(JSON.stringify({ f: fingerprint, u: true, k: String(rule.position), i: Number(rule.id) })).toString("base64url");
+const cursorOf = (fingerprintParts, key, id) => {
+  const fingerprint = cursorMac(fingerprintParts.join("\u0000")).slice(0, 12);
+  const body = Buffer.from(JSON.stringify({ f: fingerprint, u: true, k: key, i: Number(id) })).toString("base64url");
   return `${body}.${cursorMac(body).slice(0, 22)}`;
 };
+const rulesCursor = (groupId, rule) => cursorOf(["groupRules", groupId], String(rule.position), rule.id);
 const publicRules = sql(`select position, id from group_rules where group_id = ${g.public} order by position, id`)
   .split("\n").map((row) => { const [position, id] = row.split("|"); return { position, id }; });
 if (publicRules.length < 5) throw new Error("gen-inputs: the public group needs five rules for three pages of two");
@@ -331,6 +332,37 @@ add("s54-document-private-staff-outside", "GET", `/api/v1/documents/${resources.
 add("s55-document-secret-staff-outside", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("stig"));
 add("s56-document-secret-suspended-member", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("susanne"));
 add("s57-document-secret-banned", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("bent"));
+
+/* a6x: the session list's own evidence (#96) -------------------------------- */
+// GET /sessions is proven by these and the a22/a23/a4x/a5x cases, not by the
+// suite over HTTP (rust/scripts/suite/recorded-routes.tsv, ADR 0007): no
+// `http` test file asks it. Every persona holds one session, so the pages
+// after the first are asked with cursors the original mints for a position
+// (same recipe as the rules list's above): one far in the future, after
+// which the whole list follows, and one AT a session, after which nothing of
+// that person's is left. The cursor names a position, not a person: mette's
+// in ole's hands pages ole's own list.
+const sessionKey = (persona) => {
+  const [key, id] = sql(`select s.created_at::text, s.id from sessions s join users u on u.id = s.user_id
+    where u.email = '${persona}@theta.test' order by s.created_at desc, s.id desc limit 1`).split("|");
+  return { key, id };
+};
+const sessionsAfter = (key, id) => `/api/v1/sessions?cursor=${cursorOf(["sessions"], key, id)}`;
+const farFuture = sessionsAfter("2099-12-31 00:00:00+00", "999999999999999");
+const atMette = sessionKey("mette");
+const afterMette = sessionsAfter(atMette.key, atMette.id);
+add("a60-sessions-second-page-member", "GET", farFuture, auth("mette"));
+add("a61-sessions-second-page-member-bearer", "GET", `${farFuture}&limit=1`, auth("mette-bearer"));
+add("a62-sessions-second-page-stranger", "GET", farFuture, auth("pernille"));
+add("a63-sessions-second-page-platform-admin-bearer", "GET", farFuture, auth("karin-bearer"));
+add("a64-sessions-after-the-last-row", "GET", afterMette, auth("mette"));
+add("a65-sessions-her-cursor-in-his-hands", "GET", afterMette, auth("ole"));
+add("a66-sessions-second-page-revoked-session", "GET", farFuture, auth("jens-revoked"));
+add("a67-sessions-second-page-expired-session-bearer", "GET", farFuture, auth("soeren-expired-bearer"));
+add("a68-sessions-second-page-deleted-account", "GET", farFuture, auth("dorte"));
+add("a69-sessions-second-page-deleted-account-bearer", "GET", farFuture, auth("dorte-bearer"));
+add("a6a-sessions-cursor-of-the-rules-list", "GET", `/api/v1/sessions?cursor=${rulesCursor(g.public, publicRules[1])}`, auth("mette"));
+add("a6b-sessions-second-page-anonymous", "GET", farFuture, {});
 
 /* t: a place's outline (#26) -------------------------------------------------
  * `/places/` is skipped above for the address search, which calls a third

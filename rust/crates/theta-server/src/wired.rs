@@ -36,7 +36,9 @@ use axum::response::Response;
 use crate::openapi::{Document, Operation, Param};
 use crate::request::{self, Caller, Incoming};
 use crate::session::Freshness;
-use crate::{AppState, Error, discovery, documents, group_rules, groups, me, meta, places};
+use crate::{
+    AppState, Error, discovery, documents, group_rules, groups, me, meta, places, sessions,
+};
 use std::net::IpAddr;
 
 /// One wired route, as its author writes it.
@@ -127,6 +129,19 @@ pub static WIRED: &[Wired] = &[
         path: "/meta",
         freshness: Freshness::MayBeCached,
         handler: |state, _call, caller| Box::pin(meta::get_meta(state, caller)),
+    },
+    Wired {
+        method: Method::GET,
+        path: "/sessions",
+        freshness: Freshness::MayBeCached,
+        handler: |state, call, caller| {
+            Box::pin(sessions::get_sessions(
+                state,
+                caller,
+                call.query("cursor"),
+                call.query("limit"),
+            ))
+        },
     },
 ];
 

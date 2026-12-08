@@ -1364,6 +1364,24 @@ async fn contract_cases(w: &World, operation: &str) -> Vec<ContractCase> {
             expect: 200,
         })
         .collect(),
+        // #96: the viewer's own sessions; the anonymous viewer is refused.
+        "GET /sessions" => [
+            ("anonymous", HeaderMap::new(), 401),
+            ("mette", cookie("mette"), 200),
+            (
+                "karin, by bearer",
+                headers(&[("authorization", format!("Bearer {}", token("karin")))]),
+                200,
+            ),
+        ]
+        .into_iter()
+        .map(|(who, headers, expect)| ContractCase {
+            label: format!("as {who}"),
+            headers,
+            path: Vec::new(),
+            expect,
+        })
+        .collect(),
         _ => Vec::new(),
     }
 }
