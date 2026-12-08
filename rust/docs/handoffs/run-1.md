@@ -60,6 +60,8 @@ server start. Do not run two replays, or a replay and a recording, at once.
   frozen into the writes recording and CI went red at the top of the hour.
   The writes are now recorded with `--normalize timestamps`. The reads keep
   exact dates on purpose; if the canary fails on a date, that is why.
+  (Run 3, #100: what the reads count back from TODAY is now normalized or
+  asked for a fixed window; see the calendar note in `record.sh`.)
 - Values that vary between runs can coincide in the recorder's two runs and
   get frozen into a case. The normalizers in `record.sh` cover the ones found
   (request id, signed media URL, `lastSeenAt`); a new flaky case in the canary

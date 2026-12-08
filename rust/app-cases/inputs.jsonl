@@ -315,10 +315,10 @@
 {"name":"r025-email-preferences-token-karin","method":"GET","path":"/api/v1/email-preferences/replay-not-a-token","headers":{"Cookie":"_t=k1.kmHspOWN3eAu73udfW4Ql4ePjgH6JskoOVoCuUNfLq8"}}
 {"name":"r025-email-preferences-token-mette","method":"GET","path":"/api/v1/email-preferences/replay-not-a-token","headers":{"Cookie":"_t=k1.v6HTl2Tc1MDGFvrcWCcFbVY4yMe4CzHruRVRQdjeEu0"}}
 {"name":"r025-email-preferences-token-ole","method":"GET","path":"/api/v1/email-preferences/replay-not-a-token","headers":{"Cookie":"_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"}}
-{"name":"r026-events-anon","method":"GET","path":"/api/v1/events"}
-{"name":"r026-events-karin","method":"GET","path":"/api/v1/events","headers":{"Cookie":"_t=k1.kmHspOWN3eAu73udfW4Ql4ePjgH6JskoOVoCuUNfLq8"}}
-{"name":"r026-events-mette","method":"GET","path":"/api/v1/events","headers":{"Cookie":"_t=k1.v6HTl2Tc1MDGFvrcWCcFbVY4yMe4CzHruRVRQdjeEu0"}}
-{"name":"r026-events-ole","method":"GET","path":"/api/v1/events","headers":{"Cookie":"_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"}}
+{"name":"r026-events-anon","method":"GET","path":"/api/v1/events?from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z"}
+{"name":"r026-events-karin","method":"GET","path":"/api/v1/events?from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z","headers":{"Cookie":"_t=k1.kmHspOWN3eAu73udfW4Ql4ePjgH6JskoOVoCuUNfLq8"}}
+{"name":"r026-events-mette","method":"GET","path":"/api/v1/events?from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z","headers":{"Cookie":"_t=k1.v6HTl2Tc1MDGFvrcWCcFbVY4yMe4CzHruRVRQdjeEu0"}}
+{"name":"r026-events-ole","method":"GET","path":"/api/v1/events?from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z","headers":{"Cookie":"_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"}}
 {"name":"r027-events-id-1-anon","method":"GET","path":"/api/v1/events/375738314064962"}
 {"name":"r027-events-id-1-karin","method":"GET","path":"/api/v1/events/375738314064962","headers":{"Cookie":"_t=k1.kmHspOWN3eAu73udfW4Ql4ePjgH6JskoOVoCuUNfLq8"}}
 {"name":"r027-events-id-1-mette","method":"GET","path":"/api/v1/events/375738314064962","headers":{"Cookie":"_t=k1.v6HTl2Tc1MDGFvrcWCcFbVY4yMe4CzHruRVRQdjeEu0"}}

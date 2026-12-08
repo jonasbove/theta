@@ -1,6 +1,6 @@
 [request]
 method = "GET"
-path = "/api/v1/events"
+path = "/api/v1/events?from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z"
 
 [response]
 status = 200

@@ -91,6 +91,11 @@ const placeholders = {
 const requiredQuery = {
   "/search": "q=have", "/admin/users/lookup": "q=mette", "/groups/{ref}/audience-preview": "audience=open",
   "/conversations/search": "q=hej", "/conversations/with": `userIds=${ids.users.ole}`,
+  // Without `from`/`to` the list is "starts after now()" (`listEvents`), so
+  // the seeded events left it as the calendar moved on (#100). A fixed window
+  // around the committed snapshot's events (2026-12-11 and 2026-12-15)
+  // answers the same on any day; a new snapshot moves it (record.sh checks).
+  "/events": "from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z",
 };
 /**
  * NOT RECORDED, each for a reason a replay cannot fix: the handler calls a
