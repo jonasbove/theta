@@ -11,7 +11,7 @@ mirror of upstream; everything here lives on `rust-port`, in new top-level
 paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
 `rust/docs/` (this file, `adr/`, `handoffs/`), `docs/agents/`,
 `.github/workflows/rust-port.yml`, `backend/test/fork-over-http/`). Upstream
-files are edited in two places. `backend/vitest.config.ts` gets one more
+files are edited in three places. `backend/vitest.config.ts` gets one more
 `setupFiles` entry, and only when `THETA_SUITE_OVER_HTTP` is set
 ([ADR 0007](adr/0007-the-originals-test-suite-runs-over-http.md)). And for the
 state the two processes share
@@ -21,7 +21,10 @@ state the two processes share
 `backend/src/http/rate-limit.ts` (an import and one option) and
 `backend/src/auth/session-cache.ts` (an import, two calls and one private
 function), all behind `THETA_SHARED_STATE=postgres`; unset, the original is
-upstream's.
+upstream's. For the replay's writes (#126): `backend/src/fork-jobs-cron.ts` and
+its test, and a marked fork-only import and call in `backend/src/index.ts`,
+behind `THETA_JOBS_CRON=off` (the queue works, no cron schedule is installed);
+unset, the original schedules as upstream.
 
 ## Architecture
 
