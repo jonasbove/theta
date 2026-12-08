@@ -176,9 +176,8 @@ jobs:
       - name: PARITY.md is current
         run: node rust/scripts/parity/generate.mjs --check
 
-      # The contract gates last: they need a second install (the frontend
-      # workspace) that nothing above does, and they do not exercise Rust.
-
+      # The contract gates last: they do not exercise Rust. (The frontend
+      # workspace they need is installed above, before the Rust tests.)
       - name: Install oasdiff (pinned)
         run: |
           curl -fsSL -o "$RUNNER_TEMP/oasdiff.tar.gz" \
