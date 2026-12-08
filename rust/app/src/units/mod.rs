@@ -86,6 +86,7 @@ fn decode(text: &str) -> String {
 
 pub fn router() -> Router<Original> {
     Router::new()
+        .route("/api/v1/email-preferences/{token}", any(route_4))
         .route("/api/v1/group-count", any(route_0))
         .route("/api/v1/groups/{ref}", any(route_3))
         .route("/api/v1/groups/{ref}/documents/folders", any(route_1))
@@ -131,6 +132,18 @@ async fn route_3(State(original): State<Original>, req: Request) -> Response {
     theta_server::handle(
         "/api/v1/groups/{ref}",
         path_params("/api/v1/groups/{ref}", req.uri().path()),
+        req,
+    )
+    .await
+}
+
+async fn route_4(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("THETA_SERVER") {
+        return original::proxy(State(original), req).await;
+    }
+    theta_server::handle(
+        "/api/v1/email-preferences/{token}",
+        path_params("/api/v1/email-preferences/{token}", req.uri().path()),
         req,
     )
     .await
