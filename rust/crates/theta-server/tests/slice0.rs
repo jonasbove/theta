@@ -1235,6 +1235,32 @@ async fn contract_cases(w: &World, operation: &str) -> Vec<ContractCase> {
             }
             cases
         }
+        "GET /events/{id}/host-groups" => {
+            // #23: the snapshot's two events (each in a public group, named
+            // to everybody), and an id no event has: the 404.
+            let events: Vec<i64> = sqlx::query_scalar("select id from events order by id")
+                .fetch_all(&w.admin)
+                .await
+                .unwrap();
+            let mut cases = Vec::new();
+            for event in events {
+                for (who, headers) in [("anonymous", HeaderMap::new()), ("ole", cookie("ole"))] {
+                    cases.push(ContractCase {
+                        label: format!("event {event} as {who}"),
+                        headers,
+                        path: vec![("id", event.to_string())],
+                        expect: 200,
+                    });
+                }
+            }
+            cases.push(ContractCase {
+                label: "an id no event has".to_owned(),
+                headers: cookie("mette"),
+                path: vec![("id", "999999999999999".to_owned())],
+                expect: 404,
+            });
+            cases
+        }
         "GET /groups/{ref}" => {
             // The page rule: a private or secret group's shell is there for a
             // stranger by its id. The 404s are groups that EXIST: a secret

@@ -50,14 +50,14 @@ left out of that app's denominator. The egui column of sections 1-4 is informati
 
 |  | Done / counted | Parity |
 | --- | --- | --- |
-| **Backend** (sections 1-4) | 9 / 695 | 1.3% |
+| **Backend** (sections 1-4) | 10 / 695 | 1.4% |
 | **Frontend: web (dioxus)** (section 5) | 0 / 144 | 0.0% |
 | **Frontend: mobile (dioxus)** (section 5) | 0 / 160 | 0.0% |
 | **Frontend: desktop (egui)** (section 5) | 0 / 136 | 0.0% |
 
 | Section | Rows | n/a | Done / counted | Parity |
 | --- | --- | --- | --- | --- |
-| 1.1 OpenAPI operations | 342 | 0 | 5 / 342 | 1.5% |
+| 1.1 OpenAPI operations | 342 | 0 | 6 / 342 | 1.8% |
 | 1.2 Routes outside the OpenAPI document | 26 | 0 | 0 / 26 | 0.0% |
 | 2.1 pg-boss queues | 30 | 1 | 0 / 29 | 0.0% |
 | 2.2 Operator commands and other processes | 10 | 4 | 0 / 6 | 0.0% |
@@ -312,7 +312,7 @@ unverified member may call it, and whether the module is registered only with `T
 | `DELETE /events/{id}` | fastify | todo | todo | `events.ts:803`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
 | `GET /events/{id}` | fastify | todo | todo | `events.ts:304`; viewerScoped; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
 | `PATCH /events/{id}` | fastify | todo | todo | `events.ts:495`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
-| `GET /events/{id}/host-groups` | fastify | todo | todo | `events.ts:328`; viewerScoped; planned: [#23](https://github.com/jonasbove/theta/issues/23) |
+| `GET /events/{id}/host-groups` | rust-replay-100% | done (verified by the front-door replay of the reads recording, cargo test responses_match_the_openapi_contract and tests/events.rs, and the original's api-v1-events.test.ts over HTTP) | todo | `events.ts:328`; viewerScoped; [#23](https://github.com/jonasbove/theta/issues/23): `theta-server/src/events.rs` (`hostGroupsForHiddenEvent`: the ids from `app_event_host_groups`, the names under the page rule `group_exists`, in the function's order; an empty list is the 404). Which gate proves what: the REPLAY, the snapshot's two events (public hosts) for every session by both carriers (`r029-*`, `e10-*`, `e11-*`) and the 404 of an unknown id in da, en and kl (`e20`-`e25`); `tests/events.rs` over rows it inserts, a private, a secret and a members-only sub-group host, an event shared by three groups in hosting order, a deleted event, a groupless one, one whose host is deleted: a secret host is not named to a stranger, platform staff outside it or the anonymous viewer, a sub-group is not named outside its parent, and every miss is the same 404; the SUITE OVER HTTP, the original's own tests of the route (`api-v1-events.test.ts`: a private event's public host named to a stranger and the anonymous viewer, a secret host refused to them and named to its member, a missing and a deleted event 404; of the ticket's other test files `api-v1-public-events` runs over HTTP, `groupless-events` runs but is not proven over HTTP and `api-v1-invite-only-events` cannot run over HTTP (`fails` in `files.tsv`: the mail outbox, `resetAuthRateLimits`), and none of the three asks this route). Goes to the original by design: an id of 1 to 14 digits (the legacy-id shim for events is not ported), an id the schema refuses, an undeclared query (`e30`-`e34`). The snapshot widening with such events is [#121](https://github.com/jonasbove/theta/issues/121) |
 | `GET /events/{id}/posts` | fastify | todo | todo | `events.ts:1062`; viewerScoped; planned: [#35](https://github.com/jonasbove/theta/issues/35) |
 | `POST /events/{id}/posts` | fastify | todo | todo | `events.ts:1171`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
 | `GET /events/{id}/posts/{postId}` | fastify | todo | todo | `events.ts:1140`; viewerScoped; planned: [#35](https://github.com/jonasbove/theta/issues/35) |

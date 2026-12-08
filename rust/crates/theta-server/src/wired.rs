@@ -36,7 +36,7 @@ use axum::response::Response;
 use crate::openapi::{Document, Operation, Param};
 use crate::request::{self, Caller, Incoming};
 use crate::session::Freshness;
-use crate::{AppState, Error, discovery, documents, group_rules, groups, places};
+use crate::{AppState, Error, discovery, documents, events, group_rules, groups, places};
 use std::net::IpAddr;
 
 /// One wired route, as its author writes it.
@@ -114,6 +114,14 @@ pub static WIRED: &[Wired] = &[
         path: "/places/areas/{token}/shape",
         freshness: Freshness::MayBeCached,
         handler: |_state, call, caller| Box::pin(places::get_shape(caller, call.path("token"))),
+    },
+    Wired {
+        method: Method::GET,
+        path: "/events/{id}/host-groups",
+        freshness: Freshness::MayBeCached,
+        handler: |state, call, caller| {
+            Box::pin(events::get_host_groups(state, caller, call.path("id")))
+        },
     },
 ];
 

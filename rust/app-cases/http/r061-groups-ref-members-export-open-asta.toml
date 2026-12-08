@@ -13,5 +13,5 @@ optional_headers = []
 content-disposition = "attachment; filename*=UTF-8''kompostholdet-medlemmer.csv"
 content-type = "text/csv; charset=utf-8"
 x-ratelimit-limit = "100000"
-x-ratelimit-remaining = "99845"
+x-ratelimit-remaining = "99843"
 x-ratelimit-reset = "[..]"

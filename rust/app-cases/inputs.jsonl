@@ -90,6 +90,57 @@
 {"name":"a23-sessions-as-stig-bearer","method":"GET","path":"/api/v1/sessions","headers":{"Authorization":"Bearer ${session:stig}"}}
 {"name":"a23-sessions-as-susanne-bearer","method":"GET","path":"/api/v1/sessions","headers":{"Authorization":"Bearer ${session:susanne}"}}
 {"name":"a23-sessions-as-ulla-bearer","method":"GET","path":"/api/v1/sessions","headers":{"Authorization":"Bearer ${session:ulla}"}}
+{"name":"e10-host-groups-as-anne","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:anne}"}}
+{"name":"e10-host-groups-as-asta","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:asta}"}}
+{"name":"e10-host-groups-as-bent","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:bent}"}}
+{"name":"e10-host-groups-as-dorte","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:dorte}"}}
+{"name":"e10-host-groups-as-emma","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:emma}"}}
+{"name":"e10-host-groups-as-erik","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:erik}"}}
+{"name":"e10-host-groups-as-gorm","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:gorm}"}}
+{"name":"e10-host-groups-as-ida","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:ida}"}}
+{"name":"e10-host-groups-as-jens-revoked","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:jens-revoked}"}}
+{"name":"e10-host-groups-as-karin","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:karin}"}}
+{"name":"e10-host-groups-as-kasper","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:kasper}"}}
+{"name":"e10-host-groups-as-mads","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:mads}"}}
+{"name":"e10-host-groups-as-mette","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:mette}"}}
+{"name":"e10-host-groups-as-nuka","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:nuka}"}}
+{"name":"e10-host-groups-as-ole","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:ole}"}}
+{"name":"e10-host-groups-as-pernille","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:pernille}"}}
+{"name":"e10-host-groups-as-soeren-expired","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:soeren-expired}"}}
+{"name":"e10-host-groups-as-stig","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:stig}"}}
+{"name":"e10-host-groups-as-susanne","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:susanne}"}}
+{"name":"e10-host-groups-as-ulla","method":"GET","path":"/api/v1/events/375738314064962/host-groups","headers":{"Cookie":"_t=${session:ulla}"}}
+{"name":"e11-host-groups-as-anne","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:anne}"}}
+{"name":"e11-host-groups-as-asta","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:asta}"}}
+{"name":"e11-host-groups-as-bent","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:bent}"}}
+{"name":"e11-host-groups-as-dorte","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:dorte}"}}
+{"name":"e11-host-groups-as-emma","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:emma}"}}
+{"name":"e11-host-groups-as-erik","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:erik}"}}
+{"name":"e11-host-groups-as-gorm","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:gorm}"}}
+{"name":"e11-host-groups-as-ida","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:ida}"}}
+{"name":"e11-host-groups-as-jens-revoked","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:jens-revoked}"}}
+{"name":"e11-host-groups-as-karin","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:karin}"}}
+{"name":"e11-host-groups-as-kasper","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:kasper}"}}
+{"name":"e11-host-groups-as-mads","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:mads}"}}
+{"name":"e11-host-groups-as-mette","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:mette}"}}
+{"name":"e11-host-groups-as-nuka","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:nuka}"}}
+{"name":"e11-host-groups-as-ole","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:ole}"}}
+{"name":"e11-host-groups-as-pernille","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:pernille}"}}
+{"name":"e11-host-groups-as-soeren-expired","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:soeren-expired}"}}
+{"name":"e11-host-groups-as-stig","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:stig}"}}
+{"name":"e11-host-groups-as-susanne","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:susanne}"}}
+{"name":"e11-host-groups-as-ulla","method":"GET","path":"/api/v1/events/563481085654112/host-groups","headers":{"Cookie":"_t=${session:ulla}"}}
+{"name":"e20-host-groups-unknown-id-anonymous","method":"GET","path":"/api/v1/events/999999999999999/host-groups"}
+{"name":"e21-host-groups-unknown-id-signed-in","method":"GET","path":"/api/v1/events/999999999999999/host-groups","headers":{"Cookie":"_t=${session:mette}"}}
+{"name":"e22-host-groups-unknown-id-bearer","method":"GET","path":"/api/v1/events/999999999999999/host-groups","headers":{"Authorization":"Bearer ${session:karin}"}}
+{"name":"e23-host-groups-unknown-id-english","method":"GET","path":"/api/v1/events/999999999999999/host-groups","headers":{"Cookie":"theta_locale=en"}}
+{"name":"e24-host-groups-unknown-id-greenlandic","method":"GET","path":"/api/v1/events/999999999999999/host-groups","headers":{"Cookie":"theta_locale=kl"}}
+{"name":"e25-host-groups-unknown-id-stored-english","method":"GET","path":"/api/v1/events/999999999999999/host-groups","headers":{"Cookie":"_t=${session:emma}"}}
+{"name":"e30-host-groups-old-id","method":"GET","path":"/api/v1/events/1/host-groups"}
+{"name":"e31-host-groups-not-a-number","method":"GET","path":"/api/v1/events/abc/host-groups"}
+{"name":"e32-host-groups-zero","method":"GET","path":"/api/v1/events/0/host-groups"}
+{"name":"e33-host-groups-over-max-safe-integer","method":"GET","path":"/api/v1/events/9007199254740992/host-groups"}
+{"name":"e34-host-groups-unknown-query","method":"GET","path":"/api/v1/events/375738314064962/host-groups?full=1"}
 {"name":"r001-admin-calls-anon","method":"GET","path":"/api/v1/admin/calls"}
 {"name":"r001-admin-calls-karin","method":"GET","path":"/api/v1/admin/calls","headers":{"Cookie":"_t=${session:karin}"}}
 {"name":"r001-admin-calls-mette","method":"GET","path":"/api/v1/admin/calls","headers":{"Cookie":"_t=${session:mette}"}}

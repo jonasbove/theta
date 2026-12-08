@@ -13,5 +13,5 @@ optional_headers = []
 content-disposition = "attachment; filename*=UTF-8''digitale-frivillige-medlemmer.csv"
 content-type = "text/csv; charset=utf-8"
 x-ratelimit-limit = "100000"
-x-ratelimit-remaining = "99723"
+x-ratelimit-remaining = "99720"
 x-ratelimit-reset = "[..]"
