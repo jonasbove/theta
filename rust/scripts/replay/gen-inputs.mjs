@@ -21,7 +21,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { derive as deriveSessions, placeholder, secretPlaceholder } from "./sessions.mjs";
+import { derive as deriveSessions, mailLink, placeholder, secretPlaceholder } from "./sessions.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "../../..");
@@ -284,25 +284,14 @@ add("s56-document-secret-suspended-member", "GET", `/api/v1/documents/${resource
 add("s57-document-secret-banned", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("bent"));
 
 /* u: e-mail preferences by the link in a mail (#22) ----------------------------
- * The token in the path is the credential (`signed`): minted by the original
- * itself (rust/scripts/email/original-tokens.mts), to run out on 2099-01-01,
- * or long ago. Named `u` to run after every other read: a signed-in request
- * stamps its session, and nothing recorded before these should move. */
-const emailTokens = (nowMs, people, purpose) =>
-  JSON.parse(
-    execFileSync(
-      "node",
-      ["--experimental-strip-types", join(here, "../email/original-tokens.mts"),
-        ...(purpose ? ["--purpose", purpose] : []), String(nowMs), ...people.map(user)],
-      { encoding: "utf8" },
-    ),
-  );
-const A_YEAR_BEFORE_2099 = Date.parse("2098-01-01T00:00:00Z");
-const mailToken = (persona, nowMs = A_YEAR_BEFORE_2099, purpose) =>
-  emailTokens(nowMs, [emailOf(persona)], purpose)[user(emailOf(persona))];
-function emailOf(persona) {
-  return `${persona}@theta.test`;
-}
+ * The token in the path is the credential (`signed`). Its signature is a
+ * placeholder, `${mail-sig:<name>}`, like a session (sessions.mjs, which has
+ * the original mint them: to run out on 2099-01-01, or long ago). Named `u`
+ * to run after every other read: a signed-in request stamps its session, and
+ * nothing recorded before these should move. */
+const emailOf = (persona) => `${persona}@theta.test`;
+/** The link `name` in sessions.mjs's MAIL_LINKS, for `persona` (its own by default). */
+const mailToken = (name, persona = name) => mailLink(name, user(emailOf(persona)));
 const prefs = (token) => `/api/v1/email-preferences/${token}`;
 const mettesLink = mailToken("mette");
 // Two members with no stored row (the defaults), anonymous as in a mail.
@@ -314,13 +303,14 @@ add("u03-email-prefs-staff", "GET", prefs(mailToken("stig")));
 add("u04-email-prefs-with-another-session", "GET", prefs(mettesLink), auth("ole"));
 add("u05-email-prefs-with-own-session", "GET", prefs(mettesLink), auth("mette"));
 add("u06-email-prefs-with-staff-session", "GET", prefs(mailToken("karin")), auth("karin"));
-// One 404 for every way a token can be wrong.
-const flipped = mettesLink.slice(0, -1) + (mettesLink.endsWith("A") ? "B" : "A");
+// One 404 for every way a token can be wrong. `flipped` is one byte from
+// mette's own signature.
+const flipped = mailToken("mette-flipped", "mette");
 add("u07-email-prefs-malformed", "GET", prefs("not.a.token"));
 add("u08-email-prefs-flipped-byte", "GET", prefs(flipped));
-add("u09-email-prefs-other-purpose", "GET", prefs(mailToken("mette", A_YEAR_BEFORE_2099, "media-url")));
+add("u09-email-prefs-other-purpose", "GET", prefs(mailToken("mette-media-url", "mette")));
 add("u10-email-prefs-unknown-key-id", "GET", prefs(mettesLink.replace(".k1.", ".k2.")));
-add("u11-email-prefs-expired", "GET", prefs(mailToken("mette", Date.parse("2000-01-01T00:00:00Z"))));
+add("u11-email-prefs-expired", "GET", prefs(mailToken("mette-expired", "mette")));
 add("u12-email-prefs-deleted-account", "GET", prefs(mailToken("dorte")));
 add("u13-email-prefs-other-member", "GET", prefs(mettesLink.replace(/^\d+/, user(emailOf("ole")))));
 add("u14-email-prefs-not-found-english", "GET", prefs(flipped), { Cookie: "theta_locale=en" });

@@ -2,7 +2,8 @@
  * The original's e-mail preferences tokens (`emailPreferencesToken` in
  * backend/src/modules/notifications/email-token.ts), for the Rust side to be
  * checked against: the golden vectors in `email_preferences.rs` and the
- * replay cases in `rust/scripts/replay/gen-inputs.mjs`.
+ * replay cases' `${mail-sig:<name>}` signatures, which
+ * `rust/scripts/replay/sessions.mjs mint` has this script make.
  *
  *   node --experimental-strip-types rust/scripts/email/original-tokens.mts \
  *     [--purpose <key purpose>] <nowMs> <userId>...

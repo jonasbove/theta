@@ -212,6 +212,16 @@ The egui client: `cd rust && cargo run -p theta-egui`, or
   the tokens in: `sessions.sh hide` takes them out. The `theta-session-token`
   rule in `.gitleaks.toml` (pre-commit and CI Publishable) refuses a token
   in `rust/`.
+- **A signed mail link's signature is a placeholder too**
+  ([#22](https://github.com/jonasbove/theta/issues/22)). The e-mail
+  preferences link `<user id>.<expiry>.k1.<signature>` is a credential on its
+  own, so a case carries its id, expiry and key id in clear and names the
+  signature: `${mail-sig:mette}`. The links are listed by name in
+  `MAIL_LINKS` in `sessions.mjs`, and `mint` has the original sign them
+  (`rust/scripts/email/original-tokens.mts`) for the template's user ids,
+  into the same `.sessions.env` (`mail-sig:<name>=<signature>`); a file
+  without them is minted again. `gen-inputs.mjs` builds a link with
+  `mailLink(name, userId)`.
 - **A branch with cases recorded before #134**, after rebasing onto it: take
   `rust-port`'s generated files as always, then `node rust/scripts/replay/sessions.mjs hide`.
   It turns every persona's token in both recordings into its placeholder, is
