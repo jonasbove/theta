@@ -302,7 +302,12 @@ jobs:
       - name: Keep line endings as committed
         run: git config --global core.autocrlf false
 
+      # Only rust/ (and the files at the root): upstream has a file named
+      # `backend/src/http/nul.ts`, and `nul` is a reserved name on Windows, so
+      # a full checkout fails there. The desktop crates read nothing outside rust/.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: rust
 
       - name: Rust toolchain
         run: |
@@ -350,7 +355,7 @@ jobs:
           release: "15.1"
           copyback: false
           prepare: |
-            pkg install -y curl pkgconf
+            pkg install -y curl
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup-init.sh
             sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain stable
           run: |
