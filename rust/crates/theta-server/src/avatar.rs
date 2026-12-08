@@ -16,7 +16,7 @@
 //! Latin letter in them.
 
 use crate::http::URI_COMPONENT;
-use crate::media_url::MEDIA_V1_PREFIX as MEDIA_PREFIX;
+use crate::media_url::MEDIA_V1_PREFIX;
 use percent_encoding::utf8_percent_encode;
 use serde::Serialize;
 use unicode_normalization::UnicodeNormalization;
@@ -45,9 +45,9 @@ pub struct Avatar {
 pub fn avatar(name: &str, avatar_upload_id: Option<i64>) -> Avatar {
     let url = |size: u32| match avatar_upload_id {
         // `variantForSize`: the variant is named after its size.
-        Some(id) => format!("{MEDIA_PREFIX}/{id}/s{size}"),
+        Some(id) => format!("{MEDIA_V1_PREFIX}/{id}/s{size}"),
         None => format!(
-            "{MEDIA_PREFIX}/letter-avatars/{}/{}/{size}.png",
+            "{MEDIA_V1_PREFIX}/letter-avatars/{}/{}/{size}.png",
             utf8_percent_encode(glyph(name).encode_utf8(&mut [0; 4]), URI_COMPONENT),
             colour_index(name)
         ),
