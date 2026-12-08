@@ -265,12 +265,11 @@ async fn every_wrong_token_is_the_same_404() {
     let good = token_for(&keys, mette, now);
     let expires = now + TOKEN_TTL_SECONDS;
     let payload = format!("email-preferences:{mette}:{expires}");
-    let last = good.chars().last().unwrap();
-    let flipped = format!(
-        "{}{}",
-        &good[..good.len() - 1],
-        if last == 'A' { 'B' } else { 'A' }
-    );
+    // The signature's first character changed: six bits of the MAC, not the
+    // last character's spare ones.
+    let (head, signature) = good.split_at(good.rfind('.').unwrap() + 1);
+    let first = if signature.starts_with('A') { 'B' } else { 'A' };
+    let flipped = format!("{head}{first}{}", &signature[1..]);
     // Ole's id with Mette's signature.
     let ole = w.user("ole").await;
     let swapped = good.replacen(&mette.to_string(), &ole.to_string(), 1);

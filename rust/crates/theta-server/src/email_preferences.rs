@@ -5,7 +5,8 @@
 //!
 //! The first route under the `signed` declaration: the guard is a no-op on
 //! purpose (`visibilityGuard` in define-route.ts) and this handler verifies
-//! the credential itself. The TOKEN is the whole credential:
+//! the credential itself. The TOKEN (the original's word; the glossary's
+//! **Signed link**) is the whole credential:
 //!
 //!   `<user id>.<expiry, unix seconds>.<kid>.<base64url HMAC-SHA256>`
 //!
@@ -229,12 +230,14 @@ mod tests {
             good.replacen("42.", "43.", 1),
             // A later expiry, the same signature.
             good.replacen(&expires.to_string(), &(expires + 1).to_string(), 1),
-            // One byte of the signature flipped.
-            format!(
-                "{}{}",
-                &good[..good.len() - 1],
-                if good.ends_with('A') { 'B' } else { 'A' }
-            ),
+            // The signature's first character changed: six bits of the
+            // MAC (the last one also carries two spare bits, which a
+            // lenient decoder would ignore).
+            {
+                let (head, signature) = good.split_at(good.rfind('.').unwrap() + 1);
+                let first = if signature.starts_with('A') { 'B' } else { 'A' };
+                format!("{head}{first}{}", &signature[1..])
+            },
             // A key id the ring does not have, and no key id at all.
             good.replacen(".k1.", ".k2.", 1),
             good.replacen(".k1.", ".", 1),

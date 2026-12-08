@@ -160,7 +160,8 @@ regexes = ['''^k1\.(nope|abc)$''']
 
 # FORK-ONLY (#22). The golden vectors of the e-mail preferences link in
 # theta-server's email_preferences.rs: the original's links for the made-up
-# members 42 and 7 (no such member is in any snapshot), signed under the
+# members 42 and 7 (no such member is in any snapshot), and member 42's link
+# signed under the wrong key purpose (`media-url`), all under the
 # published dev key ring (`dev-insecure-master-key-00000000`, in the same
 # file), whose only use is to prove Rust signs what the original signs. The
 # recorded cases' links name their signatures instead (`${mail-sig:<name>}`,

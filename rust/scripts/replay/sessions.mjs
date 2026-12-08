@@ -64,7 +64,7 @@ const LEFT_OVER = new RegExp(`(?<![?&]sig=)(?<![A-Za-z0-9_-])${TOKEN}(?![A-Za-z0
 
 export const placeholder = (name) => `\${session:${name}}`;
 export const secretPlaceholder = (name) => `\${session-secret:${name}}`;
-export const mailSigPlaceholder = (name) => `\${mail-sig:${name}}`;
+const mailSigPlaceholder = (name) => `\${mail-sig:${name}}`;
 /** Any placeholder: what `show` must leave none of. */
 const PLACEHOLDER = /\$\{(?:session|session-secret|mail-sig):[^}]*\}/;
 
@@ -72,7 +72,7 @@ const PLACEHOLDER = /\$\{(?:session|session-secret|mail-sig):[^}]*\}/;
  * The signed mail links the cases name (#22). Each is minted as at `at` (it
  * runs out a year later) for `persona`, under `purpose` (another key purpose
  * signs a link the original must refuse); `flip` is another link's signature
- * with its last character changed, a forgery one byte from the real one.
+ * with its first character changed, a forgery one byte from the real one.
  */
 const IN_2098 = Date.parse("2098-01-01T00:00:00Z"); // runs out on 2099-01-01
 const MAIL_LINKS = {
@@ -137,8 +137,10 @@ function deriveMailSigs() {
   }
   for (const [name, link] of Object.entries(MAIL_LINKS)) {
     if (!link.flip) continue;
+    // The first character: six bits of the MAC. The last one also carries
+    // two spare bits, which a lenient decoder ignores.
     const sig = sigs[link.flip];
-    sigs[name] = sig.slice(0, -1) + (sig.endsWith("A") ? "B" : "A");
+    sigs[name] = (sig.startsWith("A") ? "B" : "A") + sig.slice(1);
   }
   return sigs;
 }
