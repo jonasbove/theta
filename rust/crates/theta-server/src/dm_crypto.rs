@@ -412,6 +412,17 @@ pub struct DmCrypto {
     keys: Mutex<Keys>,
 }
 
+/// THE PROCESS'S ONE `DmCrypto`, as the original holds one: built from the
+/// environment the first time a route needs a DM key, and kept, so its key
+/// cache is shared by every request. `Err` when the environment names a
+/// provider this side refuses: the route that asked is then the original's
+/// to answer.
+pub fn shared() -> Result<&'static DmCrypto, Error> {
+    static SHARED: std::sync::LazyLock<Result<DmCrypto, String>> =
+        std::sync::LazyLock::new(|| DmCrypto::from_env().map_err(|why| why.to_string()));
+    SHARED.as_ref().map_err(|why| Error::Config(why.clone()))
+}
+
 impl DmCrypto {
     /// The provider the environment names (`DM_KEY_PROVIDER` and its settings).
     pub fn from_env() -> Result<Self, Error> {
