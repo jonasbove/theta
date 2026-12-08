@@ -1,0 +1,5 @@
+[application]
+name = "theta-web"
+
+[web.app]
+title = "Theta"

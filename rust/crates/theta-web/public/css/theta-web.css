@@ -1,0 +1,82 @@
+/* theta-web's own rules. Colours are next-app's tokens (tokens.css, generated
+   from next-app/app/globals.css) and nothing else, so the contrast measured on
+   those tokens is the contrast here. Sizes follow next-app's classes for the
+   same parts (app/login/AuthCard.tsx, components/ui/*). */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.5;
+}
+a { color: var(--primary); }
+a:hover { color: var(--primary-hover); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* /login */
+.auth { min-height: 100dvh; display: flex; justify-content: center; }
+.auth-step { width: 100%; max-width: 402px; padding: 1.5rem 2rem; }
+@media (min-width: 64rem) { .auth-step { padding-top: 4rem; padding-bottom: 4rem; } }
+.auth-heading { font-size: 1.5rem; line-height: 2rem; font-weight: 700; margin: 0 0 1.5rem; outline: none; }
+.auth-form { display: flex; flex-direction: column; gap: 1rem; }
+.field label { display: block; margin-bottom: .25rem; font-size: .875rem; font-weight: 500; }
+.input {
+  width: 100%; height: 2.75rem; padding: 0 .75rem; font: inherit; font-size: 1rem;
+  color: var(--foreground); background: var(--background);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-control, .5rem);
+}
+.input::placeholder { color: var(--placeholder-foreground); }
+.password { position: relative; }
+.password .input { padding-right: 2.75rem; }
+.password .input::-ms-reveal { display: none; }
+.reveal {
+  position: absolute; top: 0; bottom: 0; right: 0; width: 2.75rem;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; background: transparent; color: var(--primary); cursor: pointer;
+}
+.forgot { display: inline-block; margin-top: .375rem; font-size: .75rem; }
+.error {
+  margin: 0; padding: .5rem .75rem; border-radius: .5rem; font-size: .875rem;
+  color: var(--destructive); background: var(--destructive-muted);
+}
+.button {
+  display: inline-flex; width: 100%; height: 2.75rem; align-items: center; justify-content: center;
+  border-radius: var(--radius-control, .5rem); font: inherit; font-size: 1rem; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+.button-primary {
+  border: 1px solid transparent;
+  color: var(--primary-solid-foreground); background: var(--primary-solid);
+}
+.button-primary:hover { background: var(--primary-solid-hover); }
+.button-primary:disabled { cursor: default; opacity: .7; }
+.button-secondary { margin-top: 1rem; color: var(--foreground); border: 1px solid var(--border); background: transparent; }
+.button-secondary:hover { background: var(--muted); color: var(--foreground); }
+
+/* /grupper/{slug}/dokumenter */
+.group-page { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem; }
+.group-name { font-size: 1.5rem; line-height: 2rem; font-weight: 700; margin: 0 0 1rem; }
+.shelf {
+  list-style: none; margin: 0; padding: .75rem;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem;
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 40rem) { .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.folder { display: flex; align-items: center; gap: .625rem; padding: .75rem; border-radius: .5rem; background: var(--surface-2); }
+.folder-icon { flex-shrink: 0; color: var(--muted-foreground); }
+.folder-name { display: block; font-size: .875rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-count { display: block; font-size: .75rem; color: var(--muted-foreground); }
+.not-found { padding: 3rem 1rem; text-align: center; }
+
+@media (forced-colors: active) {
+  .button-primary { border-color: ButtonText; }
+  .reveal { color: ButtonText; }
+  .folder { border: 1px solid CanvasText; }
+}

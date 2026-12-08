@@ -1,6 +1,7 @@
 mod original;
 mod port;
 mod units;
+mod web;
 
 use std::net::SocketAddr;
 
@@ -12,7 +13,7 @@ async fn main() {
     original::report_fallbacks();
     let original = original::Original::start().await;
     port::init(original.clone()).await;
-    let app = units::router().with_state(original.clone());
+    let app = web::add(units::router()).with_state(original.clone());
     let port = std::env::var("PORT")
         .ok()
         .and_then(|p| p.parse().ok())

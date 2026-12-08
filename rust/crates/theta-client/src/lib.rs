@@ -16,7 +16,7 @@ mod pending;
 use std::sync::Arc;
 
 use serde::de::DeserializeOwned;
-use theta_types::{AuthenticatedSession, DocumentFolder, LoginRequest, Me};
+use theta_types::{AuthenticatedSession, DocumentFolder, GroupHeading, LoginRequest, Me};
 
 pub use decode::{ApiError, decode_empty, decode_envelope};
 pub use pending::Pending;
@@ -35,6 +35,11 @@ pub enum Session {
     Bearer(String),
     /// The HttpOnly `_t` cookie the browser holds. Nothing to store here.
     Cookie,
+    /// A browser's whole `Cookie` header, forwarded by a server rendering a
+    /// page for that browser (`theta-web`): the requests it makes on the
+    /// browser's behalf are that browser's, session and locale alike. Native
+    /// only.
+    Forwarded(String),
 }
 
 // Hand-written so a token never reaches a log through `{:?}`.
@@ -43,6 +48,7 @@ impl std::fmt::Debug for Session {
         match self {
             Self::Bearer(_) => f.write_str("Bearer(<redacted>)"),
             Self::Cookie => f.write_str("Cookie"),
+            Self::Forwarded(_) => f.write_str("Forwarded(<redacted>)"),
         }
     }
 }
@@ -80,6 +86,12 @@ type Wake = Arc<dyn Fn() + Send + Sync>;
 #[derive(Clone)]
 pub struct Client {
     base_url: String,
+    /// `X-Theta-Client` on a mutation: [`CLIENT_ID`] unless set.
+    client_id: &'static str,
+    /// `X-Forwarded-For`: the browser's address, when a server asks on its
+    /// behalf from loopback (a trusted proxy hop), so the request limiter
+    /// counts the browser and not the server. Native only.
+    forwarded_for: Option<String>,
     session: Option<Session>,
     locale: Option<Locale>,
     wake: Option<Wake>,
@@ -91,6 +103,8 @@ impl Client {
     pub fn new(base_url: &str) -> Self {
         Self {
             base_url: base_url.trim().trim_end_matches('/').to_owned(),
+            client_id: CLIENT_ID,
+            forwarded_for: None,
             session: None,
             locale: None,
             wake: None,
@@ -99,6 +113,19 @@ impl Client {
 
     /// Called (from any thread) when a response lands, so an immediate-mode UI
     /// can repaint instead of waiting for the next input event.
+    /// Name another client in `X-Theta-Client` (the web pages are
+    /// `theta-web/…`).
+    pub fn with_client_id(mut self, client_id: &'static str) -> Self {
+        self.client_id = client_id;
+        self
+    }
+
+    /// See `forwarded_for`.
+    pub fn with_forwarded_for(mut self, address: impl Into<String>) -> Self {
+        self.forwarded_for = Some(address.into());
+        self
+    }
+
     pub fn with_wake(mut self, wake: impl Fn() + Send + Sync + 'static) -> Self {
         self.wake = Some(Arc::new(wake));
         self
@@ -163,6 +190,12 @@ impl Client {
         self.send("GET", &path, None, decode_envelope)
     }
 
+    /// `GET /groups/{ref}`, read for its heading; `group_ref` is an id or a slug.
+    pub fn group_heading(&self, group_ref: &str) -> Pending<GroupHeading> {
+        let path = format!("/groups/{}", encode_segment(group_ref.trim()));
+        self.send("GET", &path, None, decode_envelope)
+    }
+
     /// A GET of any `{data, meta}` endpoint not wrapped above yet.
     pub fn get<T: DeserializeOwned + Send + 'static>(&self, path: &str) -> Pending<T> {
         self.send("GET", path, None, decode_envelope)
@@ -218,17 +251,22 @@ impl Client {
         // Only on mutations: a custom header on a cross-origin GET would force
         // a CORS preflight the read does not otherwise need.
         if !matches!(method, "GET" | "HEAD") {
-            headers.push(("X-Theta-Client", CLIENT_ID.to_owned()));
+            headers.push(("X-Theta-Client", self.client_id.to_owned()));
         }
         // Never for a cookie session: the server does not fall back to the
         // cookie once it sees a bearer header.
         if let Some(Session::Bearer(token)) = &self.session {
             headers.push(("Authorization", format!("Bearer {token}")));
         }
-        if cfg!(not(target_arch = "wasm32"))
-            && let Some(locale) = self.locale
-        {
-            headers.push(("Cookie", format!("theta_locale={}", locale.code())));
+        if cfg!(not(target_arch = "wasm32")) {
+            if let Some(address) = &self.forwarded_for {
+                headers.push(("X-Forwarded-For", address.clone()));
+            }
+            if let Some(Session::Forwarded(cookie)) = &self.session {
+                headers.push(("Cookie", cookie.clone()));
+            } else if let Some(locale) = self.locale {
+                headers.push(("Cookie", format!("theta_locale={}", locale.code())));
+            }
         }
         headers
     }
@@ -317,6 +355,26 @@ mod tests {
     #[test]
     fn session_debug_hides_the_token() {
         assert!(!format!("{:?}", Session::Bearer("k1.secret".into())).contains("secret"));
+        assert!(!format!("{:?}", Session::Forwarded("_t=k1.secret".into())).contains("secret"));
+    }
+
+    #[test]
+    fn a_forwarded_cookie_header_is_sent_as_it_came() {
+        let mut client = Client::new("http://x")
+            .with_client_id("theta-web/1")
+            .with_forwarded_for("203.0.113.9");
+        client.set_locale(Some(Locale::En));
+        client.set_session(Some(Session::Forwarded(
+            "_t=k1.abc; theta_locale=kl".into(),
+        )));
+        let get = client.headers("GET", false);
+        assert_eq!(header(&get, "Cookie"), Some("_t=k1.abc; theta_locale=kl"));
+        assert_eq!(header(&get, "Authorization"), None);
+        assert_eq!(header(&get, "X-Forwarded-For"), Some("203.0.113.9"));
+        assert_eq!(
+            header(&client.headers("POST", true), "X-Theta-Client"),
+            Some("theta-web/1")
+        );
     }
 
     #[test]

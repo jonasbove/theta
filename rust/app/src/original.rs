@@ -266,6 +266,21 @@ async fn journal_http(
     }
 }
 
+/// The browser's `Host`, when the request is a SAME-ORIGIN one from a page
+/// this front door served: its `Origin` names the host it was sent to. The
+/// original refuses a cookie-authenticated write whose `Origin` is neither
+/// that host nor one of `CORS_ORIGINS` (`verifyClientHeader`,
+/// `backend/src/http/client-header.ts`), and a proxy that sent its own
+/// `Host` would make every same-origin write a stranger's. next-app's proxy
+/// passes the browser's `Host` for the same reason. Any other request keeps
+/// the original's own `Host`, as it always had.
+fn same_origin_host(headers: &axum::http::HeaderMap) -> Option<axum::http::HeaderValue> {
+    let host = headers.get(header::HOST)?;
+    let origin = headers.get(header::ORIGIN)?.to_str().ok()?;
+    let origin_host = origin.split_once("://")?.1;
+    (origin_host == host.to_str().ok()?).then(|| host.clone())
+}
+
 /// Sends the request to the original and passes its answer through. Each call is one fallback.
 pub async fn proxy(State(original): State<Original>, req: Request) -> Response {
     let (parts, body) = req.into_parts();
@@ -320,6 +335,9 @@ pub async fn proxy(State(original): State<Original>, req: Request) -> Response {
         if !hop {
             request = request.header(name, value);
         }
+    }
+    if let Some(host) = same_origin_host(&parts.headers) {
+        request = request.header(header::HOST, host);
     }
     match request.send().await {
         Ok(answer) => {
@@ -575,5 +593,29 @@ pub async fn shutdown_signal() {
     #[cfg(not(unix))]
     {
         let _ = tokio::signal::ctrl_c().await;
+    }
+}
+
+#[cfg(test)]
+mod same_origin_tests {
+    use super::*;
+    use axum::http::{HeaderMap, HeaderValue};
+
+    fn headers(host: &str, origin: Option<&str>) -> HeaderMap {
+        let mut map = HeaderMap::new();
+        map.insert(header::HOST, HeaderValue::from_str(host).unwrap());
+        if let Some(origin) = origin {
+            map.insert(header::ORIGIN, HeaderValue::from_str(origin).unwrap());
+        }
+        map
+    }
+
+    #[test]
+    fn only_a_same_origin_request_keeps_its_host() {
+        let same = headers("127.0.0.1:4100", Some("http://127.0.0.1:4100"));
+        assert_eq!(same_origin_host(&same).unwrap(), "127.0.0.1:4100");
+        assert!(same_origin_host(&headers("127.0.0.1:4100", Some("http://localhost:3000"))).is_none());
+        assert!(same_origin_host(&headers("127.0.0.1:4100", None)).is_none());
+        assert!(same_origin_host(&headers("127.0.0.1:4100", Some("null"))).is_none());
     }
 }

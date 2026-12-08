@@ -177,7 +177,8 @@ pub struct MeCapabilities {
 }
 
 /// An item of `GET /groups/{ref}/documents/folders` (a plain `Envelope<Vec<_>>`).
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+/// `Serialize` too: a page rendered on the server hands it to the browser.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DocumentFolder {
     pub id: Id,
@@ -185,4 +186,12 @@ pub struct DocumentFolder {
     pub name: String,
     #[serde(default)]
     pub document_count: u64,
+}
+
+/// `GET /groups/{ref}`, as far as a page heading needs it: the group's id and
+/// name (the shell has much more; the rest is read when a screen shows it).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct GroupHeading {
+    pub id: Id,
+    pub name: String,
 }
