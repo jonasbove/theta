@@ -272,6 +272,9 @@ spec whose blockers are all closed.
    100%). Those cases, and the negative tests you write now, are the red tests.
 2. Port into `theta-server`, with tests. Visibility-sensitive code needs
    negative tests: who must NOT see it.
+   Build the slice's egui screen(s) in `theta-egui` on `theta-client` as well,
+   wasm32-compatible, with state and logic tests and accessible names and
+   roles ([ADR 0008](adr/0008-egui-replaces-next-app-on-the-web-and-meets-wcag-aa.md)).
 3. Declare the route: one row in `WIRED` (`theta-server/src/wired.rs`). Then
    tell the front door about the path; `cd rust/app && cargo test` prints the
    command while the two disagree
