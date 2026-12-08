@@ -3540,6 +3540,25 @@
     "s54-document-private-staff-outside",
     "s55-document-secret-staff-outside",
     "s56-document-secret-suspended-member",
-    "s57-document-secret-banned"
+    "s57-document-secret-banned",
+    "u01-email-prefs-mette",
+    "u02-email-prefs-ole",
+    "u03-email-prefs-staff",
+    "u04-email-prefs-with-another-session",
+    "u05-email-prefs-with-own-session",
+    "u06-email-prefs-with-staff-session",
+    "u07-email-prefs-malformed",
+    "u08-email-prefs-flipped-byte",
+    "u09-email-prefs-other-purpose",
+    "u10-email-prefs-unknown-key-id",
+    "u11-email-prefs-expired",
+    "u12-email-prefs-deleted-account",
+    "u13-email-prefs-other-member",
+    "u14-email-prefs-not-found-english",
+    "u15-email-prefs-not-found-with-session",
+    "u16-email-prefs-leading-zero",
+    "u17-email-prefs-token-too-long",
+    "u18-email-prefs-unknown-query",
+    "u19-email-prefs-encoded-dot"
   ]
 }

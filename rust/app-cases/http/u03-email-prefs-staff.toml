@@ -1,0 +1,13 @@
+[request]
+method = "GET"
+path = "/api/v1/email-preferences/456634374169695.4070908800.k1.${mail-sig:stig}"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"
+x-ratelimit-limit = "100000"
+x-ratelimit-remaining = "99508"
+x-ratelimit-reset = "[..]"

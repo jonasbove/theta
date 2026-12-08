@@ -17,6 +17,7 @@ pub mod db;
 pub mod discovery;
 pub mod dm_crypto;
 pub mod documents;
+pub mod email_preferences;
 pub mod group_rules;
 pub mod groups;
 pub mod http;

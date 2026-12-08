@@ -119,6 +119,7 @@ ratchets CONVENTIONS.md describes, on the fork only). Upstream has no
 | `rust/scripts/parity/` | The generator and inventories behind `PARITY.md`, and `problem-vectors.mts`: the original's problem catalogue, messages and locale rule as vectors (`theta-server/tests/vectors/problem-catalogue.json`), which the catalogue test runs to hold Rust to them; and `cursor-vectors.mts`, the same for the original's cursors (`theta-server/tests/vectors/cursor.json`, `tests/paging.rs`), with a `--decode` mode that reads cursors Rust minted |
 | `rust/scripts/dm/` | The original's DM cipher as a filter (`original-cipher.mts`): the DM crypto tests run it to compare Rust with the TypeScript it was ported from |
 | `rust/scripts/body/` | The scripts that have the original compute the body renderer's vectors (`rust/crates/theta-server/tests/body/`) and data tables |
+| `rust/scripts/email/` | The original's e-mail preferences tokens (`original-tokens.mts`): the golden vectors of `email_preferences.rs` and the tokens in the `u` and `w34`-`w37` replay cases |
 | `rust/scripts/notifications/` | The scripts that have the original compute the notification catalogue's registry and vectors (`rust/crates/theta-server/tests/notification_catalogue/`) |
 | `rust/docs/` | This file, the decision records (`adr/`) and the run handoffs (`handoffs/`) |
 | `rust/analysis/` | `rust-anything analyze --whole-app` output for `backend/` |
@@ -211,6 +212,16 @@ The egui client: `cd rust && cargo run -p theta-egui`, or
   the tokens in: `sessions.sh hide` takes them out. The `theta-session-token`
   rule in `.gitleaks.toml` (pre-commit and CI Publishable) refuses a token
   in `rust/`.
+- **A signed mail link's signature is a placeholder too**
+  ([#22](https://github.com/jonasbove/theta/issues/22)). The e-mail
+  preferences link `<user id>.<expiry>.k1.<signature>` is a credential on its
+  own, so a case carries its id, expiry and key id in clear and names the
+  signature: `${mail-sig:mette}`. The links are listed by name in
+  `MAIL_LINKS` in `sessions.mjs`, and `mint` has the original sign them
+  (`rust/scripts/email/original-tokens.mts`) for the template's user ids,
+  into the same `.sessions.env` (`mail-sig:<name>=<signature>`); a file
+  without them is minted again. `gen-inputs.mjs` builds a link with
+  `mailLink(name, userId)`.
 - **A branch with cases recorded before #134**, after rebasing onto it: take
   `rust-port`'s generated files as always, then `node rust/scripts/replay/sessions.mjs hide`.
   It turns every persona's token in both recordings into its placeholder, is

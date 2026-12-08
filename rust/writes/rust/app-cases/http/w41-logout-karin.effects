@@ -8,6 +8,8 @@ public.event_rsvps md5 5e8ba3b3236fac8bc8e14012f7127350
 public.group_feed_versions md5 a8d80ef5da6e148b99a201f6ab239731
 public.group_rules rows=11
 public.group_rules md5 [..]
+public.notification_preferences rows=1
+public.notification_preferences md5 fcea4d6dd54c390f2233ad6c72a5324c
 public.notifications rows=53
 public.notifications md5 [..]
 public.post_reads rows=11
@@ -21,5 +23,5 @@ public.signup_requests md5 [..]
 public.user_profiles rows=1
 public.user_profiles md5 d91a97ea569a7876800de4826b950ee7
 public.users md5 [..]
-shared_state.rate_limit_counters rows=10
-shared_state.rate_limit_counters md5 f8ff49cf64b10afd0a6ae343329bc20c
+shared_state.rate_limit_counters rows=11
+shared_state.rate_limit_counters md5 aa20a765b55ab1287e2a84acfe3f821a

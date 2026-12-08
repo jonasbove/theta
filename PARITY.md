@@ -46,12 +46,12 @@ sections 1-4 is information only.
 
 |  | Done / counted | Parity |
 | --- | --- | --- |
-| **Backend** (sections 1-4) | 8 / 695 | 1.2% |
+| **Backend** (sections 1-4) | 9 / 695 | 1.3% |
 | **Frontend** (section 5) | 0 / 143 | 0.0% |
 
 | Section | Side | Rows | n/a | Done / counted | Parity |
 | --- | --- | --- | --- | --- | --- |
-| 1.1 OpenAPI operations | backend | 342 | 0 | 4 / 342 | 1.2% |
+| 1.1 OpenAPI operations | backend | 342 | 0 | 5 / 342 | 1.5% |
 | 1.2 Routes outside the OpenAPI document | backend | 26 | 0 | 0 / 26 | 0.0% |
 | 2.1 pg-boss queues | backend | 30 | 1 | 0 / 29 | 0.0% |
 | 2.2 Operator commands and other processes | backend | 10 | 4 | 0 / 6 | 0.0% |
@@ -248,7 +248,7 @@ unverified member may call it, and whether the module is registered only with `T
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /email-preferences/{token}` | fastify | todo | todo | `email-preferences.ts:50`; signed; planned: [#22](https://github.com/jonasbove/theta/issues/22) |
+| `GET /email-preferences/{token}` | rust-replay-100% | done (verified by cargo test responses_match_the_openapi_contract, the_token_alone_decides_whose_switches_are_read, every_wrong_token_is_the_same_404, the_read_writes_nothing) | todo | `email-preferences.ts:50`; signed; [#22](https://github.com/jonasbove/theta/issues/22); `theta-server/src/email_preferences.rs`: the token verified as `verifyEmailPreferencesToken` does (golden vectors minted by the original, `rust/scripts/email/original-tokens.mts`), read as the token's member; replay cases `u01`-`u19` (two members' links and staff's, with and without a session, every wrong token the same 404) and `w34`-`w37` (the original writes a stored row, Rust reads it); the original's `test/api-v1-email-preferences.test.ts` passes over HTTP; requests the original answers before its handler still go to it by design (`wired.rs`): a token over 256 characters, any query string, an escape in the path; `PATCH` and `unsubscribe` stay the original's ([#67](https://github.com/jonasbove/theta/issues/67)); the screens are [#124](https://github.com/jonasbove/theta/issues/124) |
 | `PATCH /email-preferences/{token}` | fastify | todo | todo | `email-preferences.ts:64`; signed; unverified allowed; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
 | `POST /email-preferences/{token}/unsubscribe` | fastify | todo | todo | `email-preferences.ts:86`; signed; unverified allowed; planned: [#67](https://github.com/jonasbove/theta/issues/67) (to be split) |
 
@@ -1107,7 +1107,7 @@ published as `x-theta-visibility`. Row id: `vis:route:<label>`.
 | `viewerScoped` (`VIEWER_SCOPED`) | fastify | todo | n/a (server-side rule) | Anonymous callers allowed; the answer depends on who asks and the handler's queries apply the visibility predicates; 20 OpenAPI operations; source: `backend/src/http/define-route.ts`; planned: [#6](https://github.com/jonasbove/theta/issues/6) |
 | `authenticated` (`AUTHENTICATED`) | fastify | todo | n/a (server-side rule) | A session is required (401 otherwise); 166 OpenAPI operations; source: `backend/src/http/define-route.ts`; planned: [#6](https://github.com/jonasbove/theta/issues/6) |
 | `staff` (`STAFF`) | fastify | todo | n/a (server-side rule) | Site staff only; used by /admin/*; 35 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/site-admin.ts`; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
-| `signed` (`SIGNED`) | fastify | todo | n/a (server-side rule) | Authorized by a URL signature or upload token, not a session; the guard is a deliberate no-op and the handler verifies; 10 OpenAPI operations; source: `backend/src/http/define-route.ts`; planned: [#22](https://github.com/jonasbove/theta/issues/22) |
+| `signed` (`SIGNED`) | rust-wired | in progress | n/a (server-side rule) | Authorized by a URL signature or upload token, not a session; the guard is a deliberate no-op and the handler verifies; 10 OpenAPI operations; source: `backend/src/http/define-route.ts`; [#22](https://github.com/jonasbove/theta/issues/22): one of its routes, `GET /email-preferences/{token}` (`theta-server/src/email_preferences.rs`): the guard is a no-op as in the original, the handler verifies the token and answers a bad, forged, foreign-purpose, unknown-key, expired or deleted-account token with the same 404 (`tests/email_preferences.rs`, replay `u07`-`u15`); the media byte routes are not ported |
 | `group:exists` (`groupExists`) | rust-wired | in progress | n/a (server-side rule) | The :ref group's shell must be openable by the viewer, else 404; 44 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/group-scope.ts`; [#5](https://github.com/jonasbove/theta/issues/5): one of its routes, `GET /groups/{ref}/rules` (`theta-server/src/group_rules.rs`): the ref resolved under the page rule by `load_access` in `groups.rs`, a miss and a denial the same 404, before anything else in the request is read (a bad cursor on a group the rule refuses is the 404); replayed by id for all seven groups and by slug for four of them, for the personas the recording has on each (`r*-groups-ref-rules-*`, `s44`); negative tests in `tests/group_rules.rs`: outside a members-only sub-group, a deleted group, and a secret group's slug for a stranger, each byte for byte the missing group's 404 |
 | `group:content` (`groupVisible`) | rust-wired | in progress | n/a (server-side rule) | The :ref group's content must be visible to the viewer, else 404; 20 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/group-scope.ts`; slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): one of its routes |
 | `group:people` (`groupPeople`) | fastify | todo | n/a (server-side rule) | The people in the :ref group; not readable signed out; 4 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/group-scope.ts`; planned: [#27](https://github.com/jonasbove/theta/issues/27) |
