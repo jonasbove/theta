@@ -6,7 +6,7 @@
 //! A viewer the content rule refuses gets the server's own 404 sentence under
 //! the group's name, which the page rule shows them.
 //!
-//! NOT HERE YET (#101): the group header and its tabs, opening a folder, the
+//! NOT HERE YET (#128): the group header and its tabs, opening a folder, the
 //! file list and its search and paging, uploading, moving, renaming and
 //! deleting, the lock panel for a group whose content the viewer may not read.
 

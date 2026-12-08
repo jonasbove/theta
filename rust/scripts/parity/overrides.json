@@ -85,7 +85,7 @@
   },
   "page:/login": {
     "egui": "in progress",
-    "notes": "egui skeleton: `theta-egui/src/screens/login.rs`; [#2](https://github.com/jonasbove/theta/issues/2), then [#10](https://github.com/jonasbove/theta/issues/10) and [#13](https://github.com/jonasbove/theta/issues/13); web (Dioxus, [#102](https://github.com/jonasbove/theta/issues/102)): `theta-web/src/login.rs`, the email-and-password step, rendered on the server and hydrated, served same-origin by the front door; gated by `rust/scripts/web/e2e.sh` (the same Playwright specs pass against next-app and Dioxus: `next-app/e2e-fork/login.spec.ts` and upstream's `e2e-port/smoke.spec.ts` sign-in; axe WCAG 2.1 A/AA with colour contrast, house rules reported); not yet: the code by mail, the pitch, the phone layout, a connecting app (#101). The egui column is the desktop's; the web column comes with the column split",
+    "notes": "egui skeleton: `theta-egui/src/screens/login.rs`; [#2](https://github.com/jonasbove/theta/issues/2), then [#10](https://github.com/jonasbove/theta/issues/10) and [#13](https://github.com/jonasbove/theta/issues/13); web (Dioxus, [#102](https://github.com/jonasbove/theta/issues/102)): `theta-web/src/login.rs`, the email-and-password step, rendered on the server and hydrated, served same-origin by the front door; gated by `rust/scripts/web/e2e.sh` (the same Playwright specs pass against next-app and Dioxus: `next-app/e2e-fork/login.spec.ts` and upstream's `e2e-port/smoke.spec.ts` sign-in; axe WCAG 2.1 A/AA with colour contrast, house rules reported); not yet: the code by mail, the pitch, the phone layout, a connecting app ([#127](https://github.com/jonasbove/theta/issues/127)). The egui column is the desktop's; the web column comes with the column split ([#129](https://github.com/jonasbove/theta/issues/129))",
     "ops": "POST /sessions"
   },
   "rls:group_rules.group_rules_select": {
@@ -2151,7 +2151,7 @@
   },
   "page:/grupper/[slug]/dokumenter": {
     "egui": "in progress",
-    "notes": "egui skeleton: folders view only ([#2](https://github.com/jonasbove/theta/issues/2)); files in [#8](https://github.com/jonasbove/theta/issues/8); web (Dioxus, [#102](https://github.com/jonasbove/theta/issues/102)): `theta-web/src/documents.rs`, the folder shelf only, read on the server as the browser; gated by `rust/scripts/web/e2e.sh` (`next-app/e2e-fork/documents.spec.ts` against next-app and Dioxus, axe); not yet: the header and tabs, opening a folder, the files, the writes, the lock panel (#101)",
+    "notes": "egui skeleton: folders view only ([#2](https://github.com/jonasbove/theta/issues/2)); files in [#8](https://github.com/jonasbove/theta/issues/8); web (Dioxus, [#102](https://github.com/jonasbove/theta/issues/102)): `theta-web/src/documents.rs`, the folder shelf only, read on the server as the browser; gated by `rust/scripts/web/e2e.sh` (`next-app/e2e-fork/documents.spec.ts` against next-app and Dioxus, axe); not yet: the header and tabs, opening a folder, the files, the writes, the lock panel ([#128](https://github.com/jonasbove/theta/issues/128))",
     "ops": "GET /groups/{ref}, GET /groups/{ref}/documents/folders"
   },
   "http:cors": {

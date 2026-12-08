@@ -329,7 +329,7 @@ Locally: Chromium under `PLAYWRIGHT_BROWSERS_PATH` (default
 and `WEB_PORT` (default 4100) and the three ports after it.
 
 What the two pages do not do yet is in their modules' headers and in the
-tickets under [#101](https://github.com/jonasbove/theta/issues/101).
+tickets under [#101](https://github.com/jonasbove/theta/issues/101): [#127](https://github.com/jonasbove/theta/issues/127) (sign-in), [#128](https://github.com/jonasbove/theta/issues/128) (the documents tab), [#129](https://github.com/jonasbove/theta/issues/129) (static accessibility checks for theta-web, the web column).
 
 ## Working method
 

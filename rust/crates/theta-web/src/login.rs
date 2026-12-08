@@ -5,7 +5,7 @@
 //! answer sets; the browser sends `Origin`, so the token is not in the body
 //! (ADR 0004).
 //!
-//! NOT HERE YET (#101): the pitch and the group names behind it, the phone's
+//! NOT HERE YET (#127): the pitch and the group names behind it, the phone's
 //! two-step layout, the one-time code by mail (`askCode`, `sent`), signing in
 //! for a connecting app, and the saved-login auto-submit.
 
