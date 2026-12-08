@@ -17,14 +17,17 @@
 #   original.sh reads    no job queue (THETA_JOBS=off): a read enqueues
 #                        nothing, and the worker's boot and cron jobs would
 #                        otherwise write rows on the wall clock's schedule.
-#   original.sh writes   the queue on, so mail and push leave the process.
+#   original.sh writes   the queue on, so mail and push leave the process,
+#                        but no cron schedule (THETA_JOBS_CRON=off, #126): a
+#                        digest, reminder or purge that fired during the run
+#                        made its effects depend on the time of day.
 set -euo pipefail
 # THETA_REPLAY_MODE wins over the argument: the front door starts the original
 # with the command the READS recording saved, also when it replays the writes.
 mode="${THETA_REPLAY_MODE:-${1:-reads}}"
 case "$mode" in
   reads) export THETA_JOBS=off ;;
-  writes) export THETA_JOBS=all ;;
+  writes) export THETA_JOBS=all THETA_JOBS_CRON=off ;;
   *) echo "usage: original.sh reads|writes" >&2; exit 2 ;;
 esac
 here="$(cd "$(dirname "$0")" && pwd)"; repo="$(cd "$here/../../.." && pwd)"

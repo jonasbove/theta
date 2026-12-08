@@ -8,6 +8,7 @@ import { startOutboundMetrics } from "./lib/outbound-metrics.ts";
 import { prepareDummyHash } from "./auth/password.ts";
 import { passwordWorkSizing } from "./auth/password-work.ts";
 import { checkMitidAtBoot } from "./modules/auth/env.ts";
+import { cronSchedulesOn } from "./fork-jobs-cron.ts"; // FORK-ONLY (rust-port, #126)
 import { closeEmailTransport, selectTransport } from "./modules/mail/index.ts";
 import {
   startNotificationJobs,
@@ -158,7 +159,8 @@ await checkMigrationsAtBoot(app.log);
 if (cfg.THETA_JOBS !== "off") {
   const work = cfg.THETA_JOBS === "all";
   try {
-    await startNotificationJobs({ work, schedule: work });
+    // FORK-ONLY (rust-port, #126): `&& cronSchedulesOn()`, true unless THETA_JOBS_CRON=off.
+    await startNotificationJobs({ work, schedule: work && cronSchedulesOn() });
     app.log.info({ mode: cfg.THETA_JOBS }, "background jobs started");
   } catch (err) {
     /**
