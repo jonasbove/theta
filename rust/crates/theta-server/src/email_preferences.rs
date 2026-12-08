@@ -29,6 +29,7 @@ use serde::Serialize;
 
 use crate::crypto::{KeyRing, Purpose};
 use crate::db::ViewerTx;
+use crate::groups::MAX_SAFE_INTEGER;
 use crate::problem::{Problem, ok};
 use crate::request::Caller;
 use crate::{AppState, Error};
@@ -37,9 +38,6 @@ use axum::response::Response;
 /// `EMAIL_TOKEN_TTL_SECONDS`: an unsubscribe link has to keep working in an
 /// old mail.
 pub const TOKEN_TTL_SECONDS: i64 = 365 * 24 * 60 * 60;
-
-/// `Number.MAX_SAFE_INTEGER`.
-const MAX_SAFE_INTEGER: i64 = 9_007_199_254_740_991;
 
 /// What the token signs.
 fn payload(user_id: i64, expires: i64) -> String {
@@ -155,7 +153,8 @@ async fn read_as(state: &AppState, user_id: i64) -> Result<Option<EmailPreferenc
     Ok(Some(stored.unwrap_or(DEFAULTS)))
 }
 
-/// The whole operation. `token` is the DECODED `{token}` path segment;
+/// The whole operation. `token` is the `{token}` path segment as sent (a
+/// percent-escape goes to the original, `wired.rs`);
 /// `caller` is who `request::answer` let in, and only its language and
 /// request id are used.
 pub async fn get_email_preferences(
@@ -252,9 +251,24 @@ mod tests {
             format!("{good}\u{2028}"),
             // Padding the original would not have written.
             format!("{good}="),
+            // The same 32 bytes in a text the original would not have
+            // written: the last character's two spare bits set.
+            format!(
+                "{}{}",
+                &good[..good.len() - 1],
+                stray_bits(good.chars().last().unwrap())
+            ),
         ] {
             assert_eq!(verify_token(&keys, &bad, MINTED), None, "{bad:?}");
         }
+    }
+
+    /// The base64url character with the same high four bits as `c` and the
+    /// two low (spare, in a 43-character text) bits set.
+    fn stray_bits(c: char) -> char {
+        const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+        let at = ALPHABET.iter().position(|&b| b as char == c).unwrap();
+        ALPHABET[at | 0b11] as char
     }
 
     #[test]

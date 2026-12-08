@@ -158,10 +158,14 @@
     "notes": "planned: [#18](https://github.com/jonasbove/theta/issues/18)"
   },
   "op:GET /email-preferences/{token}": {
-    "notes": "planned: [#22](https://github.com/jonasbove/theta/issues/22)"
+    "backend": "rust-replay-100%",
+    "gate": "done (verified by cargo test responses_match_the_openapi_contract, the_token_alone_decides_whose_switches_are_read, every_wrong_token_is_the_same_404, the_read_writes_nothing)",
+    "notes": "[#22](https://github.com/jonasbove/theta/issues/22); `theta-server/src/email_preferences.rs`: the token verified as `verifyEmailPreferencesToken` does (golden vectors minted by the original, `rust/scripts/email/original-tokens.mts`), read as the token's member; replay cases `u01`-`u19` (two members' links and staff's, with and without a session, every wrong token the same 404) and `w34`-`w37` (the original writes a stored row, Rust reads it); the original's `test/api-v1-email-preferences.test.ts` passes over HTTP; requests the original answers before its handler still go to it by design (`wired.rs`): a token over 256 characters, any query string, an escape in the path; `PATCH` and `unsubscribe` stay the original's ([#67](https://github.com/jonasbove/theta/issues/67)); the screens are [#124](https://github.com/jonasbove/theta/issues/124)"
   },
   "vis:route:signed": {
-    "notes": "planned: [#22](https://github.com/jonasbove/theta/issues/22)"
+    "backend": "rust-wired",
+    "gate": "in progress",
+    "notes": "[#22](https://github.com/jonasbove/theta/issues/22): one of its routes, `GET /email-preferences/{token}` (`theta-server/src/email_preferences.rs`): the guard is a no-op as in the original, the handler verifies the token and answers a bad, forged, foreign-purpose, unknown-key, expired or deleted-account token with the same 404 (`tests/email_preferences.rs`, replay `u07`-`u15`); the media byte routes are not ported"
   },
   "op:GET /events/{id}/host-groups": {
     "notes": "planned: [#23](https://github.com/jonasbove/theta/issues/23)"

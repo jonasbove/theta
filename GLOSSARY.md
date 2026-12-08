@@ -138,6 +138,10 @@ _Avoid_: login, token
 How a request presents its **Session**: the browser's cookie, or the app's bearer header. One session, either carrier.
 _Avoid_: auth method, credential type
 
+**Signed link**:
+An address that is its own credential: whoever holds it may do the one thing it was made for, without a **Session**. The link in a notification mail's footer opens that member's e-mail switches for a year. A **Session** sent along changes nothing.
+_Avoid_: magic link, token URL
+
 ### Refusing
 
 **Problem**:

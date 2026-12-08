@@ -119,6 +119,7 @@ ratchets CONVENTIONS.md describes, on the fork only). Upstream has no
 | `rust/scripts/parity/` | The generator and inventories behind `PARITY.md`, and `problem-vectors.mts`: the original's problem catalogue, messages and locale rule as vectors (`theta-server/tests/vectors/problem-catalogue.json`), which the catalogue test runs to hold Rust to them; and `cursor-vectors.mts`, the same for the original's cursors (`theta-server/tests/vectors/cursor.json`, `tests/paging.rs`), with a `--decode` mode that reads cursors Rust minted |
 | `rust/scripts/dm/` | The original's DM cipher as a filter (`original-cipher.mts`): the DM crypto tests run it to compare Rust with the TypeScript it was ported from |
 | `rust/scripts/body/` | The scripts that have the original compute the body renderer's vectors (`rust/crates/theta-server/tests/body/`) and data tables |
+| `rust/scripts/email/` | The original's e-mail preferences tokens (`original-tokens.mts`): the golden vectors of `email_preferences.rs` and the tokens in the `u` and `w34`-`w37` replay cases |
 | `rust/scripts/notifications/` | The scripts that have the original compute the notification catalogue's registry and vectors (`rust/crates/theta-server/tests/notification_catalogue/`) |
 | `rust/docs/` | This file, the decision records (`adr/`) and the run handoffs (`handoffs/`) |
 | `rust/analysis/` | `rust-anything analyze --whole-app` output for `backend/` |

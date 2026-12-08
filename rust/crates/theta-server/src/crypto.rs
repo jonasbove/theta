@@ -71,12 +71,6 @@ fn hmac_sha256(key: &[u8; 32], message: &[u8]) -> [u8; 32] {
     mac.finalize().into_bytes().into()
 }
 
-/// `timingSafeEqual` after the original's length check: the length is not
-/// secret (every signature has the same one), the bytes are.
-fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
-    a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
-}
-
 impl KeyRing {
     /// `parseMasterKeys`: `kid:base64,kid:base64`, each key 32 bytes; and
     /// `active`, the key id new values are made under, which must be in it.
@@ -173,19 +167,24 @@ impl KeyRing {
         base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(hmac_sha256(&self.cursor, message))
     }
 
+    /// The key `purpose` signs and verifies with under `kid`, if the ring has
+    /// one. A media URL carries no key id: only the active key's is kept.
+    fn key_for(&self, purpose: Purpose, kid: &str) -> Option<&[u8; 32]> {
+        match purpose {
+            Purpose::MediaUrl => (kid == self.active).then_some(&self.media_url),
+            Purpose::EmailPreferences => self.email_preferences.get(kid),
+        }
+    }
+
     /// `signWithKeyId`: `<kid>.<base64url HMAC-SHA256>` under the ACTIVE
     /// key's derivation for `purpose`.
     pub fn sign_with_key_id(&self, purpose: Purpose, message: &str) -> String {
-        let key = match purpose {
-            Purpose::MediaUrl => &self.media_url,
-            // INFALLIBLE: `of` refuses a ring without its active key id, and
-            // every purpose key is derived for every key id there.
-            #[allow(clippy::expect_used)]
-            Purpose::EmailPreferences => self
-                .email_preferences
-                .get(&self.active)
-                .expect("the active key id is in the ring"),
-        };
+        // INFALLIBLE: `of` refuses a ring without its active key id, and
+        // every purpose key is derived for the active one.
+        #[allow(clippy::expect_used)]
+        let key = self
+            .key_for(purpose, &self.active)
+            .expect("the active key id is in the ring");
         let signature = base64::engine::general_purpose::URL_SAFE_NO_PAD
             .encode(hmac_sha256(key, message.as_bytes()));
         format!("{}.{signature}", self.active)
@@ -194,8 +193,12 @@ impl KeyRing {
     /// `verifyWithKeyId`: whether `signed` is `<kid>.<base64url HMAC>` of
     /// `message` under `kid`'s key for `purpose`, for any key in the ring.
     /// An unknown or malformed key id is `false`, never an error: every
-    /// caller answers a bad signature with a 404. The comparison is of the
-    /// base64url TEXT, in constant time, as the original compares it.
+    /// caller answers a bad signature with a 404.
+    ///
+    /// The original compares the base64url TEXT. Here the text is decoded
+    /// strictly (no padding, no stray bits: exactly one text per 32 bytes,
+    /// the one the original writes) and the bytes are compared by `hmac`'s
+    /// own constant-time check, which is the same answer.
     pub fn verify_with_key_id(&self, purpose: Purpose, message: &str, signed: &str) -> bool {
         // `splitKeyId`: the first dot, a key id before it.
         let Some((kid, rest)) = signed.split_once('.') else {
@@ -204,18 +207,17 @@ impl KeyRing {
         if !is_key_id(kid) {
             return false;
         }
-        let key = match purpose {
-            Purpose::EmailPreferences => self.email_preferences.get(kid),
-            // A media URL carries no key id; its signature is checked by the
-            // byte routes, which are not ported.
-            Purpose::MediaUrl => None,
-        };
-        let Some(key) = key else {
+        let Some(key) = self.key_for(purpose, kid) else {
             return false;
         };
-        let expected = base64::engine::general_purpose::URL_SAFE_NO_PAD
-            .encode(hmac_sha256(key, message.as_bytes()));
-        constant_time_eq(expected.as_bytes(), rest.as_bytes())
+        let Ok(signature) = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(rest) else {
+            return false;
+        };
+        // INFALLIBLE: HMAC accepts a key of any length.
+        #[allow(clippy::expect_used)]
+        let mut mac = Hmac::<Sha256>::new_from_slice(key).expect("HMAC takes any key length");
+        mac.update(message.as_bytes());
+        mac.verify_slice(&signature).is_ok()
     }
 
     /// `hashToken`: what a `sessions.token_hash` lookup matches on, or `None`
