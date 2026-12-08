@@ -304,7 +304,13 @@ jobs:
 
       # Only rust/ (and the files at the root): upstream has a file named
       # `backend/src/http/nul.ts`, and `nul` is a reserved name on Windows, so
-      # a full checkout fails there. The desktop crates read nothing outside rust/.
+      # a full checkout fails there. Git refuses the path while reading the
+      # index even when the sparse checkout leaves it out of the working tree,
+      # so its NTFS check is off too; nothing outside rust/ is written. The
+      # desktop crates read nothing outside rust/.
+      - name: Let Windows check out a tree with a reserved file name in it
+        if: runner.os == 'Windows'
+        run: git config --global core.protectNTFS false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: rust
