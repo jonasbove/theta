@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/me"
 
 [request.headers]
-Authorization = "Bearer k1.1rUFoey7j94k9H0WGl2GXU7Im2aEeUG4o2UnoB9_B08"
+Authorization = "Bearer ${session:anne}"
 
 [response]
 status = 200

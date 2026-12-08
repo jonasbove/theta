@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/groups/900194175677628/attachments"
 
 [request.headers]
-Cookie = "_t=k1.46YzmeO3SPzoPapgYTchi_r54EwaIZNGaODhtTdnTA8"
+Cookie = "_t=${session:bent}"
 
 [response]
 status = 404

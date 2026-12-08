@@ -5,7 +5,7 @@ body = '{"name":"Fra en suspenderet"}'
 
 [request.headers]
 Content-Type = "application/json"
-Cookie = "_t=k1.gqu1iVbrYm6tw8k4vr3c1ZYF9CF2nhcyVkIERWLSJQY"
+Cookie = "_t=${session:susanne}"
 X-Theta-Client = "theta-replay/1.0"
 
 [response]

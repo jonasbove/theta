@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/groups/900194175677628/broadcasts"
 
 [request.headers]
-Cookie = "_t=k1.SwrJf6S-S7F3x0k_DtyzRzgNSsMhLAAUdXyAa4vulgw"
+Cookie = "_t=${session:kasper}"
 
 [response]
 status = 404

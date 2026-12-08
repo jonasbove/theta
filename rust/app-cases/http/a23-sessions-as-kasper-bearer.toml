@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/sessions"
 
 [request.headers]
-Authorization = "Bearer k1.SwrJf6S-S7F3x0k_DtyzRzgNSsMhLAAUdXyAa4vulgw"
+Authorization = "Bearer ${session:kasper}"
 
 [response]
 status = 401

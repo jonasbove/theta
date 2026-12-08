@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/groups/900194175677628/documents/folders"
 
 [request.headers]
-Cookie = "_t=k1.pB5uaHHk7Z1C2vaKJA-iSiBWtyySHMIwxPjnrK1JQVM"
+Cookie = "_t=${session:soeren-expired}"
 
 [response]
 status = 404

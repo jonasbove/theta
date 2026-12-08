@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/groups/900194175677628/dm-reports"
 
 [request.headers]
-Cookie = "_t=k1.iUdzaEtRTuuUIZq22nUebVEWOuCGxlGbOvj1A27_kyw"
+Cookie = "_t=${session:emma}"
 
 [response]
 status = 404

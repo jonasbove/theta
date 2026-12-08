@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/admin/groups/900194175677628/features"
 
 [request.headers]
-Cookie = "_t=k1.mdJTBiaMJ4eJmVr_OGN6GjDrhOLzTx6Qv6gkQHIJ-0w"
+Cookie = "_t=${session:nuka}"
 
 [response]
 status = 403
