@@ -24,7 +24,7 @@ This is the owner's decision of 2026-12-08 on [#14](https://github.com/jonasbove
 - **`PARITY.md`** reports the frontend as two columns, `web (dioxus)` and `desktop (egui)`, each with its own percentage.
 - **The egui web build** keeps compiling for `wasm32-unknown-unknown` for now but is no longer a product target and gets no accessibility work; removing that target is a later cleanup ticket.
 - **[#13](https://github.com/jonasbove/theta/issues/13)**: serving the web build same-origin from the front door is done by the tracer for Dioxus.
-- **Mobile**: Dioxus mobile could later replace the Expo app. That is not decided, and no work is done on it.
+- **Mobile**: decided the same day in [ADR 0010](0010-platforms-egui-on-desktop-dioxus-on-web-and-mobile.md): Dioxus mobile replaces the Expo app, and egui is the desktop app only.
 
 ## Considered Options
 
