@@ -9,6 +9,7 @@
       "path": "../crates/theta-server",
       "commands": [],
       "routes": [
+        "/api/v1/group-count",
         "/api/v1/groups/{ref}/documents/folders",
         "/api/v1/groups/{ref}/rules",
         "/api/v1/groups/{ref}"

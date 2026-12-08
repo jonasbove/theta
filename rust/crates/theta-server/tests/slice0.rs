@@ -1306,6 +1306,26 @@ async fn contract_cases(w: &World, operation: &str) -> Vec<ContractCase> {
             }
             cases
         }
+        "GET /group-count" => {
+            // PUBLIC: nobody is refused, so the one status to prove is the
+            // 200, for nobody and for each kind of session. The filtered
+            // answers and the `422` for a `parent` that cannot name a group
+            // are held to their schemas in `tests/discovery.rs` (a case here
+            // carries no query string).
+            ["anonymous", "mette", "ole", "karin", "stig", "kasper"]
+                .into_iter()
+                .map(|who| ContractCase {
+                    label: format!("as {who}"),
+                    headers: if who == "anonymous" {
+                        HeaderMap::new()
+                    } else {
+                        cookie(who)
+                    },
+                    path: Vec::new(),
+                    expect: 200,
+                })
+                .collect()
+        }
         _ => Vec::new(),
     }
 }

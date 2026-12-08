@@ -36,7 +36,7 @@ use axum::response::Response;
 use crate::openapi::{Document, Operation, Param};
 use crate::request::{self, Caller, Incoming};
 use crate::session::Freshness;
-use crate::{AppState, Error, documents, group_rules, groups};
+use crate::{AppState, Error, discovery, documents, group_rules, groups};
 use std::net::IpAddr;
 
 /// One wired route, as its author writes it.
@@ -92,6 +92,21 @@ pub static WIRED: &[Wired] = &[
         freshness: Freshness::MayBeCached,
         handler: |state, call, caller| {
             Box::pin(groups::shell::get_group(state, caller, call.path("ref")))
+        },
+    },
+    Wired {
+        method: Method::GET,
+        path: "/group-count",
+        freshness: Freshness::MayBeCached,
+        handler: |state, call, caller| {
+            Box::pin(discovery::get_group_count(
+                state,
+                caller,
+                call.query("q"),
+                call.query("parent"),
+                // The schema admits one value, `true`: present is on.
+                call.query("public").is_some(),
+            ))
         },
     },
 ];

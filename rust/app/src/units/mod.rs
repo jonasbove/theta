@@ -86,13 +86,21 @@ fn decode(text: &str) -> String {
 
 pub fn router() -> Router<Original> {
     Router::new()
-        .route("/api/v1/groups/{ref}", any(route_2))
-        .route("/api/v1/groups/{ref}/documents/folders", any(route_0))
-        .route("/api/v1/groups/{ref}/rules", any(route_1))
+        .route("/api/v1/group-count", any(route_0))
+        .route("/api/v1/groups/{ref}", any(route_3))
+        .route("/api/v1/groups/{ref}/documents/folders", any(route_1))
+        .route("/api/v1/groups/{ref}/rules", any(route_2))
         .fallback(original::proxy)
 }
 
 async fn route_0(State(original): State<Original>, req: Request) -> Response {
+    if sent_to_original("THETA_SERVER") {
+        return original::proxy(State(original), req).await;
+    }
+    theta_server::handle("/api/v1/group-count", HashMap::new(), req).await
+}
+
+async fn route_1(State(original): State<Original>, req: Request) -> Response {
     if sent_to_original("THETA_SERVER") {
         return original::proxy(State(original), req).await;
     }
@@ -104,7 +112,7 @@ async fn route_0(State(original): State<Original>, req: Request) -> Response {
     .await
 }
 
-async fn route_1(State(original): State<Original>, req: Request) -> Response {
+async fn route_2(State(original): State<Original>, req: Request) -> Response {
     if sent_to_original("THETA_SERVER") {
         return original::proxy(State(original), req).await;
     }
@@ -116,7 +124,7 @@ async fn route_1(State(original): State<Original>, req: Request) -> Response {
     .await
 }
 
-async fn route_2(State(original): State<Original>, req: Request) -> Response {
+async fn route_3(State(original): State<Original>, req: Request) -> Response {
     if sent_to_original("THETA_SERVER") {
         return original::proxy(State(original), req).await;
     }

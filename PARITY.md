@@ -46,12 +46,12 @@ sections 1-4 is information only.
 
 |  | Done / counted | Parity |
 | --- | --- | --- |
-| **Backend** (sections 1-4) | 7 / 695 | 1.0% |
+| **Backend** (sections 1-4) | 8 / 695 | 1.2% |
 | **Frontend** (section 5) | 0 / 143 | 0.0% |
 
 | Section | Side | Rows | n/a | Done / counted | Parity |
 | --- | --- | --- | --- | --- | --- |
-| 1.1 OpenAPI operations | backend | 342 | 0 | 3 / 342 | 0.9% |
+| 1.1 OpenAPI operations | backend | 342 | 0 | 4 / 342 | 1.2% |
 | 1.2 Routes outside the OpenAPI document | backend | 26 | 0 | 0 / 26 | 0.0% |
 | 2.1 pg-boss queues | backend | 30 | 1 | 0 / 29 | 0.0% |
 | 2.2 Operator commands and other processes | backend | 10 | 4 | 0 / 6 | 0.0% |
@@ -375,7 +375,7 @@ unverified member may call it, and whether the module is registered only with `T
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /group-count` | fastify | todo | todo | `groups.ts:985`; public; planned: [#24](https://github.com/jonasbove/theta/issues/24) |
+| `GET /group-count` | rust-replay-100% | done (verified by cargo test responses_match_the_openapi_contract) | todo | `groups.ts:985`; public; [#24](https://github.com/jonasbove/theta/issues/24); `theta-server/src/discovery.rs`; replay cases `r037-group-count-*` (anon, karin, mette, ole; no query: the recording has no case with `parent`, `q` or `public`, and none for the other seventeen personas); those are proven by a differential run, not a gate: 1104 requests (52 queries as each of 21 sessions, and 12 with a bearer token or a locale cookie) sent to the front door answered by Rust and again answered by the original, identical; `tests/discovery.rs` pins the original's numbers from that run: every persona, the filters, a secret group counting for its member only, a parent the viewer may not open, the `422` for a `parent` that cannot name a group in da/en/kl, and the filtered 200 and the 422 against the response schemas; the contract test proves the plain 200; the original's `test/api-v1-subgroups.test.ts` and `test/api-v1-groups-recommended.test.ts` pass over HTTP with this route answered by Rust; a search word that arrives escaped (a space, a quote, a Danish letter from a browser) still goes to the original by design (`wired.rs`; follow-up [#99](https://github.com/jonasbove/theta/issues/99)), as does a query its schema refuses and a `q` of whitespace alone (the original trims before it measures); a word sent as raw UTF-8 is answered by Rust, as the original reads it; the original's one-minute cache of the answer is not ported (its writes clear it in a process this side cannot see), so this side counts every time |
 | `GET /group-locations` | fastify | todo | todo | `groups.ts:1015`; public; planned: [#28](https://github.com/jonasbove/theta/issues/28) |
 | `GET /group-points` | fastify | todo | todo | `groups.ts:1093`; public; planned: [#28](https://github.com/jonasbove/theta/issues/28) |
 | `GET /groups` | fastify | todo | todo | `groups.ts:780`; public; planned: [#28](https://github.com/jonasbove/theta/issues/28) |
@@ -1103,7 +1103,7 @@ published as `x-theta-visibility`. Row id: `vis:route:<label>`.
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `public` (`PUBLIC`) | fastify | todo | n/a (server-side rule) | Anonymous callers allowed; nothing to authorize; 43 OpenAPI operations; source: `backend/src/http/define-route.ts`; planned: [#24](https://github.com/jonasbove/theta/issues/24) |
+| `public` (`PUBLIC`) | rust-wired | in progress | n/a (server-side rule) | Anonymous callers allowed; nothing to authorize; 43 OpenAPI operations; source: `backend/src/http/define-route.ts`; [#24](https://github.com/jonasbove/theta/issues/24): the first of its routes, `GET /group-count` (`theta-server/src/discovery.rs`): no guard and no denial (`Visibility::Public` owes the contract test no status but the 200); what a viewer may not see is kept out by the route's own predicate, here the listed rule (`group_listed` in `groups.rs`) as the viewer and under RLS; negative tests in `tests/discovery.rs`: a secret group raises the count for its member and not for a stranger, platform staff outside it, someone pending in it or the anonymous viewer; the `groups_select` policy shows a secret group's row to anyone, so the predicate is what keeps it out (`the_policy_is_wider_than_the_listed_rule`); and a parent the viewer may not open answers byte for byte what a missing one does; the row covers every route declared `public`, so it stays in progress until the last of them is wired |
 | `viewerScoped` (`VIEWER_SCOPED`) | fastify | todo | n/a (server-side rule) | Anonymous callers allowed; the answer depends on who asks and the handler's queries apply the visibility predicates; 20 OpenAPI operations; source: `backend/src/http/define-route.ts`; planned: [#6](https://github.com/jonasbove/theta/issues/6) |
 | `authenticated` (`AUTHENTICATED`) | fastify | todo | n/a (server-side rule) | A session is required (401 otherwise); 166 OpenAPI operations; source: `backend/src/http/define-route.ts`; planned: [#6](https://github.com/jonasbove/theta/issues/6) |
 | `staff` (`STAFF`) | fastify | todo | n/a (server-side rule) | Site staff only; used by /admin/*; 35 OpenAPI operations; source: `backend/src/http/define-route.ts`, `backend/src/http/site-admin.ts`; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
