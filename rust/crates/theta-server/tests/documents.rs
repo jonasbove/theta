@@ -174,10 +174,10 @@ impl World {
     }
 
     /// The list as `who`, by `group_ref`, with a query.
-    async fn list(&self, who: &str, group_ref: &str, query: Q<'_>) -> (StatusCode, String) {
+    async fn list(&self, who: &str, group_ref: &str, query: ListQuery<'_>) -> (StatusCode, String) {
         let response = self
             .ask(who, |caller| {
-                get_documents(&self.state, caller, group_ref, query.as_list())
+                get_documents(&self.state, caller, group_ref, query)
             })
             .await
             .unwrap();
@@ -204,26 +204,6 @@ impl World {
         .execute(&mut root)
         .await
         .unwrap();
-    }
-}
-
-/// The query parameters of the list, as the request wrote them.
-#[derive(Clone, Copy, Default)]
-struct Q<'a> {
-    q: Option<&'a str>,
-    folder_id: Option<&'a str>,
-    limit: Option<&'a str>,
-    cursor: Option<&'a str>,
-}
-
-impl<'a> Q<'a> {
-    fn as_list(self) -> ListQuery<'a> {
-        ListQuery {
-            q: self.q,
-            folder_id: self.folder_id,
-            limit: self.limit,
-            cursor: self.cursor,
-        }
     }
 }
 
@@ -288,7 +268,7 @@ async fn a_private_or_secret_document_is_not_there_for_anyone_outside() {
             "bent",
             "erik",
         ] {
-            let (status, body) = w.list(who, &id, Q::default()).await;
+            let (status, body) = w.list(who, &id, ListQuery::default()).await;
             assert_eq!(status, StatusCode::NOT_FOUND, "{who} lists {group}");
             assert_eq!(stable(&body), NOT_FOUND, "{who} lists {group}");
             let (status, body) = w.one(who, &doc).await;
@@ -300,7 +280,7 @@ async fn a_private_or_secret_document_is_not_there_for_anyone_outside() {
             assert_eq!(stable(&body), NOT_FOUND, "{who} reads a file of {group}");
         }
         // A member reads both.
-        let (status, _) = w.list("mette", &id, Q::default()).await;
+        let (status, _) = w.list("mette", &id, ListQuery::default()).await;
         assert_eq!(status, StatusCode::OK);
         let (status, _) = w.one("mette", &doc).await;
         assert_eq!(status, StatusCode::OK);
@@ -311,7 +291,9 @@ async fn a_private_or_secret_document_is_not_there_for_anyone_outside() {
         (status, stable(&body)),
         (StatusCode::NOT_FOUND, NOT_FOUND.to_owned())
     );
-    let (status, body) = w.list("mette", "999999999999999", Q::default()).await;
+    let (status, body) = w
+        .list("mette", "999999999999999", ListQuery::default())
+        .await;
     assert_eq!(
         (status, stable(&body)),
         (StatusCode::NOT_FOUND, NOT_FOUND.to_owned())
@@ -365,9 +347,9 @@ async fn nothing_resolves_under_the_wrong_group() {
         .list(
             "mette",
             &private,
-            Q {
+            ListQuery {
                 folder_id: Some(&folder),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -377,9 +359,9 @@ async fn nothing_resolves_under_the_wrong_group() {
         .list(
             "mette",
             &public,
-            Q {
+            ListQuery {
                 folder_id: Some(&folder),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -391,9 +373,9 @@ async fn nothing_resolves_under_the_wrong_group() {
         .list(
             "mette",
             &public,
-            Q {
+            ListQuery {
                 limit: Some("1"),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -405,9 +387,9 @@ async fn nothing_resolves_under_the_wrong_group() {
         .list(
             "mette",
             &private,
-            Q {
+            ListQuery {
                 cursor: Some(&cursor),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -418,10 +400,10 @@ async fn nothing_resolves_under_the_wrong_group() {
         .list(
             "mette",
             &public,
-            Q {
+            ListQuery {
                 cursor: Some(&cursor),
                 q: Some("referat"),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -431,9 +413,9 @@ async fn nothing_resolves_under_the_wrong_group() {
         .list(
             "ole",
             &private,
-            Q {
+            ListQuery {
                 cursor: Some(&cursor),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -457,7 +439,7 @@ async fn the_list_pages_newest_first_and_filters() {
             .map(|d| d["id"].as_i64().unwrap())
             .collect()
     };
-    let (_, all) = w.list("ole", &public, Q::default()).await;
+    let (_, all) = w.list("ole", &public, ListQuery::default()).await;
     let every = ids(&all);
     assert_eq!(every.len(), 2);
     assert!(every[0] > every[1], "same created_at: id DESC");
@@ -467,9 +449,9 @@ async fn the_list_pages_newest_first_and_filters() {
         .list(
             "ole",
             &public,
-            Q {
+            ListQuery {
                 limit: Some("1"),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -483,10 +465,10 @@ async fn the_list_pages_newest_first_and_filters() {
         .list(
             "ole",
             &public,
-            Q {
+            ListQuery {
                 limit: Some("1"),
                 cursor: Some(&cursor),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -497,9 +479,9 @@ async fn the_list_pages_newest_first_and_filters() {
         .list(
             "ole",
             &public,
-            Q {
+            ListQuery {
                 cursor: Some(""),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -510,9 +492,9 @@ async fn the_list_pages_newest_first_and_filters() {
         .list(
             "ole",
             &public,
-            Q {
+            ListQuery {
                 q: Some("REFERATER-2"),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -525,9 +507,9 @@ async fn the_list_pages_newest_first_and_filters() {
         .list(
             "ole",
             &public,
-            Q {
+            ListQuery {
                 q: Some("budget"),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -548,9 +530,9 @@ async fn the_list_pages_newest_first_and_filters() {
         .list(
             "ole",
             &public,
-            Q {
+            ListQuery {
                 folder_id: Some(""),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -561,9 +543,9 @@ async fn the_list_pages_newest_first_and_filters() {
         .list(
             "ole",
             &public,
-            Q {
+            ListQuery {
                 folder_id: Some(&named),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -576,9 +558,9 @@ async fn the_list_pages_newest_first_and_filters() {
         .list(
             "ole",
             &public,
-            Q {
+            ListQuery {
                 folder_id: Some(&zeroed),
-                ..Q::default()
+                ..ListQuery::default()
             },
         )
         .await;
@@ -594,26 +576,26 @@ async fn what_is_left_to_the_original() {
     let w = World::new("left").await;
     let public = w.group(PUBLIC).await.to_string();
     for query in [
-        Q {
+        ListQuery {
             folder_id: Some("0"),
-            ..Q::default()
+            ..ListQuery::default()
         },
-        Q {
+        ListQuery {
             folder_id: Some("99999999999999999999"),
-            ..Q::default()
+            ..ListQuery::default()
         },
-        Q {
+        ListQuery {
             folder_id: Some("9007199254740992"),
-            ..Q::default()
+            ..ListQuery::default()
         },
-        Q {
+        ListQuery {
             q: Some("   "),
-            ..Q::default()
+            ..ListQuery::default()
         },
     ] {
         let answer = w
             .ask("ole", |caller| {
-                get_documents(&w.state, caller, &public, query.as_list())
+                get_documents(&w.state, caller, &public, query)
             })
             .await;
         assert!(answer.is_err(), "{:?} {:?}", query.folder_id, query.q);
@@ -664,7 +646,7 @@ async fn who_may_delete_a_document() {
         ("anonymous", false),
         ("susanne", false),
     ] {
-        let (status, list) = w.list(who, &public, Q::default()).await;
+        let (status, list) = w.list(who, &public, ListQuery::default()).await;
         assert_eq!(status, StatusCode::OK, "{who}");
         assert_eq!(row(&list)["can"]["delete"], may, "{who} in the list");
         let (status, one) = w.one(who, &doc.to_string()).await;
@@ -703,7 +685,7 @@ async fn who_may_delete_a_document() {
         "update users set deleted_at = now() where id = {ole}"
     ))
     .await;
-    let (_, list) = w.list("gorm", &public, Q::default()).await;
+    let (_, list) = w.list("gorm", &public, ListQuery::default()).await;
     assert_eq!(row(&list)["uploadedBy"], Value::Null);
     let (_, one) = w.one("mads", &doc.to_string()).await;
     assert_eq!(row(&one)["uploadedBy"], Value::Null);
@@ -717,7 +699,7 @@ async fn who_may_delete_a_document() {
 async fn a_public_document_row() {
     let w = World::new("row").await;
     let public = w.group(PUBLIC).await.to_string();
-    let (status, body) = w.list("anonymous", &public, Q::default()).await;
+    let (status, body) = w.list("anonymous", &public, ListQuery::default()).await;
     assert_eq!(status, StatusCode::OK);
     let first = &json_of(&body)["data"][0];
     // In the serializer's order (the JSON text, not the parsed map).
@@ -800,7 +782,7 @@ async fn a_url_signed_by_rust_is_served_by_the_originals_media_route() {
     let private = w.group(PRIVATE).await.to_string();
     let public = w.group(PUBLIC).await.to_string();
     let before = now_ms();
-    let (_, list) = w.list("mette", &private, Q::default()).await;
+    let (_, list) = w.list("mette", &private, ListQuery::default()).await;
     let doc = w.document_in(PRIVATE).await;
     let (_, one) = w.one("mette", &doc.to_string()).await;
     let after = now_ms();
@@ -830,7 +812,7 @@ async fn a_url_signed_by_rust_is_served_by_the_originals_media_route() {
     );
     let other_variant = listed.replace("/full?", "/thumb?");
 
-    let (_, public_list) = w.list("anonymous", &public, Q::default()).await;
+    let (_, public_list) = w.list("anonymous", &public, ListQuery::default()).await;
     let plain = json_of(&public_list)["data"][0]["url"]
         .as_str()
         .unwrap()

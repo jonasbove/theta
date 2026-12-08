@@ -35,6 +35,8 @@ use crate::{AppState, Error};
 /// `MEDIA_V1_PREFIX`.
 pub const MEDIA_V1_PREFIX: &str = "/api/v1/media";
 
+/// The `full` rendition's variant: the original bytes (a document).
+pub const FULL_VARIANT: &str = "full";
 /// `COVER_VARIANT`: a cover, capped at 2048 px.
 pub const COVER_VARIANT: &str = "cover";
 /// A cover's thumbnail and its 2x (two of `AVATAR_SIZES`' `s<n>` variants).

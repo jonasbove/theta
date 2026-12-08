@@ -35,8 +35,9 @@
 
 use crate::db::ViewerTx;
 use crate::group_rules::iso_millis;
+use crate::groups::shell::{GroupSummary, summary};
 use crate::groups::{self, GroupAccess, Rule, group_visible};
-use crate::media_url::{self, Signer};
+use crate::media_url::{self, FULL_VARIANT, Signer};
 use crate::paging::{Cursors, Part, Position, keep_page, limit_of, ok_page, rows_to_fetch};
 use crate::problem::{Problem, ok};
 use crate::request::Caller;
@@ -140,14 +141,6 @@ pub struct DocumentDetail {
     pub group: GroupSummary,
 }
 
-/// `GroupSummary` (`groupSummary`): the slug is the id as a string.
-#[derive(Debug, Serialize)]
-pub struct GroupSummary {
-    pub id: i64,
-    pub slug: String,
-    pub name: String,
-}
-
 /// `DocumentFolderRef`: one level, the id and the name.
 #[derive(Debug, Serialize)]
 pub struct FolderRef {
@@ -177,9 +170,6 @@ pub fn document_capabilities(
         delete: is_uploader || access.can_moderate(),
     }
 }
-
-/// `MEDIA RENDITION full`: a document is served whole.
-const FULL: &str = "full";
 
 /// One row of `documents` with what its wire shape is made from (`DocumentRow`).
 #[derive(sqlx::FromRow)]
@@ -228,18 +218,23 @@ const JOIN_UPLOADER_AND_FOLDER: &str = r#"
       LEFT JOIN document_folders ON document_folders.id = documents.folder_id"#;
 
 impl Row {
-    /// `serializeDocument`. `uploaded_by` is who the PERMISSION reads
-    /// (`uploadedById ?? uploaderId`).
+    /// `serializeDocument`. `raw_uploader` is the raw `uploaded_by_id` where
+    /// the read has it (by id): the PERMISSION reads it before the joined
+    /// uploader (`uploadedById ?? uploaderId`), so it outlives the account.
     fn document(
         self,
-        uploaded_by: Option<i64>,
+        raw_uploader: Option<i64>,
         access: &GroupAccess,
         signer: &Signer<'_>,
         public: &HashSet<i64>,
     ) -> Document {
-        let can = document_capabilities(uploaded_by.or(self.uploader_id), access);
+        let can = document_capabilities(raw_uploader.or(self.uploader_id), access);
         Document {
-            url: signer.variant_url(self.upload_id, FULL, public.contains(&self.upload_id)),
+            url: signer.variant_url(
+                self.upload_id,
+                FULL_VARIANT,
+                public.contains(&self.upload_id),
+            ),
             uploaded_by: self.uploader_id.map(|id| {
                 // A bot never uploads a document in v1.
                 UserSummary::new(
@@ -289,20 +284,7 @@ impl FolderFilter {
         if raw.is_empty() {
             return Some(Self::Unfiled);
         }
-        if !raw.bytes().all(|b| b.is_ascii_digit()) {
-            return None;
-        }
-        // `Number(raw)`: leading zeros are nothing; past 16 digits it is no
-        // safe integer.
-        let digits = raw.trim_start_matches('0');
-        if digits.is_empty() || digits.len() > 16 {
-            return None;
-        }
-        digits
-            .parse::<i64>()
-            .ok()
-            .filter(|id| *id <= MAX_SAFE_INTEGER)
-            .map(Self::Named)
+        groups::safe_id(raw).map(Self::Named)
     }
 
     /// The fingerprint's two parts: the mode from a closed set, and the id.
@@ -314,9 +296,6 @@ impl FolderFilter {
         }
     }
 }
-
-/// `Number.MAX_SAFE_INTEGER`.
-const MAX_SAFE_INTEGER: i64 = 9_007_199_254_740_991;
 
 /// The list's query parameters as the request wrote them, already through
 /// the operation's query schema (`wired::Route::accept`).
@@ -541,7 +520,7 @@ pub async fn get_document(
     let public = media_url::public_tier(&mut tx, &[found.row.upload_id]).await?;
     tx.commit().await?;
 
-    let detail = DetailRow::into_detail(found, &access, &signer, &public);
+    let detail = found.into_detail(&access, &signer, &public);
     Ok(ok(detail, &caller.request_id))
 }
 
@@ -556,11 +535,7 @@ impl DetailRow {
             document: self
                 .row
                 .document(self.uploaded_by_id, access, signer, public),
-            group: GroupSummary {
-                id: self.group_id,
-                slug: self.group_id.to_string(),
-                name: self.group_name,
-            },
+            group: summary(self.group_id, &self.group_name),
         }
     }
 }
@@ -583,7 +558,7 @@ mod tests {
         );
         assert_eq!(
             FolderFilter::parse(Some("9007199254740991")),
-            Some(FolderFilter::Named(MAX_SAFE_INTEGER))
+            Some(FolderFilter::Named(9_007_199_254_740_991))
         );
         for refused in ["0", "000", "9007199254740992", "99999999999999999999", "1a"] {
             assert_eq!(FolderFilter::parse(Some(refused)), None, "{refused:?}");

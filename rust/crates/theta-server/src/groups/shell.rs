@@ -424,7 +424,7 @@ pub struct GroupSummary {
     pub name: String,
 }
 
-fn summary(id: i64, name: &str) -> GroupSummary {
+pub fn summary(id: i64, name: &str) -> GroupSummary {
     GroupSummary {
         id,
         slug: id.to_string(),

@@ -2099,7 +2099,7 @@
   "op:GET /documents/{id}": {
     "backend": "rust-replay-100%",
     "gate": "done (verified by cargo test responses_match_the_openapi_contract)",
-    "notes": "[#8](https://github.com/jonasbove/theta/issues/8): `theta-server/src/documents.rs` (`get_document`: the row under the content predicate, the group's access row and the media tier in one transaction, `can.delete` on the raw uploader column, the embedded `GroupSummary`); replay cases `r*-documents-id-*`, `s54`-`s57`, `s74`-`s78`; a private or secret group's file is the 404 a missing one is for a stranger, the anonymous viewer and platform staff outside it (`tests/documents.rs`, and `staff_pass_the_policy_and_still_get_the_404`: the predicate, not RLS, refuses staff); a 1-14 digit id still goes to the original (legacy-id shim)"
+    "notes": "[#8](https://github.com/jonasbove/theta/issues/8): `theta-server/src/documents.rs` (`get_document`: the row under the content predicate, the group's access row and the media tier in one transaction, `can.delete` on the raw uploader column, the embedded `GroupSummary`); replay cases `r*-documents-id-*`, `s54`-`s57`, `s74`-`s78`, `s82-*` (every standing, account state, locale and the bearer carrier, over a file of each privacy level and of both members-only sub-groups); a private or secret group's file is the 404 a missing one is for a stranger, the anonymous viewer and platform staff outside it (`tests/documents.rs`, and `staff_pass_the_policy_and_still_get_the_404`: the predicate, not RLS, refuses staff); a 1-14 digit id still goes to the original (legacy-id shim)"
   },
   "http:rate-limit": {
     "backend": "rust-replay-100%",

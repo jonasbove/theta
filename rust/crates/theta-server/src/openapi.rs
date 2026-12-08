@@ -109,8 +109,8 @@ enum Schema {
         max: Option<i64>,
     },
     /// A keyword this module does not evaluate (`format`, a pattern other
-    /// than [`DIGITS_ONLY`], a
-    /// `$ref`, another type): no value is admitted, so the original answers.
+    /// than [`DIGITS_ONLY`], a `$ref`, another type): no value is admitted,
+    /// so the original answers.
     Unread,
 }
 

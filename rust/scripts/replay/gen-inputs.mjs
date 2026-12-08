@@ -301,6 +301,19 @@ add("s75-document-private-moderator", "GET", `/api/v1/documents/${resources.docu
 add("s76-document-public-plain-member", "GET", `/api/v1/documents/${resources.documents[0]}`, auth("gorm"));
 add("s77-document-missing", "GET", "/api/v1/documents/999999999999999", auth("mette"));
 add("s78-document-legacy-length-id", "GET", "/api/v1/documents/12345", auth("mette"));
+// One document by id, as each standing the list matrix has and the four base
+// personas do not show, over a file of each privacy level and of both
+// members-only sub-groups (`resources.documents` covers the top-level three).
+{
+  const files = [
+    ["public", resources.documents[0]], ["private", resources.documents[1]], ["secret", resources.documents[2]],
+    ["child", inGroup("documents", g.child)], ["membersonly", inGroup("documents", g.membersonly)],
+  ];
+  const who = ["pernille", "ida", "erik", "asta", "anne", "kasper", "dorte", "ulla", "emma", "nuka", "mette-bearer"];
+  for (const [tag, file] of files) {
+    for (const persona of who) add(`s82-document-${tag}-${persona}`, "GET", `/api/v1/documents/${file}`, auth(persona));
+  }
+}
 // A cursor PRESENTED (no recorded case did before): minted by the original's
 // own `encodeCursor` under the published development key, for the page after
 // the public group's newest file; then the same cursor under another group.

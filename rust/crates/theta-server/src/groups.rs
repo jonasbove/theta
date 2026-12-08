@@ -46,18 +46,26 @@ pub fn parse_group_ref(raw: &str) -> Option<GroupRef> {
         return None;
     }
     if r.bytes().all(|b| b.is_ascii_digit()) {
-        // More than 16 significant digits cannot be a safe integer.
-        let digits = r.trim_start_matches('0');
-        if digits.is_empty() || digits.len() > 16 {
-            return None;
-        }
-        return digits
-            .parse::<i64>()
-            .ok()
-            .filter(|id| *id <= MAX_SAFE_INTEGER)
-            .map(GroupRef::Id);
+        return safe_id(r).map(GroupRef::Id);
     }
     Some(GroupRef::Slug(r.to_owned()))
+}
+
+/// `Number(digits)` for a string of ASCII digits, when it is a safe integer
+/// above zero (`Number.isSafeInteger(n) && n > 0`): leading zeros are
+/// nothing, and more than 16 significant digits is no safe integer.
+pub(crate) fn safe_id(digits: &str) -> Option<i64> {
+    if !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let significant = digits.trim_start_matches('0');
+    if significant.is_empty() || significant.len() > 16 {
+        return None;
+    }
+    significant
+        .parse::<i64>()
+        .ok()
+        .filter(|id| *id <= MAX_SAFE_INTEGER)
 }
 
 /// `String.prototype.trim`: Unicode White_Space plus U+FEFF, minus U+0085
