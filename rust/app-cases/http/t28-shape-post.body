@@ -1,0 +1,1 @@
+{"error":{"code":"clientHeaderRequired","message":"Anmodningen mangler X-Theta-Client.","fields":null,"retryAfter":null},"meta":{[..]}}

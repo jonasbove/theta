@@ -1,0 +1,14 @@
+[request]
+method = "HEAD"
+path = "/api/v1/places/areas/kommune:0751/shape"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+cache-control = "public, max-age=604800"
+content-type = "application/json; charset=utf-8"
+x-ratelimit-limit = "100000"
+x-ratelimit-remaining = "99490"
+x-ratelimit-reset = "[..]"

@@ -1326,6 +1326,21 @@ async fn contract_cases(w: &World, operation: &str) -> Vec<ContractCase> {
                 })
                 .collect()
         }
+        // Public: one outline per tier, and a token without a shape.
+        "GET /places/areas/{token}/shape" => [
+            ("region:1083", 200),
+            ("kommune:0751", 200),
+            ("postnummer:8000", 200),
+            ("land:dk", 404),
+        ]
+        .into_iter()
+        .map(|(token, expect)| ContractCase {
+            label: token.to_owned(),
+            headers: HeaderMap::new(),
+            path: vec![("token", token.to_owned())],
+            expect,
+        })
+        .collect(),
         _ => Vec::new(),
     }
 }

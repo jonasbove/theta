@@ -36,7 +36,7 @@ use axum::response::Response;
 use crate::openapi::{Document, Operation, Param};
 use crate::request::{self, Caller, Incoming};
 use crate::session::Freshness;
-use crate::{AppState, Error, discovery, documents, group_rules, groups};
+use crate::{AppState, Error, discovery, documents, group_rules, groups, places};
 use std::net::IpAddr;
 
 /// One wired route, as its author writes it.
@@ -109,6 +109,12 @@ pub static WIRED: &[Wired] = &[
             ))
         },
     },
+    Wired {
+        method: Method::GET,
+        path: "/places/areas/{token}/shape",
+        freshness: Freshness::MayBeCached,
+        handler: |_state, call, caller| Box::pin(places::get_shape(caller, call.path("token"))),
+    },
 ];
 
 /// The path parameters whose OLD ids the port translates itself, as
@@ -171,8 +177,12 @@ pub struct Route {
 }
 
 impl Table {
-    /// [`WIRED`] against the committed document.
+    /// [`WIRED`] against the committed document. The data files a wired
+    /// handler compiles in are parsed here too, at startup, so a broken one
+    /// stops the front door (`port::init`) instead of every request to its
+    /// route falling back unnoticed.
     pub fn committed() -> Result<Self, Error> {
+        places::Areas::committed()?;
         Self::new(&Document::committed()?, WIRED)
     }
 

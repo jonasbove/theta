@@ -128,6 +128,20 @@ _Avoid_: DEK, conversation secret
 A note to one person that something concerning them happened.
 _Avoid_: alert, activity
 
+### Places
+
+**Area**:
+A part of Denmark a **Group** can lie in: a postnummer, a kommune or a region, and the country as a whole.
+_Avoid_: zone, district
+
+**Area token**:
+The name an **Area** goes by in the API: its tier and its code, as in `kommune:0751`, or `land:dk` for the country. Not a credential.
+_Avoid_: area id, place id
+
+**Outline**:
+The simplified polygons of an **Area** and the box around them, as a map draws them. The country and some Copenhagen postnumre have none. The API calls it the area's `shape`, and the original's data file `boundaries.json`.
+_Avoid_: geometry, border
+
 ### Signing in
 
 **Session**:
