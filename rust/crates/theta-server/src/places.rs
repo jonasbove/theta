@@ -19,10 +19,10 @@ use std::sync::OnceLock;
 
 use axum::http::{HeaderValue, header};
 use axum::response::Response;
-use serde::{Deserialize, Serialize, Serializer};
+use serde::{Deserialize, Serialize};
 
 use crate::Error;
-use crate::groups::MAX_SAFE_INTEGER;
+use crate::js_number::JsNumber;
 use crate::problem::{Problem, ok};
 use crate::request::Caller;
 
@@ -53,27 +53,6 @@ pub struct AreaShape {
     polygons: Vec<Vec<Vec<[JsNumber; 2]>>>,
 }
 
-/// A number written the way `JSON.stringify` writes it: a whole value has no
-/// fraction (`9`, where serde_json would write `9.0`). The rest of the
-/// dataset is a few decimals of a degree, which both write alike; the two
-/// part ways for magnitudes this data does not hold (below about 1e-5, and
-/// from 1e21), and `tests/places.rs` fails if the dataset ever holds one.
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct JsNumber(f64);
-
-impl Serialize for JsNumber {
-    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        // Up to `Number.MAX_SAFE_INTEGER` every whole `f64` is an `i64`, and
-        // the cast is exact; `-0` becomes `0`, as JavaScript writes it.
-        #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
-        if self.0.fract() == 0.0 && self.0.abs() <= MAX_SAFE_INTEGER as f64 {
-            serializer.serialize_i64(self.0 as i64)
-        } else {
-            serializer.serialize_f64(self.0)
-        }
-    }
-}
-
 /// `Math.round(n * 1e4) / 1e4`: four decimals, about 10 m. `Math.round`
 /// takes a tie towards positive infinity, which `f64::round` does not.
 fn round4(n: f64) -> JsNumber {
@@ -88,7 +67,10 @@ fn round4(n: f64) -> JsNumber {
 }
 
 impl Areas {
-    /// The dataset the original ships, parsed once.
+    /// The dataset the original ships, parsed once, at startup
+    /// (`wired::Table::committed`). The error is kept as text because `Error`
+    /// is not `Clone`; `Error::Config` is the variant the front door's start
+    /// already refuses to run with.
     pub fn committed() -> Result<&'static Self, Error> {
         static COMMITTED: OnceLock<Result<Areas, String>> = OnceLock::new();
         COMMITTED
@@ -153,15 +135,6 @@ mod tests {
 
     fn written(n: JsNumber) -> String {
         serde_json::to_string(&n).unwrap()
-    }
-
-    #[test]
-    fn a_number_is_written_as_javascript_writes_it() {
-        assert_eq!(written(JsNumber(9.0)), "9");
-        assert_eq!(written(JsNumber(-0.0)), "0");
-        assert_eq!(written(JsNumber(55.7212)), "55.7212");
-        assert_eq!(written(JsNumber(12.45304)), "12.45304");
-        assert_eq!(written(JsNumber(-51.5)), "-51.5");
     }
 
     #[test]

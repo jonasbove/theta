@@ -20,6 +20,7 @@ pub mod documents;
 pub mod group_rules;
 pub mod groups;
 pub mod http;
+pub mod js_number;
 pub mod locale;
 pub mod media_url;
 pub mod messages;

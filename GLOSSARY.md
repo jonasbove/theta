@@ -139,7 +139,7 @@ The name an **Area** goes by in the API: its tier and its code, as in `kommune:0
 _Avoid_: area id, place id
 
 **Outline**:
-The simplified polygons of an **Area** and the box around them, as a map draws them. The country and some Copenhagen postnumre have none.
+The simplified polygons of an **Area** and the box around them, as a map draws them. The country and some Copenhagen postnumre have none. The API calls it the area's `shape`, and the original's data file `boundaries.json`.
 _Avoid_: geometry, border
 
 ### Signing in
