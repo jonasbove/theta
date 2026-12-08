@@ -239,6 +239,14 @@ Set `THETA_SUITE_OVER_HTTP` and the original's backend tests send every
 - **A new upstream test file** stops the gate until it has a row: run it (`THETA_SUITE_OVER_HTTP=1 TEST_PG_PORT=… pnpm exec vitest run test/<file>` in `backend/`, or add it as `fails` and run `over-http.sh fails`) and list it as what it turned out to be.
 - **What it costs**: the whole `http` list takes 2 to 4 minutes in three shards on a developer machine, against about 5 s more per file than in-process. CI runs it as its own job.
 
+## The frontend gates
+
+Not built yet: the Dioxus tracer ([#102](https://github.com/jonasbove/theta/issues/102)) builds them and writes this section.
+The intent ([ADR 0009](adr/0009-dioxus-replaces-next-app-on-the-web-egui-stays-on-the-desktop.md)): upstream's
+Playwright end-to-end specs for a flow and the axe/WCAG checks in `scripts/a11y` (with their ratchets)
+run against `theta-web` served same-origin by the front door, as `app replay` runs the backend against
+the recording. A flow no upstream spec covers gets one that passes against `next-app` first.
+
 ## Working method
 
 Two toolsets, each for what it is good at. [Rust Anything](https://rustanything.ai)
@@ -272,6 +280,11 @@ spec whose blockers are all closed.
    100%). Those cases, and the negative tests you write now, are the red tests.
 2. Port into `theta-server`, with tests. Visibility-sensitive code needs
    negative tests: who must NOT see it.
+   Build the slice's screen(s) as well, in Dioxus web (`theta-web`, gated by
+   upstream's end-to-end and accessibility checks for the flow) and in egui
+   desktop (`theta-egui`, gated by state and logic tests and AccessKit labels),
+   both on `theta-client` ([ADR 0009](adr/0009-dioxus-replaces-next-app-on-the-web-egui-stays-on-the-desktop.md)).
+   Until the Dioxus tracer (#102) lands, file the frontend part as a follow-up.
 3. Declare the route: one row in `WIRED` (`theta-server/src/wired.rs`). Then
    tell the front door about the path; `cd rust/app && cargo test` prints the
    command while the two disagree
