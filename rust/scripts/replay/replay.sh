@@ -23,6 +23,9 @@ json="$(mktemp)"
 trap 'rm -f "$json"' EXIT
 cd "$repo"
 status=0
-rust-anything app replay "$recording" --json --build "$build" > "$json" || status=$?
+# The cases name their sessions (#134): the tokens are in the files only
+# while the replay runs.
+bash "$here/sessions.sh" run -- \
+  rust-anything app replay "$recording" --json --build "$build" > "$json" || status=$?
 node "$here/routes-report.mjs" "$mode" "$json" || status=$?
 exit "$status"

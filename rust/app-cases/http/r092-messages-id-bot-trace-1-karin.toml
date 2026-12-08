@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/messages/184997585829600/bot/trace"
 
 [request.headers]
-Cookie = "_t=k1.kmHspOWN3eAu73udfW4Ql4ePjgH6JskoOVoCuUNfLq8"
+Cookie = "_t=${session:karin}"
 
 [response]
 status = 404

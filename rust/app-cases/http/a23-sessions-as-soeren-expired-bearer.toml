@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/sessions"
 
 [request.headers]
-Authorization = "Bearer k1.pB5uaHHk7Z1C2vaKJA-iSiBWtyySHMIwxPjnrK1JQVM"
+Authorization = "Bearer ${session:soeren-expired}"
 
 [response]
 status = 401

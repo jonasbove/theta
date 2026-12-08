@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/users/253696987362463"
 
 [request.headers]
-Cookie = "_t=k1.v6HTl2Tc1MDGFvrcWCcFbVY4yMe4CzHruRVRQdjeEu0"
+Cookie = "_t=${session:mette}"
 
 [response]
 status = 200

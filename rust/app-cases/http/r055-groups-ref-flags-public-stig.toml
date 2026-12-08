@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/groups/586247096632357/flags"
 
 [request.headers]
-Cookie = "_t=k1.gx--HLk3OilLujQVaz0e6sLfE-1H79gKssj39iAAPUs"
+Cookie = "_t=${session:stig}"
 
 [response]
 status = 404

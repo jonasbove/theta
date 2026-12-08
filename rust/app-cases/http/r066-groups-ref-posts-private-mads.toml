@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/groups/900194175677628/posts"
 
 [request.headers]
-Cookie = "_t=k1.DoeWQFCu5EGSPzELz9hazqHCTPBSSBvze20qBSMbbIo"
+Cookie = "_t=${session:mads}"
 
 [response]
 status = 200

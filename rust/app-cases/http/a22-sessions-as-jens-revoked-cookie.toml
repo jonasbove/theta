@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/sessions"
 
 [request.headers]
-Cookie = "_t=k1.8_HvTQOJ49284vNoytxt1QEQl6zCY73nyTrMuJ2XIqw"
+Cookie = "_t=${session:jens-revoked}"
 
 [response]
 status = 401

@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/groups/900194175677628/members/972024867742770/removal-preview"
 
 [request.headers]
-Cookie = "_t=k1.xa-DIvXbYl4mVNjQ-nR8jDD_-xcZa_ZQ_be-pEXUQFA"
+Cookie = "_t=${session:asta}"
 
 [response]
 status = 404

@@ -5,7 +5,7 @@ body = '{"name":"Fra overgruppens administrator"}'
 
 [request.headers]
 Content-Type = "application/json"
-Cookie = "_t=k1.xa-DIvXbYl4mVNjQ-nR8jDD_-xcZa_ZQ_be-pEXUQFA"
+Cookie = "_t=${session:asta}"
 X-Theta-Client = "theta-replay/1.0"
 
 [response]

@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/me"
 
 [request.headers]
-Cookie = "_t=k1.z-LsoXuISfTjNJjoBZZANnudaz_gef__B1yAass0GPc"
+Cookie = "_t=${session:gorm}"
 
 [response]
 status = 200

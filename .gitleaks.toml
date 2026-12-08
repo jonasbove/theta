@@ -56,6 +56,30 @@ description = "Discourse-era database credentials default"
 regex = '''postgres://discourse:discourse'''
 keywords = ["postgres://discourse:discourse"]
 
+# FORK-ONLY (jonasbove/theta, the Rust port; #134). A session token, `k1.`
+# and a 43-character secret, in the port's tree. The replay recordings carry
+# `${session:<name>}` placeholders instead (rust/scripts/replay/sessions.mjs);
+# a token in a tracked file is a recording that was committed while a run had
+# the tokens shown. Upstream has no `rust/`, so the rule never fires there.
+# The optional `sig=` is in the match so the allowlist below can accept a
+# media URL's signature, which has the same shape and is not a credential.
+[[rules]]
+id = "theta-session-token"
+description = "A Theta session token (k1.<secret>) in the Rust port"
+path = '''(^|/)rust/'''
+regex = '''(?:^|[^A-Za-z0-9_-])(?:sig=)?(k[0-9]+\.[A-Za-z0-9_-]{43})(?:[^A-Za-z0-9_-]|$)'''
+secretGroup = 1
+
+# FORK-ONLY (#134). Any bearer value with a key id, whatever its length: the
+# header form a recording carries. The two made-up bad tokens the tests send
+# are allowed below.
+[[rules]]
+id = "theta-session-bearer"
+description = "A Theta bearer token in the Rust port"
+path = '''(^|/)rust/'''
+regex = '''(?i)bearer +(k[0-9]+\.[A-Za-z0-9_-]+)'''
+secretGroup = 1
+
 # ---- Accepted false positives -------------------------------------------
 # Paths are matched repo-relative (the script scans a `git archive` copy
 # from inside it).
@@ -114,3 +138,22 @@ regexes = [
   '''"abc0123456789def"\.repeat\(4\)''',
   '''-----BEGIN PRIVATE KEY-----\\nx\\n-----END PRIVATE KEY-----''',
 ]
+
+# FORK-ONLY (#134). A media URL's signature (`?sig=k1.…`, `&sig=k1.…`): an
+# HMAC over the URL under the published dev key, in recorded bodies and the
+# group shell's test vectors. Not a credential; the same shape as a token.
+[[allowlists]]
+description = "Media URL signatures in the Rust port's recordings and vectors"
+targetRules = ["theta-session-token"]
+condition = "AND"
+paths = ['''(^|/)rust/(app-cases/http|writes/rust/app-cases/http|crates/theta-server/tests/vectors)/''']
+regexTarget = "match"
+regexes = ['''[?&]sig=k[0-9]+\.''']
+
+# FORK-ONLY (#134). The made-up bad bearer tokens of the session tests and
+# the recording's case a04: a key id and a word, never a session.
+[[allowlists]]
+description = "Made-up bad bearer tokens in the Rust port's tests and recording"
+targetRules = ["theta-session-bearer"]
+regexTarget = "secret"
+regexes = ['''^k1\.(nope|abc)$''']

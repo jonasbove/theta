@@ -2,3 +2,7 @@ target/
 dist/
 # The recorder's staging area while a recording runs.
 .app-record/
+
+# The replay personas' session tokens (#134, rust/scripts/replay/sessions.mjs):
+# minted locally, never committed; the cases carry ${session:<name>}.
+/app-cases/.sessions.env

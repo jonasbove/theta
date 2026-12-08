@@ -3,7 +3,7 @@ method = "DELETE"
 path = "/api/v1/sessions/current"
 
 [request.headers]
-Cookie = "_t=k1.1rUFoey7j94k9H0WGl2GXU7Im2aEeUG4o2UnoB9_B08"
+Cookie = "_t=${session:anne}"
 X-Theta-Client = "theta-replay/1.0"
 
 [response]

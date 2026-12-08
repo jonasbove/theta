@@ -9,6 +9,23 @@ set -euo pipefail
 
 repo_root="$(git rev-parse --show-toplevel)"
 
+# FORK-ONLY (jonasbove/theta, the Rust port; #134): no session token in a
+# staged change to `rust/`. The replay recordings carry `${session:<name>}`
+# placeholders; .gitleaks.toml's `theta-session-token` rule refuses the
+# tokens themselves (a recording committed while a run had them shown:
+# `bash rust/scripts/replay/sessions.sh hide`). Upstream stages no `rust/`,
+# so this never runs there. Needs gitleaks v8.30+ on PATH.
+if git diff --cached --name-only | grep -q '^rust/'; then
+  if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "pre-commit: a change to rust/ needs gitleaks (v8.30+) on PATH to check it for session tokens." >&2
+    exit 1
+  fi
+  if ! gitleaks git --staged --config "$repo_root/.gitleaks.toml" --no-banner --redact --exit-code 1 "$repo_root"; then
+    echo "pre-commit: gitleaks refused the staged change (see above)." >&2
+    exit 1
+  fi
+fi
+
 if git diff --cached --name-only | grep -q '^next-app/'; then
   cd "$repo_root/next-app"
   if ! pnpm run ratchets; then

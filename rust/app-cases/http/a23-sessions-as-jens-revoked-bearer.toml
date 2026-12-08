@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/sessions"
 
 [request.headers]
-Authorization = "Bearer k1.8_HvTQOJ49284vNoytxt1QEQl6zCY73nyTrMuJ2XIqw"
+Authorization = "Bearer ${session:jens-revoked}"
 
 [response]
 status = 401

@@ -21,6 +21,9 @@ node --experimental-strip-types tools/seed-local/main.ts >/dev/null
 # The limiter is per-process memory and this step signs in and writes in a burst.
 RATE_LIMIT_ENABLED=0 node --experimental-strip-types "$here/widen-snapshot.mts" >/dev/null
 node --experimental-strip-types "$here/make-fixtures.mts" | replay_psql "$tpl"
+# The tokens of the sessions just made, for the cases' placeholders (#134):
+# gitignored; only their hashes are in the snapshot.
+node "$here/sessions.mjs" mint
 
 out="$repo/rust/app-cases/fixtures/seed-data.sql"
 {

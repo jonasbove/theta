@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/groups/bestyrelsen/attachments"
 
 [request.headers]
-Cookie = "_t=k1.xa-DIvXbYl4mVNjQ-nR8jDD_-xcZa_ZQ_be-pEXUQFA"
+Cookie = "_t=${session:asta}"
 
 [response]
 status = 200

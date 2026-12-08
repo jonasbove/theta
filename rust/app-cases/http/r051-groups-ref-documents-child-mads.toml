@@ -3,7 +3,7 @@ method = "GET"
 path = "/api/v1/groups/163311912076323/documents"
 
 [request.headers]
-Cookie = "_t=k1.DoeWQFCu5EGSPzELz9hazqHCTPBSSBvze20qBSMbbIo"
+Cookie = "_t=${session:mads}"
 
 [response]
 status = 404

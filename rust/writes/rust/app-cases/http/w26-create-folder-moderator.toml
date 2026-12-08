@@ -5,7 +5,7 @@ body = '{"name":"Fra en moderator"}'
 
 [request.headers]
 Content-Type = "application/json"
-Cookie = "_t=k1.DoeWQFCu5EGSPzELz9hazqHCTPBSSBvze20qBSMbbIo"
+Cookie = "_t=${session:mads}"
 X-Theta-Client = "theta-replay/1.0"
 
 [response]
