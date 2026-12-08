@@ -18,6 +18,9 @@
 # A second job, beside the first: the original's own backend test suite with
 # every request sent to a front door over HTTP (rust/docs/adr/0007), so the
 # tests upstream wrote for a wired route test the Rust that answers it.
+#
+# Two more beside them: the egui desktop app built and tested on Linux, macOS
+# and Windows, and built in a FreeBSD VM (rust/docs/adr/0010).
 name: Rust port
 
 on:
@@ -277,3 +280,94 @@ jobs:
           # As upstream's ci-backend.yml gives the suite: one vitest worker
           # per shard holds every file's modules.
           NODE_OPTIONS: --max-old-space-size=4096
+
+  # The egui desktop app on the platforms ADR 0010 names (#120): built natively
+  # and its tests run on Linux, macOS and Windows. Only the crates the app is
+  # made of (theta-egui, theta-client, theta-types); theta-server and the front
+  # door are the first job's. Actions here are pinned to a commit, the version
+  # in the comment beside it.
+  egui-desktop:
+    name: egui desktop (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      # Windows runners turn LF into CRLF on checkout by default; the tests
+      # read committed files as the other platforms do.
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      # Only rust/ (and the files at the root): upstream has a file named
+      # `backend/src/http/nul.ts`, and `nul` is a reserved name on Windows, so
+      # a full checkout fails there. Git refuses the path while reading the
+      # index even when the sparse checkout leaves it out of the working tree,
+      # so its NTFS check is off too; nothing outside rust/ is written. The
+      # desktop crates read nothing outside rust/.
+      - name: Let Windows check out a tree with a reserved file name in it
+        if: runner.os == 'Windows'
+        run: git config --global core.protectNTFS false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: rust
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Native libraries eframe links against
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libwayland-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+
+      # Its own key per platform: the first job's cache holds the whole workspace.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: rust-port-egui-desktop-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock') }}
+          restore-keys: rust-port-egui-desktop-${{ runner.os }}-
+
+      - name: Build the desktop app
+        working-directory: rust
+        run: cargo build --locked -p theta-egui
+
+      - name: Test the desktop app and the crates it is made of
+        working-directory: rust
+        run: cargo test --locked -p theta-egui -p theta-client -p theta-types
+
+  # FreeBSD, the fourth desktop platform of ADR 0010, in a VM: build only at
+  # first (#120). The VM action is pinned to v1.6.0 by its commit.
+  egui-desktop-freebsd:
+    name: egui desktop (FreeBSD, build only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the desktop app in FreeBSD
+        uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
+        with:
+          release: "15.1"
+          copyback: false
+          prepare: |
+            pkg install -y curl
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup-init.sh
+            sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain stable
+          run: |
+            . "$HOME/.cargo/env"
+            rustc --version
+            cd rust
+            cargo build --locked -p theta-egui

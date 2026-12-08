@@ -136,6 +136,7 @@ ratchets CONVENTIONS.md describes, on the fork only). Upstream has no
 | Contract (document) | `pnpm contract:check` | The repository's own four gates. They compare documents generated from the Zod schemas, so they guard the contract the Rust side is held to; they do not exercise Rust. |
 | Lint | `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` (and the same in `rust/app`) | |
 | wasm | `cargo build -p theta-egui --target wasm32-unknown-unknown` | The client stays browser-compatible. |
+| egui desktop | CI only: `cargo build --locked -p theta-egui` and `cargo test --locked -p theta-egui -p theta-client -p theta-types` in `rust/`, on `ubuntu-latest`, `macos-latest` and `windows-latest` (job `egui-desktop`); the build alone in a FreeBSD 15.1 VM (job `egui-desktop-freebsd`, `vmactions/freebsd-vm` v1.6.0 pinned by commit) | The native desktop app builds on every platform of [ADR 0010](adr/0010-platforms-egui-on-desktop-dioxus-on-web-and-mobile.md) and its tests pass on three of them. Locally, run the two commands on your own platform; the FreeBSD build is CI only. The Linux leg repeats the first job's desktop build with `--locked`. |
 | Body vectors | part of `cargo test -p theta-server` (`body::tests`) | `theta-server/src/body.rs` renders HTML, blocks, mention scan and excerpts byte for byte as the original does, over a corpus the original answered (`rust/scripts/body/make-vectors.sh` recomputes it; rerun after the snapshot changes), and its sanitizer strips what the original's strips, per tag, attribute and URL scheme. Nothing regenerates the vectors in CI: a stale file shows up when the script is next run. |
 | Notification vectors | part of `cargo test -p theta-server` (`--test notification_catalogue`) | `theta-server/src/notification_catalogue.rs` has every notification type the original has, classified as the original classifies it, and renders each one's sentence, excerpt, link and template byte for byte as the original does in Danish, English and Greenlandic, over a corpus the original answered (`rust/scripts/notifications/make-vectors.sh` recomputes it). Nothing regenerates the files in CI, but the test reads the original's source: it fails when `types.ts` declares other types than Rust has, and when any file the answers came from has changed since they were computed. |
 | Parity | `node rust/scripts/parity/generate.mjs --check` | `PARITY.md` is what the generator writes from `overrides.json`. |
@@ -145,7 +146,7 @@ to `rust-port` and pull requests into it. For `pnpm contract:check` it
 installs a pinned oasdiff, fetches `main` to compare against, and passes only
 when the script says all four gates ran: without oasdiff, or without a base
 document, the script itself exits 0. The suite over HTTP is a job of its own (`suite-over-http`, the whole `http`
-list in three shards), beside the first, so it adds no time to it. CI also fails when a committed
+list in three shards), beside the first, so it adds no time to it; so do the egui desktop jobs (`egui-desktop`, `egui-desktop-freebsd`). CI also fails when a committed
 `replay-report.md` or `replay-routes.md` is not the one its own replay writes,
 so run the replay through `replay.sh` and commit all four files.
 
