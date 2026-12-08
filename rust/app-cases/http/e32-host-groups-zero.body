@@ -1,0 +1,1 @@
+{"error":{"code":"badRequest","message":"Ugyldig forespørgsel.","fields":[{"path":"id","code":"validationFailed","message":"For lille: forventede tal havde > 0"}],"retryAfter":null},"meta":{[..]}}

@@ -13,5 +13,5 @@ optional_headers = []
 cache-control = "public, max-age=604800"
 content-type = "application/json; charset=utf-8"
 x-ratelimit-limit = "100000"
-x-ratelimit-remaining = "99605"
+x-ratelimit-remaining = "99602"
 x-ratelimit-reset = "[..]"

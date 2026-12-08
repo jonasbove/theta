@@ -1,0 +1,1 @@
+{"error":{"code":"badRequest","message":"Ugyldig forespørgsel.","fields":[{"path":"id","code":"validationFailed","message":"Ugyldigt input: forventede tal, fik NaN"}],"retryAfter":null},"meta":{[..]}}

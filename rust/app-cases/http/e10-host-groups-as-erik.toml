@@ -1,0 +1,16 @@
+[request]
+method = "GET"
+path = "/api/v1/events/375738314064962/host-groups"
+
+[request.headers]
+Cookie = "_t=${session:erik}"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"
+x-ratelimit-limit = "100000"
+x-ratelimit-remaining = "99995"
+x-ratelimit-reset = "[..]"

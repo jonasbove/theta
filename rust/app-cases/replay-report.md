@@ -2,8 +2,8 @@
 
 Build: `bash rust/scripts/replay/front-door.sh reads`
 
-Passed: 3541/3541
+Passed: 3592/3592
 
-Fallback rate: 89.6% (3172/3541 cases answered by the original)
+Fallback rate: 88.2% (3169/3592 cases answered by the original)
 
 Every case matches.
