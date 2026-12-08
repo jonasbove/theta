@@ -1,0 +1,10 @@
+[request]
+method = "GET"
+path = "/api/v1/email-preferences/972024867742770.4070908800.k1.${mail-sig:mette}xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+[response]
+status = 414
+optional_headers = []
+
+[response.headers]
+content-type = "application/json"
