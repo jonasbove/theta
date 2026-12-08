@@ -10,9 +10,6 @@ use original::shutdown_signal;
 #[tokio::main]
 async fn main() {
     original::report_fallbacks();
-    let original = original::Original::start().await;
-    port::init(original.clone()).await;
-    let app = units::router().with_state(original.clone());
     let port = std::env::var("PORT")
         .ok()
         .and_then(|p| p.parse().ok())
@@ -24,9 +21,25 @@ async fn main() {
         None | Some("") | Some("localhost") => std::net::Ipv4Addr::LOCALHOST.into(),
         Some(host) => host.parse().expect("HOST is an IP address or localhost"),
     };
+    // BOUND BEFORE THE ORIGINAL STARTS (#133). A PORT probed free and let go
+    // could be taken in the seconds the original takes to boot, and a bind
+    // that failed then left the original running with nobody to stop it.
+    // Connections wait in the backlog until the original answers and the
+    // router serves, so the first answer (not an open port) means both are up.
     let listener = tokio::net::TcpListener::bind(SocketAddr::from((host, port)))
         .await
         .expect("binding the port");
+    // PORT=0: the system picks a free port as it binds, so nobody can take it
+    // in between (#133); the one who asked reads which from this line.
+    if port == 0 {
+        eprintln!(
+            "front door: listening on {}",
+            listener.local_addr().expect("the bound address")
+        );
+    }
+    let original = original::Original::start().await;
+    port::init(original.clone()).await;
+    let app = units::router().with_state(original.clone());
     let listener = listener.tap_io(|tcp| {
         let _ = tcp.set_nodelay(true);
     });

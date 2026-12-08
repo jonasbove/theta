@@ -137,6 +137,7 @@ function lines(dir, prefix) {
 function report(mode, dir) {
   const selected = select(mode);
   const ran = new Map();
+  const firstError = new Map(); // file -> the first thing that failed in it
   let tests = { passed: 0, failed: 0, skipped: 0 };
   for (const name of readdirSync(dir).filter((n) => /^shard\d+\.json$/.test(n))) {
     let shard;
@@ -147,6 +148,11 @@ function report(mode, dir) {
     }
     for (const result of shard.testResults) {
       ran.set(relative(backend, result.name), result.status);
+      // A hook that threw (a front door that did not start) is the file's
+      // `message`; otherwise the first failed test's first failure.
+      const failure = result.assertionResults.find((a) => a.status === "failed");
+      const why = result.message || (failure && `${failure.fullName}: ${failure.failureMessages?.[0] ?? ""}`);
+      if (why) firstError.set(relative(backend, result.name), why.split("\n").slice(0, 6).join("\n    "));
       for (const assertion of result.assertionResults) {
         if (assertion.status === "passed") tests.passed += 1;
         else if (assertion.status === "failed") tests.failed += 1;
@@ -196,7 +202,10 @@ function report(mode, dir) {
     ([name, value]) => name.startsWith("RUST_ANYTHING_UNIT_") && value === "original",
   );
   console.log(`\nSuite over HTTP (${mode}): ${selected.length} files selected`);
-  for (const file of failed) console.log(`  FAILED  ${file}`);
+  for (const file of failed) {
+    console.log(`  FAILED  ${file}`);
+    if (mode !== "fails" && firstError.has(file)) console.log(`    first error: ${firstError.get(file)}`);
+  }
   for (const file of missing) console.log(`  DID NOT RUN  ${file}`);
   for (const file of silent) console.log(`  SENT NO REQUEST  ${file}`);
   console.log("Wired routes, by who answered the suite's requests:");
