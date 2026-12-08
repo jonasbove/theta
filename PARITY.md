@@ -130,7 +130,7 @@ unverified member may call it, and whether the module is registered only with `T
 | `POST /admin/feedbacks/{id}/transcribe` | fastify | todo | todo | `admin.ts:1410`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
 | `GET /admin/groups/{ref}/features` | fastify | todo | todo | `admin.ts:1825`; staff; internal; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
 | `PUT /admin/groups/{ref}/features/{feature}` | fastify | todo | todo | `admin.ts:1848`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
-| `GET /admin/stats` | fastify | todo | todo | `admin.ts:737`; staff; internal; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
+| `GET /admin/stats` | fastify | todo | todo | `admin.ts:737`; staff; internal; planned: [#47](https://github.com/jonasbove/theta/issues/47); the recording wildcards the 30-day `activity` series and the three 7-day `mostActive*` lists (counted back from today, [#100](https://github.com/jonasbove/theta/issues/100)), so #47 proves the windows by its own tests |
 | `GET /admin/users/lookup` | fastify | todo | todo | `admin.ts:1966`; staff; internal; planned: [#47](https://github.com/jonasbove/theta/issues/47) |
 | `PUT /admin/users/{id}/can-invite` | fastify | todo | todo | `admin.ts:2049`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
 | `PUT /admin/users/{id}/dm-strangers-revoked` | fastify | todo | todo | `admin.ts:2113`; staff; internal; planned: [#73](https://github.com/jonasbove/theta/issues/73) (to be split) |
@@ -298,7 +298,7 @@ unverified member may call it, and whether the module is registered only with `T
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /events` | fastify | todo | todo | `events.ts:195`; viewerScoped; planned: [#35](https://github.com/jonasbove/theta/issues/35) |
+| `GET /events` | fastify | todo | todo | `events.ts:195`; viewerScoped; planned: [#35](https://github.com/jonasbove/theta/issues/35); recorded with a fixed `from`/`to` ([#100](https://github.com/jonasbove/theta/issues/100)): the default list is starts-after-now, which #35 proves by its own tests |
 | `POST /events` | fastify | todo | todo | `events.ts:354`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
 | `DELETE /events/{id}` | fastify | todo | todo | `events.ts:803`; authenticated; planned: [#66](https://github.com/jonasbove/theta/issues/66) (to be split) |
 | `GET /events/{id}` | fastify | todo | todo | `events.ts:304`; viewerScoped; planned: [#34](https://github.com/jonasbove/theta/issues/34) |
@@ -387,7 +387,7 @@ unverified member may call it, and whether the module is registered only with `T
 | `GET /groups/{ref}/attachments` | fastify | todo | todo | `groups.ts:1630`; group:content; planned: [#32](https://github.com/jonasbove/theta/issues/32) |
 | `GET /groups/{ref}/posts` | fastify | todo | todo | `groups.ts:380`; group:content; planned: [#32](https://github.com/jonasbove/theta/issues/32) |
 | `POST /groups/{ref}/posts` | fastify | todo | todo | `groups.ts:489`; group:exists; planned: [#56](https://github.com/jonasbove/theta/issues/56) |
-| `GET /groups/{ref}/stats` | fastify | todo | todo | `groups.ts:1581`; group:content; planned: [#32](https://github.com/jonasbove/theta/issues/32) |
+| `GET /groups/{ref}/stats` | fastify | todo | todo | `groups.ts:1581`; group:content; planned: [#32](https://github.com/jonasbove/theta/issues/32); the recording wildcards the 12-month `activity` series and `activeMembers` (counted back from today, [#100](https://github.com/jonasbove/theta/issues/100)), so #32 proves those by its own tests |
 
 #### `backend/src/routes/v1/identity-verification.ts` (10)
 

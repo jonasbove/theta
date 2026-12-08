@@ -317,7 +317,7 @@
     "notes": "planned: [#32](https://github.com/jonasbove/theta/issues/32)"
   },
   "op:GET /groups/{ref}/stats": {
-    "notes": "planned: [#32](https://github.com/jonasbove/theta/issues/32)"
+    "notes": "planned: [#32](https://github.com/jonasbove/theta/issues/32); the recording wildcards the 12-month `activity` series and `activeMembers` (counted back from today, [#100](https://github.com/jonasbove/theta/issues/100)), so #32 proves those by its own tests"
   },
   "op:GET /feed": {
     "notes": "planned: [#33](https://github.com/jonasbove/theta/issues/33)"
@@ -377,7 +377,7 @@
     "notes": "planned: [#34](https://github.com/jonasbove/theta/issues/34)"
   },
   "op:GET /events": {
-    "notes": "planned: [#35](https://github.com/jonasbove/theta/issues/35)"
+    "notes": "planned: [#35](https://github.com/jonasbove/theta/issues/35); recorded with a fixed `from`/`to` ([#100](https://github.com/jonasbove/theta/issues/100)): the default list is starts-after-now, which #35 proves by its own tests"
   },
   "op:GET /events/{id}/rsvps": {
     "notes": "planned: [#35](https://github.com/jonasbove/theta/issues/35)"
@@ -602,7 +602,7 @@
     "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
   },
   "op:GET /admin/stats": {
-    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
+    "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47); the recording wildcards the 30-day `activity` series and the three 7-day `mostActive*` lists (counted back from today, [#100](https://github.com/jonasbove/theta/issues/100)), so #47 proves the windows by its own tests"
   },
   "op:GET /admin/users/lookup": {
     "notes": "planned: [#47](https://github.com/jonasbove/theta/issues/47)"
