@@ -283,6 +283,55 @@ add("s55-document-secret-staff-outside", "GET", `/api/v1/documents/${resources.d
 add("s56-document-secret-suspended-member", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("susanne"));
 add("s57-document-secret-banned", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("bent"));
 
+/* u: e-mail preferences by the link in a mail (#22) ----------------------------
+ * The token in the path is the credential (`signed`): minted by the original
+ * itself (rust/scripts/email/original-tokens.mts), to run out on 2099-01-01,
+ * or long ago. Named `u` to run after every other read: a signed-in request
+ * stamps its session, and nothing recorded before these should move. */
+const emailTokens = (nowMs, people, purpose) =>
+  JSON.parse(
+    execFileSync(
+      "node",
+      ["--experimental-strip-types", join(here, "../email/original-tokens.mts"),
+        ...(purpose ? ["--purpose", purpose] : []), String(nowMs), ...people.map(user)],
+      { encoding: "utf8" },
+    ),
+  );
+const A_YEAR_BEFORE_2099 = Date.parse("2098-01-01T00:00:00Z");
+const mailToken = (persona, nowMs = A_YEAR_BEFORE_2099, purpose) =>
+  emailTokens(nowMs, [emailOf(persona)], purpose)[user(emailOf(persona))];
+function emailOf(persona) {
+  return `${persona}@theta.test`;
+}
+const prefs = (token) => `/api/v1/email-preferences/${token}`;
+const mettesLink = mailToken("mette");
+// Two members with no stored row (the defaults), anonymous as in a mail.
+add("u01-email-prefs-mette", "GET", prefs(mettesLink));
+add("u02-email-prefs-ole", "GET", prefs(mailToken("ole")));
+// Staff read as a plain member: the same answer as anybody's.
+add("u03-email-prefs-staff", "GET", prefs(mailToken("stig")));
+// A session decides nothing: someone else's, and the token holder's own.
+add("u04-email-prefs-with-another-session", "GET", prefs(mettesLink), auth("ole"));
+add("u05-email-prefs-with-own-session", "GET", prefs(mettesLink), auth("mette"));
+add("u06-email-prefs-with-staff-session", "GET", prefs(mailToken("karin")), auth("karin"));
+// One 404 for every way a token can be wrong.
+const flipped = mettesLink.slice(0, -1) + (mettesLink.endsWith("A") ? "B" : "A");
+add("u07-email-prefs-malformed", "GET", prefs("not.a.token"));
+add("u08-email-prefs-flipped-byte", "GET", prefs(flipped));
+add("u09-email-prefs-other-purpose", "GET", prefs(mailToken("mette", A_YEAR_BEFORE_2099, "media-url")));
+add("u10-email-prefs-unknown-key-id", "GET", prefs(mettesLink.replace(".k1.", ".k2.")));
+add("u11-email-prefs-expired", "GET", prefs(mailToken("mette", Date.parse("2000-01-01T00:00:00Z"))));
+add("u12-email-prefs-deleted-account", "GET", prefs(mailToken("dorte")));
+add("u13-email-prefs-other-member", "GET", prefs(mettesLink.replace(/^\d+/, user(emailOf("ole")))));
+add("u14-email-prefs-not-found-english", "GET", prefs(flipped), { Cookie: "theta_locale=en" });
+add("u15-email-prefs-not-found-with-session", "GET", prefs(flipped), auth("mette"));
+// Leading zeros are the same member, signed as such.
+add("u16-email-prefs-leading-zero", "GET", prefs(`0${mettesLink}`));
+// What the original answers before its handler: these stay the original's.
+add("u17-email-prefs-token-too-long", "GET", prefs(`${mettesLink}${"x".repeat(200)}`));
+add("u18-email-prefs-unknown-query", "GET", `${prefs(mettesLink)}?x=1`);
+add("u19-email-prefs-encoded-dot", "GET", prefs(mettesLink.replace(".", "%2E")));
+
 /* w: writes, with what they send and store ---------------------------------- */
 const client = { "X-Theta-Client": "theta-replay/1.0" };
 const as = (persona) => ({ ...client, ...auth(persona) });
@@ -322,6 +371,14 @@ add("w30-login-unknown-account", "POST", "/api/v1/sessions", client, login("inge
 add("w31-login-legacy-password-hash", "POST", "/api/v1/sessions", client, login("gorm"));
 add("w32-create-folder-plain-member", "POST", folders(g.public), as("ole"), { name: "Fra et medlem" });
 add("w33-create-folder-staff-outside", "POST", folders(g.private), as("stig"), { name: "Fra en platformsmoderator" });
+// E-mail preferences by the link in a mail (#22): the original writes, Rust
+// reads what it wrote. From an address of their own, like a mail client.
+const emmasLink = prefs(mailToken("emma"));
+const mailClient = { ...client, "X-Forwarded-For": "203.0.113.22" };
+add("w34-email-prefs-patch", "PATCH", emmasLink, mailClient, { emailActivity: true, emailMessages: false, emailNews: false });
+add("w35-email-prefs-after-patch", "GET", emmasLink, { "X-Forwarded-For": "203.0.113.22" });
+add("w36-email-prefs-unsubscribe", "POST", `${emmasLink}/unsubscribe`, { "X-Forwarded-For": "203.0.113.22" }, {});
+add("w37-email-prefs-after-unsubscribe", "GET", emmasLink, { "X-Forwarded-For": "203.0.113.22" });
 
 /* w4x, w50: what the two processes share (ADR 0006) ------------------------- */
 // The session cache. Karin reads a private group's folders (answered by Rust

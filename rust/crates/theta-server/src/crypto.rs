@@ -26,6 +26,9 @@ pub struct KeyRing {
     cursor: [u8; 32],
     /// The `media-url` key of the active key id, and that id.
     media_url: [u8; 32],
+    /// kid -> the derived `email-preferences` key: every key in the ring
+    /// verifies a mail's link, the active one signs.
+    email_preferences: HashMap<String, [u8; 32]>,
     active: String,
     masters: Vec<[u8; 32]>,
 }
@@ -37,6 +40,8 @@ pub struct KeyRing {
 pub enum Purpose {
     /// The signature on a protected media URL (`media_url.rs`).
     MediaUrl,
+    /// The link in a notification mail's footer (`email_preferences.rs`).
+    EmailPreferences,
 }
 
 /// `THETA_ACTIVE_KEY_ID`'s default.
@@ -64,6 +69,12 @@ fn hmac_sha256(key: &[u8; 32], message: &[u8]) -> [u8; 32] {
     let mut mac = Hmac::<Sha256>::new_from_slice(key).expect("HMAC takes any key length");
     mac.update(message);
     mac.finalize().into_bytes().into()
+}
+
+/// `timingSafeEqual` after the original's length check: the length is not
+/// secret (every signature has the same one), the bytes are.
+fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
 }
 
 impl KeyRing {
@@ -120,6 +131,10 @@ impl KeyRing {
             )]),
             cursor: purpose_key(master, "cursor"),
             media_url: purpose_key(master, "media-url"),
+            email_preferences: HashMap::from([(
+                DEFAULT_ACTIVE_KEY_ID.to_owned(),
+                purpose_key(master, "email-preferences"),
+            )]),
             active: DEFAULT_ACTIVE_KEY_ID.to_owned(),
             masters: vec![*master],
         }
@@ -138,6 +153,10 @@ impl KeyRing {
                 .collect(),
             cursor: purpose_key(active_master, "cursor"),
             media_url: purpose_key(active_master, "media-url"),
+            email_preferences: masters
+                .iter()
+                .map(|(kid, master)| ((*kid).to_owned(), purpose_key(master, "email-preferences")))
+                .collect(),
             active: active.to_owned(),
             masters: masters.iter().map(|(_, master)| *master).collect(),
         })
@@ -159,10 +178,44 @@ impl KeyRing {
     pub fn sign_with_key_id(&self, purpose: Purpose, message: &str) -> String {
         let key = match purpose {
             Purpose::MediaUrl => &self.media_url,
+            // INFALLIBLE: `of` refuses a ring without its active key id, and
+            // every purpose key is derived for every key id there.
+            #[allow(clippy::expect_used)]
+            Purpose::EmailPreferences => self
+                .email_preferences
+                .get(&self.active)
+                .expect("the active key id is in the ring"),
         };
         let signature = base64::engine::general_purpose::URL_SAFE_NO_PAD
             .encode(hmac_sha256(key, message.as_bytes()));
         format!("{}.{signature}", self.active)
+    }
+
+    /// `verifyWithKeyId`: whether `signed` is `<kid>.<base64url HMAC>` of
+    /// `message` under `kid`'s key for `purpose`, for any key in the ring.
+    /// An unknown or malformed key id is `false`, never an error: every
+    /// caller answers a bad signature with a 404. The comparison is of the
+    /// base64url TEXT, in constant time, as the original compares it.
+    pub fn verify_with_key_id(&self, purpose: Purpose, message: &str, signed: &str) -> bool {
+        // `splitKeyId`: the first dot, a key id before it.
+        let Some((kid, rest)) = signed.split_once('.') else {
+            return false;
+        };
+        if !is_key_id(kid) {
+            return false;
+        }
+        let key = match purpose {
+            Purpose::EmailPreferences => self.email_preferences.get(kid),
+            // A media URL carries no key id; its signature is checked by the
+            // byte routes, which are not ported.
+            Purpose::MediaUrl => None,
+        };
+        let Some(key) = key else {
+            return false;
+        };
+        let expected = base64::engine::general_purpose::URL_SAFE_NO_PAD
+            .encode(hmac_sha256(key, message.as_bytes()));
+        constant_time_eq(expected.as_bytes(), rest.as_bytes())
     }
 
     /// `hashToken`: what a `sessions.token_hash` lookup matches on, or `None`

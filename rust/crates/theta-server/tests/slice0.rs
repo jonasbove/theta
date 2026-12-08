@@ -1326,6 +1326,31 @@ async fn contract_cases(w: &World, operation: &str) -> Vec<ContractCase> {
                 })
                 .collect()
         }
+        // `signed`: the token is the credential. One member's link with and
+        // without a session, and a forged one.
+        "GET /email-preferences/{token}" => {
+            let now = chrono::Utc::now().timestamp();
+            let mette: i64 =
+                sqlx::query_scalar("select id from users where email = 'mette@theta.test'")
+                    .fetch_one(&w.admin)
+                    .await
+                    .unwrap();
+            let link = theta_server::email_preferences::token_for(&w.state.keys, mette, now);
+            let forged = link.replacen(".k1.", ".k2.", 1);
+            [
+                ("mette's link", HeaderMap::new(), link.clone(), 200),
+                ("mette's link with ole's session", cookie("ole"), link, 200),
+                ("a forged link", HeaderMap::new(), forged, 404),
+            ]
+            .into_iter()
+            .map(|(label, headers, token, expect)| ContractCase {
+                label: label.to_owned(),
+                headers,
+                path: vec![("token", token)],
+                expect,
+            })
+            .collect()
+        }
         _ => Vec::new(),
     }
 }
