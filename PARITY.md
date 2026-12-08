@@ -46,12 +46,12 @@ sections 1-4 is information only.
 
 |  | Done / counted | Parity |
 | --- | --- | --- |
-| **Backend** (sections 1-4) | 8 / 695 | 1.2% |
+| **Backend** (sections 1-4) | 9 / 695 | 1.3% |
 | **Frontend** (section 5) | 0 / 143 | 0.0% |
 
 | Section | Side | Rows | n/a | Done / counted | Parity |
 | --- | --- | --- | --- | --- | --- |
-| 1.1 OpenAPI operations | backend | 342 | 0 | 4 / 342 | 1.2% |
+| 1.1 OpenAPI operations | backend | 342 | 0 | 5 / 342 | 1.5% |
 | 1.2 Routes outside the OpenAPI document | backend | 26 | 0 | 0 / 26 | 0.0% |
 | 2.1 pg-boss queues | backend | 30 | 1 | 0 / 29 | 0.0% |
 | 2.2 Operator commands and other processes | backend | 10 | 4 | 0 / 6 | 0.0% |
@@ -549,7 +549,7 @@ unverified member may call it, and whether the module is registered only with `T
 
 | Item | Backend status | Contract gate | egui status | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /places/areas/{token}/shape` | fastify | todo | todo | `places.ts:34`; public; planned: [#26](https://github.com/jonasbove/theta/issues/26) |
+| `GET /places/areas/{token}/shape` | rust-replay-100% | done (verified by cargo test every_area_token_answers_the_originals_shape, responses_match_the_openapi_contract) | todo | `places.ts:34`; public; [#26](https://github.com/jonasbove/theta/issues/26); `theta-server/src/places.rs`, which compiles in the original's `boundaries.json` (no copy); replay cases `t*-shape-*`; `tests/places.rs` has the original answer every token of the dataset and compares the bytes; requests the original answers before its handler still go to it by design: a token over 40 characters, a 1-14 digit token (the shared rule in `wired.rs` treats any all-digit path value as a legacy id; the original's shim does not list this one and its handler answers 404), any query string, a trailing slash, and a percent-escape. The last is how the web client writes the colon (`kommune%3A0751`, openapi-fetch escapes path values), so its requests fall back until the shared rule in `wired.rs` admits that escape |
 | `GET /places/search` | fastify | todo | todo | `places.ts:19`; authenticated; planned: [#71](https://github.com/jonasbove/theta/issues/71) (to be split) |
 
 #### `backend/src/routes/v1/polls.ts` (2)
