@@ -314,6 +314,9 @@ add("t19-shape-token-40-characters", "GET", shape("k".repeat(40)));
 // What the original answers before its handler: these stay the original's.
 add("t20-shape-token-41-characters", "GET", shape("k".repeat(41)));
 add("t21-shape-token-too-long", "GET", shape("k".repeat(101)));
+// All digits: the original's legacy-id shim does not list `areas/:token`, so
+// its handler answers the 404; the shared rule in `wired.rs` sends every
+// all-digit path value to the original, so this one stays the original's too.
 add("t22-shape-token-digits", "GET", shape("0751"));
 // The colon as the web client sends it (openapi-fetch escapes path values).
 add("t23-shape-kommune-encoded-colon", "GET", shape("kommune%3A0751"));
