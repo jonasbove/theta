@@ -285,6 +285,31 @@ add("s55-document-secret-staff-outside", "GET", `/api/v1/documents/${resources.d
 add("s56-document-secret-suspended-member", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("susanne"));
 add("s57-document-secret-banned", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("bent"));
 
+/* e: the groups behind an event the viewer cannot open (#23) ---------------- */
+// The snapshot's two events are each in a public, open, top-level group, so
+// these show the list for every session, and the 404 of an id no event has.
+// Events in a private, a secret and a members-only sub-group, shared ones and
+// deleted ones are not in the snapshot (#121); theta-server/tests/events.rs
+// and the original's suite over HTTP hold those.
+const hostGroups = (id) => `/api/v1/events/${id}/host-groups`;
+const noEvent = "999999999999999";
+resources.events.forEach((event, n) => {
+  for (const session of Object.keys(tokens)) add(`e1${n}-host-groups-as-${session}`, "GET", hostGroups(event), auth(session));
+});
+add("e20-host-groups-unknown-id-anonymous", "GET", hostGroups(noEvent), {});
+add("e21-host-groups-unknown-id-signed-in", "GET", hostGroups(noEvent), auth("mette"));
+add("e22-host-groups-unknown-id-bearer", "GET", hostGroups(noEvent), auth("karin-bearer"));
+add("e23-host-groups-unknown-id-english", "GET", hostGroups(noEvent), { Cookie: "theta_locale=en" });
+add("e24-host-groups-unknown-id-greenlandic", "GET", hostGroups(noEvent), { Cookie: "theta_locale=kl" });
+add("e25-host-groups-unknown-id-stored-english", "GET", hostGroups(noEvent), auth("emma"));
+// Left to the original by the wired table: an old id (the legacy-id shim),
+// what the schema refuses, and a query string the operation does not declare.
+add("e30-host-groups-old-id", "GET", hostGroups("1"), {});
+add("e31-host-groups-not-a-number", "GET", hostGroups("abc"), {});
+add("e32-host-groups-zero", "GET", hostGroups("0"), {});
+add("e33-host-groups-over-max-safe-integer", "GET", hostGroups("9007199254740992"), {});
+add("e34-host-groups-unknown-query", "GET", `${hostGroups(resources.events[0])}?full=1`, {});
+
 /* t: a place's outline (#26) -------------------------------------------------
  * `/places/` is skipped above for the address search, which calls a third
  * party; the outline is answered from a file the original ships. Named `t` to

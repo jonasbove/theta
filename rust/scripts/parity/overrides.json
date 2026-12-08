@@ -164,7 +164,9 @@
     "notes": "planned: [#22](https://github.com/jonasbove/theta/issues/22)"
   },
   "op:GET /events/{id}/host-groups": {
-    "notes": "planned: [#23](https://github.com/jonasbove/theta/issues/23)"
+    "backend": "rust-replay-100%",
+    "gate": "done (verified by the front-door replay of the reads recording, cargo test responses_match_the_openapi_contract and tests/events.rs, and the original's api-v1-events.test.ts over HTTP)",
+    "notes": "[#23](https://github.com/jonasbove/theta/issues/23): `theta-server/src/events.rs` (`hostGroupsForHiddenEvent`: the ids from `app_event_host_groups`, the names under the page rule `group_exists`, in the function's order; an empty list is the 404). Which gate proves what: the REPLAY, the snapshot's two events (public hosts) for every session by both carriers (`r029-*`, `e10-*`, `e11-*`) and the 404 of an unknown id in da, en and kl (`e20`-`e25`); `tests/events.rs` over rows it inserts, a private, a secret and a members-only sub-group host, an event shared by three groups in hosting order, a deleted event, a groupless one, one whose host is deleted: a secret host is not named to a stranger, platform staff outside it or the anonymous viewer, a sub-group is not named outside its parent, and every miss is the same 404; the SUITE OVER HTTP, the original's own tests of the route (`api-v1-events.test.ts`: a private event's public host named to a stranger and the anonymous viewer, a secret host refused to them and named to its member, a missing and a deleted event 404; of the ticket's other test files `api-v1-public-events` runs over HTTP, `groupless-events` runs but is not proven over HTTP and `api-v1-invite-only-events` cannot run over HTTP (`fails` in `files.tsv`: the mail outbox, `resetAuthRateLimits`), and none of the three asks this route). Goes to the original by design: an id of 1 to 14 digits (the legacy-id shim for events is not ported), an id the schema refuses, an undeclared query (`e30`-`e34`). The snapshot widening with such events is [#121](https://github.com/jonasbove/theta/issues/121)"
   },
   "op:GET /group-count": {
     "backend": "rust-replay-100%",
