@@ -1,5 +1,7 @@
 # egui replaces next-app on the web, and its web build meets WCAG 2.1 AA
 
+**Status: superseded** by [ADR 0009](0009-dioxus-replaces-next-app-on-the-web-egui-stays-on-the-desktop.md) on the same day (2026-12-08): Dioxus, not egui, replaces `next-app` on the web, and the egui web build gets no accessibility work. What still stands from this record: slices build their frontend screens alongside the backend ([#97](https://github.com/jonasbove/theta/issues/97)), now in both Dioxus web and egui desktop.
+
 The egui web build is the replacement for `next-app` in the browser, not only a desktop client, and the accessibility gap that [ADR 0004](0004-egui-as-a-parallel-wasm-first-client.md) recorded as its main risk is to be closed, not accepted: every egui screen must meet WCAG 2.1 AA and the house rules in [`CONVENTIONS.md`](../../../CONVENTIONS.md#accessibility-rules-ci-enforces) before it can stand in for the page it replaces. This is the owner's decision on [#14](https://github.com/jonasbove/theta/issues/14) (2026-12-08). It amends ADR 0004's consequence "the web build cannot meet it today": that remains true today, and is now work to do rather than a reason to stop at the desktop.
 
 The same decision ends backend-only runs ([#97](https://github.com/jonasbove/theta/issues/97)): from now on a slice also builds its egui screen(s) in `theta-egui` on `theta-client`, wasm32-compatible, with state and logic tests, and the wasm build and those tests are gates. Slices already merged get egui tickets of their own under #97.
