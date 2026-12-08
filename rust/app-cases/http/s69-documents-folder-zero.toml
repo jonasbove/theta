@@ -1,0 +1,16 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/586247096632357/documents?folderId=0"
+
+[request.headers]
+Cookie = "_t=k1.uDNyVa2X7aoLQrpf_CMz1HPUUVQTI8W6oCXy51fXADU"
+
+[response]
+status = 400
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"
+x-ratelimit-limit = "100000"
+x-ratelimit-remaining = "99592"
+x-ratelimit-reset = "[..]"

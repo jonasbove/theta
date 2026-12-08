@@ -1,0 +1,16 @@
+[request]
+method = "GET"
+path = "/api/v1/groups/586247096632357/documents?q=referat&folderId=621390897583294&limit=1"
+
+[request.headers]
+Cookie = "_t=k1.v6HTl2Tc1MDGFvrcWCcFbVY4yMe4CzHruRVRQdjeEu0"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+content-type = "application/json; charset=utf-8"
+x-ratelimit-limit = "100000"
+x-ratelimit-remaining = "99382"
+x-ratelimit-reset = "[..]"
