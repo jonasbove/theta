@@ -13,7 +13,9 @@
         "/api/v1/groups/{ref}/documents/folders",
         "/api/v1/groups/{ref}/rules",
         "/api/v1/groups/{ref}",
-        "/api/v1/places/areas/{token}/shape"
+        "/api/v1/places/areas/{token}/shape",
+        "/api/v1/me",
+        "/api/v1/meta"
       ],
       "switch": "RUST_ANYTHING_UNIT_THETA_SERVER"
     }
