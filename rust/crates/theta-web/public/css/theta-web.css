@@ -10,6 +10,9 @@ body {
   color: var(--foreground);
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   line-height: 1.5;
+  /* A long word (a group's name at 200% text on a 320px screen) breaks
+     rather than scrolling the page sideways (WCAG 1.4.10). */
+  overflow-wrap: break-word;
 }
 a { color: var(--primary); }
 a:hover { color: var(--primary-hover); }
@@ -47,7 +50,10 @@ a:hover { color: var(--primary-hover); }
   color: var(--destructive); background: var(--destructive-muted);
 }
 .button {
-  display: inline-flex; width: 100%; height: 2.75rem; align-items: center; justify-content: center;
+  /* min-height, not height: at 200% text a label on two lines stays inside
+     its button (WCAG 1.4.4). */
+  display: inline-flex; width: 100%; min-height: 2.75rem; padding: .375rem 1rem;
+  align-items: center; justify-content: center; text-align: center;
   border-radius: var(--radius-control, .5rem); font: inherit; font-size: 1rem; font-weight: 600;
   text-decoration: none; cursor: pointer;
 }
@@ -65,13 +71,19 @@ a:hover { color: var(--primary-hover); }
 .group-name { font-size: 1.5rem; line-height: 2rem; font-weight: 700; margin: 0 0 1rem; }
 .shelf {
   list-style: none; margin: 0; padding: .75rem;
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem;
   border-top: 1px solid var(--border);
 }
+/* next-app's two columns on a phone and three from `sm`, in rem so that text
+   at 200% gets one column below 640px (WCAG 1.4.10: no sideways scrolling). */
+@media (min-width: 20rem) { .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 40rem) { .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .folder { display: flex; align-items: center; gap: .625rem; padding: .75rem; border-radius: .5rem; background: var(--surface-2); }
 .folder-icon { flex-shrink: 0; color: var(--muted-foreground); }
-.folder-name { display: block; font-size: .875rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-text { min-width: 0; }
+/* next-app truncates the name with an ellipsis; a cut-off name is lost
+   content at 320px or 200% text (WCAG 1.4.10), so here it wraps instead. */
+.folder-name { display: block; font-size: .875rem; font-weight: 500; overflow-wrap: anywhere; }
 .folder-count { display: block; font-size: .75rem; color: var(--muted-foreground); }
 .not-found { padding: 3rem 1rem; text-align: center; }
 

@@ -75,7 +75,7 @@ pub fn Documents(slug: String) -> Element {
                         for folder in folders.iter() {
                             li { key: "{folder.id}", class: "folder",
                                 span { class: "folder-icon", FolderIcon {} }
-                                span {
+                                span { class: "folder-text",
                                     span { class: "folder-name", {folder.name.clone()} }
                                     span { class: "folder-count", {file_count(locale, folder.document_count)} }
                                 }
