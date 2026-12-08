@@ -336,18 +336,22 @@ add("s57-document-secret-banned", "GET", `/api/v1/documents/${resources.document
 /* a6x: the session list's own evidence (#96) -------------------------------- */
 // GET /sessions is proven by these and the a22/a23/a4x/a5x cases, not by the
 // suite over HTTP (rust/scripts/suite/recorded-routes.tsv, ADR 0007): no
-// `http` test file asks it. Every persona holds one session, so the pages
-// after the first are asked with cursors the original mints for a position
-// (same recipe as the rules list's above): one far in the future, after
-// which the whole list follows, and one AT a session, after which nothing of
-// that person's is left. The cursor names a position, not a person: mette's
-// in ole's hands pages ole's own list.
+// `http` test file asks it. Every persona holds ONE session in the snapshot,
+// so these pages after the first are asked with cursors signed by the
+// original's recipe for a chosen position (`encodeCursor`, as the rules
+// list's above), not cursors it handed out: one after every session (the
+// same rows as the first page), one AT a session (nothing of that person's
+// is left), and positions in between. A real page of two, with the
+// `nextCursor` each side mints, is w34-w36 in the writes. The cursor names a
+// position, not a person: one in another's hands pages that person's list.
 const sessionKey = (persona) => {
   const [key, id] = sql(`select s.created_at::text, s.id from sessions s join users u on u.id = s.user_id
     where u.email = '${persona}@theta.test' order by s.created_at desc, s.id desc limit 1`).split("|");
   return { key, id };
 };
 const sessionsAfter = (key, id) => `/api/v1/sessions?cursor=${cursorOf(["sessions"], key, id)}`;
+// A position after every session there is: the largest fifteen-digit id at a
+// day long after the snapshot.
 const farFuture = sessionsAfter("2099-12-31 00:00:00+00", "999999999999999");
 const atMette = sessionKey("mette");
 const afterMette = sessionsAfter(atMette.key, atMette.id);
@@ -363,6 +367,11 @@ add("a68-sessions-second-page-deleted-account", "GET", farFuture, auth("dorte"))
 add("a69-sessions-second-page-deleted-account-bearer", "GET", farFuture, auth("dorte-bearer"));
 add("a6a-sessions-cursor-of-the-rules-list", "GET", `/api/v1/sessions?cursor=${rulesCursor(g.public, publicRules[1])}`, auth("mette"));
 add("a6b-sessions-second-page-anonymous", "GET", farFuture, {});
+add("a6c-sessions-second-page-revoked-session-bearer", "GET", farFuture, auth("jens-revoked-bearer"));
+add("a6d-sessions-second-page-expired-session", "GET", farFuture, auth("soeren-expired"));
+// Above both mette's session and ole's (same instant, ole's id is larger than
+// hers): the page after it in ole's hands holds his session and never hers.
+add("a6e-sessions-cursor-above-hers-in-his-hands", "GET", sessionsAfter(atMette.key, "999999999999998"), auth("ole"));
 
 /* t: a place's outline (#26) -------------------------------------------------
  * `/places/` is skipped above for the address search, which calls a third
@@ -448,6 +457,15 @@ add("w30-login-unknown-account", "POST", "/api/v1/sessions", client, login("inge
 add("w31-login-legacy-password-hash", "POST", "/api/v1/sessions", client, login("gorm"));
 add("w32-create-folder-plain-member", "POST", folders(g.public), as("ole"), { name: "Fra et medlem" });
 add("w33-create-folder-staff-outside", "POST", folders(g.private), as("stig"), { name: "Fra en platformsmoderator" });
+// A real first page of two (#96): w31 gave gorm a second session, so his list
+// at a limit of one has more, and its `nextCursor` is minted by whoever
+// answers. The page after it is asked with a cursor between his two sessions
+// (just above his snapshot session's position): what the new session's own
+// cursor pages to, since that cursor is only known once the session exists.
+const atGorm = sessionKey("gorm");
+add("w34-sessions-first-page-of-two", "GET", "/api/v1/sessions?limit=1", auth("gorm"));
+add("w35-sessions-first-page-of-two-bearer", "GET", "/api/v1/sessions?limit=1", auth("gorm-bearer"));
+add("w36-sessions-second-page-of-two", "GET", `${sessionsAfter(atGorm.key, String(BigInt(atGorm.id) + 1n))}&limit=1`, auth("gorm"));
 
 /* w4x, w50: what the two processes share (ADR 0006) ------------------------- */
 // The session cache. Karin reads a private group's folders (answered by Rust

@@ -7,7 +7,7 @@ A front door is started per `buildServer()` call, not per run, and that is the c
 ## Considered Options
 
 - **Record cases from the suite's requests and replay them.** Rejected: a recorded case freezes the response, while a test states what matters about it (this viewer gets 404, that list has two rows in this order), and the suite's fixtures draw random names and ids, so a recording of it would have to be normalised until little is compared. It would also need the same edit to the harness to capture the requests.
-- **Leave the suite as the original's own and widen the recording by hand.** This is what [ADR 0005](0005-parity-is-proven-by-gates.md) assumed. Rejected: every slice would re-derive by hand the cases upstream already wrote, and the negative visibility tests, the ones a port most needs, are the ones a hand-made recording is likeliest to miss. The recording stays: it compares whole responses, headers, outbound mail and database state, which the suite does not.
+- **Leave the suite as the original's own and widen the recording by hand.** This is what [ADR 0005](0005-parity-is-proven-by-gates.md) assumed. Rejected: every slice would re-derive by hand the cases upstream already wrote, and the negative visibility tests, the ones a port most needs, are the ones a hand-made recording is likeliest to miss. The recording stays: it compares whole responses, headers, outbound mail and database state, which the suite does not. For a route that NO `http` file asks, hand-written recorded cases are the proof after all (see the last section), because the alternative is to leave it unwired.
 - **Port the tests to Rust.** Rejected for now: two suites to keep in step with an upstream that keeps moving, and the translation would itself be unproven.
 - **One long-lived front door per run, or a front door that proxies to an already-running original (#13).** Rejected for the suite: the per-file truncation and the tests' own environment changes need a fresh pair of processes; see above.
 - **Run a file with some of its tests left out.** Not done: a file is in the gate whole or not at all, so a file with one test that reads the in-process mail outbox is out with all its others. Per-test selection would mean editing upstream's test files or keeping test names in the list.
@@ -18,12 +18,12 @@ A front door is started per `buildServer()` call, not per run, and that is the c
 - `inject({ remoteAddress })` cannot be honoured, and the stand-in has only `inject()`, `ready()` and `close()`; anything else throws and names itself.
 - A `fails` row whose reason is a difference between the front door and the original is a finding with its own issue, not a permanent entry. The first is [#87](https://github.com/jonasbove/theta/issues/87).
 - `backend/test/fork-over-http/` is inside upstream's `tsc` project (`test/**/*.ts`), so upstream's typecheck compiles it also with the variable unset. It has to type-check; it changes nothing that runs.
-- A slice is not done until the files that ask for its routes pass over HTTP with Rust answering; this is in every ticket's acceptance criteria and in CI.
+- A slice is not done until the files that ask for its routes pass over HTTP with Rust answering; this is in every ticket's acceptance criteria and in CI. A route that no `http` file asks is the one exception, and only through the checked list in the last section.
 - Upstream's Backend CI runs on the fork's pull requests with the variable unset and must stay green: it is the proof that the default path is unchanged.
 
-## Amendment (2026-12-08): a route proven by its own recorded cases
+## A route no test file asks: proven by its own recorded cases
 
-The owner decided this on [#96](https://github.com/jonasbove/theta/issues/96). Normally a wired route needs a passing `http` test file that asks it. A route no such file asks may instead be proven by recorded cases made for it in `gen-inputs.mjs`, and replayed against Rust like every other case. The first is `GET /sessions`. The only file that asks it, `test/api-v1-auth.test.ts`, is `fails` over HTTP because of test-process seams.
+Added on [#96](https://github.com/jonasbove/theta/issues/96) by the owner's decision. Normally a wired route needs a passing `http` test file that asks it. A route no such file asks may instead be proven by recorded cases made for it in `gen-inputs.mjs`, and replayed against Rust like every other case. The first is `GET /sessions`. The only file that asks it, `test/api-v1-auth.test.ts`, is `fails` over HTTP because of test-process seams.
 
 Without this, such a route would stay unwired until upstream's file changed. Its recorded cases still compare whole responses and are written for the arms that matter: who asks, each dead carrier, and the pages after the first. The other options considered were running a file's passing tests per test, which is rejected above, and leaving the route unwired.
 
