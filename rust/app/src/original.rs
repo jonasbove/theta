@@ -207,15 +207,65 @@ fn listener_is_ours(_group: u32, _port: u16) -> Option<bool> {
     None
 }
 
-/// A port free on both loopback addresses.
+/// THETA_PORT_RANGE=lo-hi (#133): the ports this worktree's harness may take,
+/// so that several worktrees on one machine never pick the same one. Every
+/// port the front door picks (its own on PORT=0, the original's) comes from
+/// it. Unset (CI, one run per machine), `None`. A value that is not two
+/// ports in order stops the front door.
+pub fn port_range() -> Option<(u16, u16)> {
+    let range = std::env::var("THETA_PORT_RANGE").ok()?;
+    let range = range.trim();
+    if range.is_empty() {
+        return None;
+    }
+    let parsed = range
+        .split_once('-')
+        .and_then(|(lo, hi)| {
+            Some((
+                lo.trim().parse::<u16>().ok()?,
+                hi.trim().parse::<u16>().ok()?,
+            ))
+        })
+        .filter(|&(lo, hi)| 0 < lo && lo <= hi);
+    Some(parsed.unwrap_or_else(|| {
+        panic!("THETA_PORT_RANGE={range:?}: expected lo-hi, two ports in order")
+    }))
+}
+
+/// A port picked at random from `from..=to`.
+pub fn random_port(from: u16, to: u16) -> u16 {
+    let random = std::hash::BuildHasher::hash_one(
+        &std::collections::hash_map::RandomState::new(),
+        Instant::now(),
+    );
+    from + (random % (u64::from(to - from) + 1)) as u16
+}
+
+/// Whether nothing holds `port` on either loopback address.
+fn is_free(port: u16) -> bool {
+    TcpListener::bind(("127.0.0.1", port)).is_ok()
+        && TcpListener::bind((Ipv6Addr::LOCALHOST, port)).is_ok()
+}
+
+/// A port free on both loopback addresses, for the original.
 ///
-/// Picked at random BELOW the system's ephemeral range (#133) where it can be
-/// read: every `bind(0)` and outgoing connection on the machine takes its port
-/// from that range, so a port found free there can be gone again before the
-/// original has booted and bound it, while one below it is only taken by a
-/// process that names it. From 20000 up, clear of the well-known and
-/// configured ports (Postgres, the dev servers). Elsewhere, the system's pick.
+/// From THETA_PORT_RANGE when it is set. Otherwise picked at random BELOW the
+/// system's ephemeral range where it can be read (#133): every `bind(0)` and
+/// outgoing connection on the machine takes its port from that range, so a
+/// port found free there can be gone again before the original has booted
+/// and bound it, while one below it is only taken by a process that names it.
+/// From 20000 up, clear of the well-known and configured ports. Elsewhere,
+/// the system's pick.
 fn free_port() -> u16 {
+    if let Some((from, to)) = port_range() {
+        for _ in 0..256 {
+            let port = random_port(from, to);
+            if is_free(port) {
+                return port;
+            }
+        }
+        panic!("no free port in THETA_PORT_RANGE={from}-{to}");
+    }
     const FROM: u16 = 20_000;
     let ephemeral_from = std::fs::read_to_string("/proc/sys/net/ipv4/ip_local_port_range")
         .ok()
@@ -223,14 +273,8 @@ fn free_port() -> u16 {
         .filter(|&low| low > FROM + 1000);
     if let Some(below) = ephemeral_from {
         for _ in 0..64 {
-            let random = std::hash::BuildHasher::hash_one(
-                &std::collections::hash_map::RandomState::new(),
-                Instant::now(),
-            );
-            let port = FROM + (random % u64::from(below - FROM)) as u16;
-            if TcpListener::bind(("127.0.0.1", port)).is_ok()
-                && TcpListener::bind((Ipv6Addr::LOCALHOST, port)).is_ok()
-            {
+            let port = random_port(FROM, below - 1);
+            if is_free(port) {
                 return port;
             }
         }

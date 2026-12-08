@@ -26,9 +26,28 @@ async fn main() {
     // that failed then left the original running with nobody to stop it.
     // Connections wait in the backlog until the original answers and the
     // router serves, so the first answer (not an open port) means both are up.
-    let listener = tokio::net::TcpListener::bind(SocketAddr::from((host, port)))
-        .await
-        .expect("binding the port");
+    let listener = match (port, original::port_range()) {
+        // PORT=0 within THETA_PORT_RANGE: a port of the range, claimed by the
+        // bind itself, so nothing can take it in between.
+        (0, Some((from, to))) => {
+            let mut bound = None;
+            for _ in 0..256 {
+                let candidate = original::random_port(from, to);
+                if let Ok(listener) =
+                    tokio::net::TcpListener::bind(SocketAddr::from((host, candidate))).await
+                {
+                    bound = Some(listener);
+                    break;
+                }
+            }
+            bound.unwrap_or_else(|| {
+                panic!("binding the port: none free in THETA_PORT_RANGE={from}-{to}")
+            })
+        }
+        _ => tokio::net::TcpListener::bind(SocketAddr::from((host, port)))
+            .await
+            .expect("binding the port"),
+    };
     // PORT=0: the system picks a free port as it binds, so nobody can take it
     // in between (#133); the one who asked reads which from this line.
     if port == 0 {

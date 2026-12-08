@@ -54,6 +54,20 @@ forget_the_limiters_clock() { # $1 = a recording's http/ folder
     || { echo "record.sh: no case in $1 carries the limiter's headers (is it on? env.sh)" >&2; exit 1; }
 }
 
+# THE SERVER'S PORT (#133): from THETA_PORT_RANGE when it is set (free-port.mjs),
+# so that worktrees recording or replaying at once never pick the same one;
+# unset, rust-anything picks it, as in CI. `record --port` saves the port with
+# the cases, where it would pin every later replay to this worktree's range, so
+# it is taken out of rust-anything.json again after each recording.
+port() { node rust/scripts/replay/free-port.mjs; }
+forget_the_port() { # $1 = a recording's rust-anything.json
+  node -e '
+    const fs = require("fs"); const file = process.argv[1];
+    const saved = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (saved.http) delete saved.http.port;
+    fs.writeFileSync(file, JSON.stringify(saved, null, 2) + "\n");' "$1"
+}
+
 what="${1:-all}"
 
 if [ "$what" != writes ]; then
@@ -77,7 +91,8 @@ if [ "$what" != writes ]; then
 #    `gen-inputs.mjs` asks it for a fixed `from`/`to` around the committed
 #    snapshot's events, which the route answers without the clock; the check
 #    after the recording fails if a new snapshot moves them out of it.
-rust-anything app record . "${common[@]}" \
+p="$(port)"
+rust-anything app record . "${common[@]}" ${p:+--port "$p"} \
   --normalize 'admin_activity="activity":\[(\{"date":"[0-9]{4}-[0-9]{2}-[0-9]{2}","userCount":[0-9]+,"postCount":[0-9]+,"commentCount":[0-9]+,"eventCount":[0-9]+\},?)+\]' \
   --normalize 'admin_top="mostActive(Groups|Users|Posts)":\[([^\]"]|"([^"\\]|\\.)*")*\]' \
   --normalize 'group_activity="activity":\[(\{"date":"[0-9]{4}-[0-9]{2}-01","posts":[0-9]+,"comments":[0-9]+\},?)+\]' \
@@ -87,6 +102,7 @@ rust-anything app record . "${common[@]}" \
   --db-dump "bash rust/scripts/replay/db-dump.sh" \
   -- bash rust/scripts/replay/original.sh reads
 forget_the_limiters_clock rust/app-cases/http
+forget_the_port rust/app-cases/rust-anything.json
 grep -q '"startsAt"' rust/app-cases/http/r026-events-anon.body \
   || { echo "record.sh: the event list is empty; move its from/to in gen-inputs.mjs to the snapshot's events (#100)" >&2; exit 1; }
 fi
@@ -104,7 +120,8 @@ fi
 #    cookie and (without `Origin`) in the body, and the cookie's expiry is a
 #    year from now, in a date format `timestamps` does not know. Left alone,
 #    the day would be frozen into the case and the token beside it refused.
-rust-anything app record rust/writes "${common[@]}" --pace 3000 --normalize timestamps \
+p="$(port)"
+rust-anything app record rust/writes "${common[@]}" ${p:+--port "$p"} --pace 3000 --normalize timestamps \
   --normalize 'session_cookie=_t=k[0-9]+\.[A-Za-z0-9_-]+' \
   --normalize 'session_token="token":"k[0-9]+\.[A-Za-z0-9_-]+"' \
   --normalize 'cookie_expiry=Expires=[^;"]+' \
@@ -113,5 +130,6 @@ rust-anything app record rust/writes "${common[@]}" --pace 3000 --normalize time
   --db-reset "bash db-reset.sh" --db-dump "bash db-dump.sh" \
   -- bash original.sh
 forget_the_limiters_clock rust/writes/rust/app-cases/http
+forget_the_port rust/writes/rust/app-cases/rust-anything.json
 grep -q '^status = 429$' rust/writes/rust/app-cases/http/w50-limit-*-refused.toml \
   || { echo "record.sh: the w50 cases did not reach the limit (RATE_LIMIT_MAX for the writes, env.sh)" >&2; exit 1; }

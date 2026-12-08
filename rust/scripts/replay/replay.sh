@@ -24,8 +24,10 @@ trap 'rm -f "$json"' EXIT
 cd "$repo"
 status=0
 # The cases name their sessions (#134): the tokens are in the files only
-# while the replay runs.
+# while the replay runs. The front door's port from THETA_PORT_RANGE when it
+# is set (#133); the front door takes the original's from the same range.
+port="$(node "$here/free-port.mjs")"
 bash "$here/sessions.sh" run -- \
-  rust-anything app replay "$recording" --json --build "$build" > "$json" || status=$?
+  rust-anything app replay "$recording" --json --build "$build" ${port:+--port "$port"} > "$json" || status=$?
 node "$here/routes-report.mjs" "$mode" "$json" || status=$?
 exit "$status"
