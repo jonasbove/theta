@@ -1,0 +1,17 @@
+[request]
+method = "GET"
+path = "/api/v1/places/areas/kommune:0751/shape"
+
+[request.headers]
+Authorization = "Bearer k1.1rUFoey7j94k9H0WGl2GXU7Im2aEeUG4o2UnoB9_B08"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+cache-control = "public, max-age=604800"
+content-type = "application/json; charset=utf-8"
+x-ratelimit-limit = "100000"
+x-ratelimit-remaining = "99959"
+x-ratelimit-reset = "[..]"

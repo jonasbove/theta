@@ -1,0 +1,1 @@
+{"error":{"code":"badRequest","message":"Ugyldig forespørgsel.","fields":[{"path":"token","code":"validationFailed","message":"For stor: forventede streng havde <= 40 tegn"}],"retryAfter":null},"meta":{[..]}}
