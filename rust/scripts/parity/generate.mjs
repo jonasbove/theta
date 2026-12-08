@@ -36,31 +36,42 @@
  *
  * OVERRIDES
  *
- * Every row starts as `fastify` / `todo` / `todo` (or the `n/a (...)` default a data
- * file gives it). overrides.json changes that, keyed by the row id printed in each
+ * A backend row starts as `fastify` / `todo` / `todo` (backend, gate, egui), a frontend
+ * row as `todo` / `todo` / `todo` (web, mobile, desktop), or with the `n/a (...)` default
+ * a data file gives it: data entries may carry the same status fields as overrides.json
+ * for their kind of row (mobile-native.json entries must give `desktop`, and `web`
+ * defaults to `n/a` there). overrides.json changes that, keyed by the row id printed in each
  * section's intro (and, for curated rows, in the Item cell):
  *
  *   {
  *     "op:GET /groups/{ref}/rules": {
  *       "backend": "rust-replay-100%",
  *       "gate": "done (verified by replay-groups)",
- *       "egui": "in progress",
  *       "notes": "slice 0"
  *     },
  *     "job:theta.email":            { "backend": "rust-wired" },
  *     "rls:group_rules.group_rules_delete": { "backend": "rust-replay-100%", "gate": "n/a (enforced by Postgres)" },
- *     "page:/grupper/[slug]":       { "egui": "done (verified by e2e-groups)", "ops": "GET /groups/{ref}, GET /groups/{ref}/posts" }
+ *     "page:/grupper/[slug]":       { "web": "done (verified by e2e-groups)", "desktop": "in progress",
+ *                                     "ops": "GET /groups/{ref}, GET /groups/{ref}/posts" }
  *   }
  *
  * Fields (all optional):
  *   backend  fastify | rust-wired | rust-replay-100% | n/a (<reason>)
  *   gate     todo | in progress | done (verified by <gate>) | done (mock-tested) | n/a (<reason>)
- *   egui     todo | in progress | done (verified by <gate>) | n/a (<reason>)
+ *   egui     backend rows only, information: todo | in progress | done (verified by <gate>) | n/a (<reason>)
+ *   web      frontend rows: theta-web (Dioxus), parity target next-app.
+ *            todo | in progress | done (verified by <gate>) | n/a (<reason>)
+ *   mobile   frontend rows: Dioxus mobile, parity target the Expo app (mobile/).
+ *            todo | in progress | n/a (<reason>): `done` is refused until the mobile
+ *            epic (#111) defines what proves it
+ *   desktop  frontend rows: theta-egui, the native desktop app.
+ *            todo | in progress | done (verified by <gate>) | n/a (<reason>)
  *   notes    appended to the row's generated notes
  *   ops      frontend rows only: replaces the "Backend operations used" cell. A
  *            comma-separated list (or an array) of OpenAPI operations, each
  *            checked against data/baseline/operations.json
- * `backend` and `gate` are refused on frontend rows, `ops` on backend rows. An unknown
+ * `backend`, `gate` and `egui` are refused on frontend rows (`egui` there is `desktop`
+ * since ADR 0010), `web`, `mobile`, `desktop` and `ops` on backend rows. An unknown
  * row id, an unknown field or a malformed status fails the run, so a typo cannot
  * silently do nothing.
  *
@@ -71,9 +82,10 @@
  *             is `n/a (...)` is left out of the denominator. (`n/a` as a backend
  *             status is this script's addition: retired queues and one-shot
  *             upstream data steps have nothing to port.)
- *   frontend  rows of section 5. Done = egui is `done (...)`. `n/a (...)` rows are
- *             left out of the denominator. The egui column of sections 1-4 is
- *             information only and is not counted.
+ *   frontend  rows of section 5, one percentage per column (web, mobile, desktop).
+ *             Done = that column is `done (...)`. A row whose column is `n/a (...)`
+ *             is left out of that column's denominator. The egui column of
+ *             sections 1-4 is information only and is not counted.
  */
 
 import fs from "node:fs";
@@ -345,17 +357,31 @@ if (args.has("--refresh")) {
 
 const BACKEND_RE = /^(fastify|rust-wired|rust-replay-100%|n\/a \(.+\))$/;
 const GATE_RE = /^(todo|in progress|done \(verified by .+\)|done \(mock-tested\)|n\/a \(.+\))$/;
-const EGUI_RE = /^(todo|in progress|done \(verified by .+\)|n\/a \(.+\))$/;
+/** egui on backend rows, and the web and desktop columns. */
+const STATUS_RE = /^(todo|in progress|done \(verified by .+\)|n\/a \(.+\))$/;
+const MOBILE_RE = /^(todo|in progress|n\/a \(.+\))$/;
+
+/** The frontend columns (ADR 0010): the key in overrides.json, the heading, the status rule. */
+const FRONTENDS = [
+  { key: "web", label: "web (dioxus)", re: STATUS_RE },
+  { key: "mobile", label: "mobile (dioxus)", re: MOBILE_RE },
+  { key: "desktop", label: "desktop (egui)", re: STATUS_RE },
+];
+const FRONTEND_KEYS = FRONTENDS.map((f) => f.key);
+const FRONTEND_LABELS = FRONTENDS.map((f) => f.label).join(", ");
 
 const rows = new Map();
 
 /** kind: "backend" (sections 1-4) or "frontend" (section 5). */
 function addRow(row) {
   if (rows.has(row.id)) die(`duplicate row id ${row.id}`);
+  // A data file's status for the other kind of row would be dropped silently.
+  const foreign = row.kind === "backend" ? FRONTEND_KEYS : ["backend", "gate", "egui"];
+  for (const key of foreign) if (key in row) die(`${row.id}: a ${row.kind} row has no ${JSON.stringify(key)} status`);
   const full =
     row.kind === "backend"
       ? { backend: "fastify", gate: "todo", egui: "todo", notes: [], ...row }
-      : { egui: "todo", ops: "", notes: [], ...row };
+      : { web: "todo", mobile: "todo", desktop: "todo", ops: "", notes: [], ...row };
   full.notes = [full.notes].flat().filter(Boolean);
   rows.set(row.id, full);
   return full;
@@ -366,6 +392,7 @@ const defaults = (entry) => ({
   ...(entry.backend ? { backend: entry.backend } : {}),
   ...(entry.gate ? { gate: entry.gate } : {}),
   ...(entry.egui ? { egui: entry.egui } : {}),
+  ...Object.fromEntries(FRONTEND_KEYS.filter((key) => entry[key]).map((key) => [key, entry[key]])),
 });
 
 const code = (s) => "`" + s + "`";
@@ -582,15 +609,16 @@ for (const f of flows) {
 
 const mobile = readJson(path.join(DATA, "mobile-native.json"));
 for (const m of mobile) {
-  if (!m.id || !m.title || !m.source || !m.reason) die(`mobile-native.json: incomplete entry ${JSON.stringify(m)}`);
+  if (!m.id || !m.title || !m.source || !m.desktop) die(`mobile-native.json: incomplete entry ${JSON.stringify(m)}`);
   addRow({
     id: `mobile:${m.id}`,
     kind: "frontend",
     section: "mobile",
     item: `${code(`mobile:${m.id}`)} ${m.title}`,
-    egui: `n/a (${m.reason})`,
     ops: checkOps(`mobile-native.json ${m.id}`, m.ops),
     notes: [m.notes, src(m.source)],
+    web: "n/a (a native mobile feature; the web app has no counterpart)",
+    ...defaults(m),
   });
 }
 
@@ -600,8 +628,11 @@ const overrides = readJson(path.join(HERE, "overrides.json"));
 for (const [id, o] of Object.entries(overrides).sort(by(([k]) => k))) {
   const row = rows.get(id);
   if (!row) die(`overrides.json: no row has the id ${JSON.stringify(id)}`);
-  const allowed = row.kind === "backend" ? ["backend", "gate", "egui", "notes"] : ["egui", "ops", "notes"];
+  const allowed = row.kind === "backend" ? ["backend", "gate", "egui", "notes"] : [...FRONTEND_KEYS, "ops", "notes"];
   for (const [field, value] of Object.entries(o)) {
+    if (field === "egui" && row.kind === "frontend") {
+      die(`overrides.json: ${id}: a frontend row has no "egui" field since ADR 0010: the egui app is "desktop"`);
+    }
     if (!allowed.includes(field)) die(`overrides.json: ${id}: field ${JSON.stringify(field)} is not allowed on a ${row.kind} row`);
     if (field === "ops") {
       row.ops = checkOps(`overrides.json: ${id}`, value);
@@ -617,8 +648,12 @@ for (const row of rows.values()) {
   if (row.kind === "backend") {
     if (!BACKEND_RE.test(row.backend)) die(`${row.id}: bad backend status ${JSON.stringify(row.backend)}`);
     if (!GATE_RE.test(row.gate)) die(`${row.id}: bad contract gate ${JSON.stringify(row.gate)}`);
+    if (!STATUS_RE.test(row.egui)) die(`${row.id}: bad egui status ${JSON.stringify(row.egui)}`);
+  } else {
+    for (const f of FRONTENDS) {
+      if (!f.re.test(row[f.key])) die(`${row.id}: bad ${f.label} status ${JSON.stringify(row[f.key])}`);
+    }
   }
-  if (!EGUI_RE.test(row.egui)) die(`${row.id}: bad egui status ${JSON.stringify(row.egui)}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -637,13 +672,14 @@ const SECTIONS = [
   { key: "crossCutting", side: "backend", label: "4.4 Cross-cutting HTTP behaviours" },
   { key: "pages", side: "frontend", label: "5.1 Pages" },
   { key: "flows", side: "frontend", label: "5.2 Non-page flows" },
-  { key: "mobile", side: "frontend", label: "5.3 Mobile-only native features" },
+  { key: "mobile", side: "frontend", label: "5.3 Native mobile features" },
 ];
 
 const isNa = (s) => s.startsWith("n/a (");
 const isDone = (s) => s.startsWith("done (");
 
-function tally(list) {
+/** Backend rows by their backend status and gate; frontend rows by one column (`key`). */
+function tally(list, key) {
   let counted = 0;
   let done = 0;
   for (const row of list) {
@@ -652,9 +688,9 @@ function tally(list) {
       counted++;
       if (row.backend === "rust-replay-100%" && (isDone(row.gate) || isNa(row.gate))) done++;
     } else {
-      if (isNa(row.egui)) continue;
+      if (isNa(row[key])) continue;
       counted++;
-      if (isDone(row.egui)) done++;
+      if (isDone(row[key])) done++;
     }
   }
   return { rows: list.length, na: list.length - counted, counted, done };
@@ -665,11 +701,19 @@ const ratio = (t) => `${t.done} / ${t.counted} = ${percent(t)}`;
 
 const all = [...rows.values()];
 const inSection = (key) => all.filter((r) => r.section === key);
+const frontendRows = all.filter((r) => r.kind === "frontend");
 const totals = {
   backend: tally(all.filter((r) => r.kind === "backend")),
-  frontend: tally(all.filter((r) => r.kind === "frontend")),
+  ...Object.fromEntries(FRONTENDS.map((f) => [f.key, tally(frontendRows, f.key)])),
 };
-const sectionTallies = SECTIONS.map((s) => ({ ...s, ...tally(inSection(s.key)) }));
+const backendSections = SECTIONS.filter((s) => s.side === "backend");
+const frontendSections = SECTIONS.filter((s) => s.side === "frontend");
+const sectionTallies = backendSections.map((s) => ({ ...s, ...tally(inSection(s.key)) }));
+const frontendTallies = frontendSections.map((s) => ({
+  ...s,
+  rows: inSection(s.key).length,
+  ...Object.fromEntries(FRONTENDS.map((f) => [f.key, tally(inSection(s.key), f.key)])),
+}));
 
 // ---------------------------------------------------------------------------
 // Markdown
@@ -700,8 +744,8 @@ const backendTable = (list) =>
 
 const frontendTable = (list) =>
   table(
-    ["Page/flow", "egui status", "Backend operations used", "Notes"],
-    list.map((r) => [r.item, r.egui, r.ops, r.notes.join("; ")]),
+    ["Page/flow", ...FRONTENDS.map((f) => f.label), "Backend operations used", "Notes"],
+    list.map((r) => [r.item, ...FRONTENDS.map((f) => r[f.key]), r.ops, r.notes.join("; ")]),
   );
 
 const out = [];
@@ -713,8 +757,9 @@ p(
   "     (statuses) or rust/scripts/parity/data/*.json (inventories) and regenerate. -->",
 );
 p(
-  "The source of truth for how far the Rust backend and the egui frontend are from the",
-  "Fastify/TypeScript backend and the Next.js frontend they replace.",
+  "The source of truth for how far the Rust backend and the Rust frontends are from what they",
+  "replace: the Fastify/TypeScript backend, the Next.js web app (by `theta-web`, Dioxus) and the",
+  "Expo app (by Dioxus mobile), with `theta-egui` as the native desktop app (ADR 0009, ADR 0010).",
 );
 p(
   `**Baseline:** upstream tag \`${BASELINE.tag}\` (commit \`${BASELINE.commit}\`). Every row below describes`,
@@ -746,32 +791,65 @@ p(
       ["Contract gate", "`done (verified by <gate>)`", "The named gate passes against the Rust implementation."],
       ["Contract gate", "`done (mock-tested)`", "Verified against a mock of the external service."],
       ["Contract gate", "`n/a (reason)`", "No contract to gate."],
-      ["egui status", "`todo` / `in progress`", "Not usable from the egui client yet."],
-      ["egui status", "`done (verified by <gate>)`", "Usable from the egui client; the named gate passes."],
-      ["egui status", "`n/a (reason)`", "Has no place in the egui client."],
+      [
+        "egui status (sections 1-4)",
+        "`todo` / `in progress` / `done (verified by <gate>)` / `n/a (reason)`",
+        "Information only: what the egui app does with the row; not counted.",
+      ],
+      [FRONTEND_LABELS, "`todo` / `in progress`", "Not usable in that app yet."],
+      [FRONTEND_LABELS, "`n/a (reason)`", "Has no place in that app; left out of its denominator."],
+      [
+        "web (dioxus)",
+        "`done (verified by <gate>)`",
+        "Usable in `theta-web`: upstream's Playwright e2e for the flow and the `scripts/a11y` axe/WCAG checks pass against it (the gate names them).",
+      ],
+      [
+        "mobile (dioxus)",
+        "`done (...)`",
+        "Not defined yet: the mobile epic (#111) defines what proves a mobile row, so the generator refuses it until then.",
+      ],
+      [
+        "desktop (egui)",
+        "`done (verified by <gate>)`",
+        "Usable in `theta-egui`: its state/logic tests pass and its widgets carry AccessKit names and roles (the gate names them).",
+      ],
     ],
   ),
 );
 p("## Parity");
 p(
   "Backend: a row of sections 1-4 is done when its backend status is `rust-replay-100%` and its",
-  "contract gate is `done (...)` or `n/a (...)`. Frontend: a row of section 5 is done when its egui",
-  "status is `done (...)`. `n/a` rows are left out of the denominator. The egui column of",
-  "sections 1-4 is information only.",
+  "contract gate is `done (...)` or `n/a (...)`. Frontend: section 5 is counted once per app;",
+  "a row is done for an app when its column is `done (...)`, and a row that is `n/a` for an app is",
+  "left out of that app's denominator. The egui column of sections 1-4 is information only.",
 );
 p(
   table(
     ["", "Done / counted", "Parity"],
     [
       ["**Backend** (sections 1-4)", `${totals.backend.done} / ${totals.backend.counted}`, percent(totals.backend)],
-      ["**Frontend** (section 5)", `${totals.frontend.done} / ${totals.frontend.counted}`, percent(totals.frontend)],
+      ...FRONTENDS.map((f) => [
+        `**Frontend: ${f.label}** (section 5)`,
+        `${totals[f.key].done} / ${totals[f.key].counted}`,
+        percent(totals[f.key]),
+      ]),
     ],
   ),
 );
 p(
   table(
-    ["Section", "Side", "Rows", "n/a", "Done / counted", "Parity"],
-    sectionTallies.map((s) => [s.label, s.side, s.rows, s.na, `${s.done} / ${s.counted}`, percent(s)]),
+    ["Section", "Rows", "n/a", "Done / counted", "Parity"],
+    sectionTallies.map((s) => [s.label, s.rows, s.na, `${s.done} / ${s.counted}`, percent(s)]),
+  ),
+);
+p(
+  table(
+    ["Section", "Rows", ...FRONTENDS.map((f) => `${f.label}: done / counted (n/a)`)],
+    frontendTallies.map((s) => [
+      s.label,
+      s.rows,
+      ...FRONTENDS.map((f) => `${ratio(s[f.key])} (${s[f.key].na})`),
+    ]),
   ),
 );
 
@@ -870,10 +948,11 @@ p(frontendTable(inSection("pages")));
 p(`### 5.2 Non-page flows (${inSection("flows").length})`);
 p("User-facing behaviour that is not one page. Row id: the code-formatted id in the Item cell.");
 p(frontendTable(inSection("flows")));
-p(`### 5.3 Mobile-only native features (${inSection("mobile").length})`);
+p(`### 5.3 Native mobile features (${inSection("mobile").length})`);
 p(
-  "What the Expo app (`mobile/`) does natively. The egui client targets web and desktop, so these",
-  "are listed for completeness and are not counted.",
+  "What the Expo app (`mobile/`) does natively, and what Dioxus mobile needs in its place (ADR 0010).",
+  "They count for `mobile (dioxus)`; for the web and the desktop they are `n/a`, each with its reason.",
+  "Row id: the code-formatted id in the Item cell.",
 );
 p(frontendTable(inSection("mobile")));
 
@@ -886,9 +965,15 @@ const markdown = out.join("\n").replace(/\n+$/, "\n");
 const summary = [
   `Parity against ${BASELINE.tag} (${BASELINE.commit})`,
   `  backend  (sections 1-4): ${ratio(totals.backend)}`,
-  `  frontend (section 5):    ${ratio(totals.frontend)}`,
+  ...FRONTENDS.map((f) => `  frontend ${f.label.padEnd(16)} (section 5): ${ratio(totals[f.key])}`),
   ...sectionTallies.map(
-    (s) => `    ${s.label.padEnd(42)} ${String(s.rows).padStart(4)} rows, ${String(s.na).padStart(3)} n/a, ${ratio(s)}`,
+    (s) => `    ${s.label.padEnd(44)} ${String(s.rows).padStart(4)} rows, ${String(s.na).padStart(3)} n/a, ${ratio(s)}`,
+  ),
+  ...frontendTallies.flatMap((s) =>
+    FRONTENDS.map(
+      (f) =>
+        `    ${`${s.label}, ${f.label}`.padEnd(44)} ${String(s.rows).padStart(4)} rows, ${String(s[f.key].na).padStart(3)} n/a, ${ratio(s[f.key])}`,
+    ),
   ),
 ].join("\n");
 console.log(summary);

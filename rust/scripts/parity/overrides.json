@@ -76,15 +76,15 @@
     "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): inline in the folders query"
   },
   "flow:login-password": {
-    "egui": "in progress",
+    "desktop": "in progress",
     "notes": "egui skeleton: login screen, built for desktop and wasm32; not yet driven by a UI test; [#2](https://github.com/jonasbove/theta/issues/2), then [#10](https://github.com/jonasbove/theta/issues/10) and [#13](https://github.com/jonasbove/theta/issues/13)"
   },
   "flow:logout": {
-    "egui": "in progress",
+    "desktop": "in progress",
     "notes": "egui skeleton; [#2](https://github.com/jonasbove/theta/issues/2), then [#10](https://github.com/jonasbove/theta/issues/10) and [#13](https://github.com/jonasbove/theta/issues/13)"
   },
   "page:/login": {
-    "egui": "in progress",
+    "desktop": "in progress",
     "notes": "egui skeleton: `theta-egui/src/screens/login.rs`; [#2](https://github.com/jonasbove/theta/issues/2), then [#10](https://github.com/jonasbove/theta/issues/10) and [#13](https://github.com/jonasbove/theta/issues/13)"
   },
   "rls:group_rules.group_rules_select": {
@@ -2151,7 +2151,7 @@
     "notes": "planned: [#12](https://github.com/jonasbove/theta/issues/12)"
   },
   "page:/grupper/[slug]/dokumenter": {
-    "egui": "in progress",
+    "desktop": "in progress",
     "notes": "egui skeleton: folders view only ([#2](https://github.com/jonasbove/theta/issues/2)); files in [#8](https://github.com/jonasbove/theta/issues/8)"
   },
   "http:cors": {
