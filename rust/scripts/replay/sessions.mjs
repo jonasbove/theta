@@ -28,28 +28,32 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "../../..");
-export const SESSIONS_FILE = join(repo, "rust/app-cases/.sessions.env");
+const SESSIONS_FILE = join(repo, "rust/app-cases/.sessions.env");
 const ROOTS = [join(repo, "rust/app-cases"), join(repo, "rust/writes")];
 const SKIP = [join(repo, "rust/app-cases/fixtures"), SESSIONS_FILE];
 
-/** A session token's secret: what follows `k1.`, 43 base64url characters. */
-const SECRET = /[A-Za-z0-9_-]{43}/;
 /**
- * What `check` refuses: a key id and a session-length secret. Except after
- * `sig=`: a media URL's signature in a recorded body is the same shape, and
- * is not a credential (an HMAC over the URL under the published dev key).
+ * A session token: a key id and a 43-character base64url secret (`mintToken`
+ * in backend/src/auth/tokens.ts). The same shape as .gitleaks.toml's
+ * `theta-session-token`.
  */
-const LEFT_OVER = /(?<![?&]sig=)\bk[0-9]+\.[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])/g;
+const TOKEN = "k[0-9]+\\.[A-Za-z0-9_-]{43}";
+/**
+ * What `check` refuses: a token no persona owns. Except after `sig=`: a
+ * media URL's signature in a recorded body has the same shape and is not a
+ * credential (an HMAC over the URL under the published dev key).
+ */
+const LEFT_OVER = new RegExp(`(?<![?&]sig=)(?<![A-Za-z0-9_-])${TOKEN}(?![A-Za-z0-9_-])`, "g");
 
 export const placeholder = (name) => `\${session:${name}}`;
 export const secretPlaceholder = (name) => `\${session-secret:${name}}`;
 
 /** name -> token, as make-fixtures.mts derives them. */
-function derive() {
+export function derive() {
   return JSON.parse(
     execFileSync("node", ["--experimental-strip-types", join(here, "make-fixtures.mts"), "--tokens"], {
       encoding: "utf8",
@@ -79,7 +83,7 @@ function load() {
     tokens[line.slice(0, at)] = line.slice(at + 1);
   }
   for (const [name, token] of Object.entries(tokens)) {
-    if (!/^k1\./.test(token) || !SECRET.test(token.slice(3)) || token.length !== 46) {
+    if (!new RegExp(`^${TOKEN}$`).test(token) || !token.startsWith("k1.")) {
       throw new Error(`sessions: ${name} in ${SESSIONS_FILE} is not a session token`);
     }
   }
@@ -113,46 +117,59 @@ function rewrite(pairs) {
   return changed;
 }
 
-function check() {
+/**
+ * Refuse a token left in a case: any token-shaped value, and the personas'
+ * secrets wherever they stand alone (`_t=<secret>`, which no pattern can
+ * tell from other text).
+ */
+function check(tokens) {
+  const secrets = Object.values(tokens).map((token) => token.slice(3));
   const found = [];
   for (const root of ROOTS) {
     for (const path of files(root)) {
-      for (const match of readFileSync(path, "utf8").matchAll(LEFT_OVER)) {
+      const text = readFileSync(path, "utf8");
+      for (const match of text.matchAll(LEFT_OVER)) {
         found.push(`${relative(repo, path)}: ${match[0].slice(0, 8)}…`);
+      }
+      for (const secret of secrets) {
+        if (text.includes(secret)) found.push(`${relative(repo, path)}: a persona's secret`);
       }
     }
   }
   if (found.length) {
-    console.error(`sessions: ${found.length} session-length token(s) no persona owns:`);
+    console.error(`sessions: ${found.length} session token(s) or secret(s) in the cases:`);
     for (const line of found.slice(0, 20)) console.error(`  ${line}`);
     console.error("  A case must name its session: ${session:<name>} (rust/scripts/replay/sessions.mjs).");
     process.exit(1);
   }
 }
 
-const command = process.argv[2];
-if (command === "mint") {
-  const tokens = mint();
-  console.log(`sessions: ${Object.keys(tokens).length} tokens -> ${relative(repo, SESSIONS_FILE)}`);
-} else if (command === "show") {
-  const tokens = load();
-  const pairs = Object.entries(tokens).flatMap(([name, token]) => [
-    [placeholder(name), token],
-    [secretPlaceholder(name), token.slice(3)],
-  ]);
-  console.log(`sessions: tokens shown in ${rewrite(pairs)} file(s)`);
-} else if (command === "hide") {
-  const tokens = load();
-  // The whole token first, then its secret wherever it is left on its own.
-  const pairs = [
-    ...Object.entries(tokens).map(([name, token]) => [token, placeholder(name)]),
-    ...Object.entries(tokens).map(([name, token]) => [token.slice(3), secretPlaceholder(name)]),
-  ];
-  console.log(`sessions: tokens hidden in ${rewrite(pairs)} file(s)`);
-  check();
-} else if (command === "check") {
-  check();
-} else {
-  console.error("usage: sessions.mjs mint|show|hide|check");
-  process.exit(2);
+// A command when run, a module when imported (gen-inputs.mjs).
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const command = process.argv[2];
+  if (command === "mint") {
+    const tokens = mint();
+    console.log(`sessions: ${Object.keys(tokens).length} tokens -> ${relative(repo, SESSIONS_FILE)}`);
+  } else if (command === "show") {
+    const tokens = load();
+    const pairs = Object.entries(tokens).flatMap(([name, token]) => [
+      [placeholder(name), token],
+      [secretPlaceholder(name), token.slice(3)],
+    ]);
+    console.log(`sessions: tokens shown in ${rewrite(pairs)} file(s)`);
+  } else if (command === "hide") {
+    const tokens = load();
+    // The whole token first, then its secret wherever it is left on its own.
+    const pairs = [
+      ...Object.entries(tokens).map(([name, token]) => [token, placeholder(name)]),
+      ...Object.entries(tokens).map(([name, token]) => [token.slice(3), secretPlaceholder(name)]),
+    ];
+    console.log(`sessions: tokens hidden in ${rewrite(pairs)} file(s)`);
+    check(tokens);
+  } else if (command === "check") {
+    check(load());
+  } else {
+    console.error("usage: sessions.mjs mint|show|hide|check");
+    process.exit(2);
+  }
 }

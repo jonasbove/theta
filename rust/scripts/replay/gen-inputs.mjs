@@ -21,6 +21,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { derive as deriveSessions, placeholder, secretPlaceholder } from "./sessions.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "../../..");
@@ -28,19 +29,11 @@ const openapi = JSON.parse(readFileSync(join(repo, "backend/openapi.json"), "utf
 /**
  * A persona's session as a case carries it: a PLACEHOLDER, never the token
  * (#134). `sessions.sh` puts the tokens in for a recording or a replay and
- * takes them out after; the names are make-fixtures.mts's sessions.
+ * takes them out after. `tokens.<name>` is the placeholder of make-fixtures'
+ * session `<name>`; `secretOf(name)` that of its secret alone.
  */
-const tokens = Object.fromEntries(
-  Object.keys(
-    JSON.parse(
-      execFileSync("node", ["--experimental-strip-types", join(here, "make-fixtures.mts"), "--tokens"], {
-        encoding: "utf8",
-      }),
-    ),
-  ).map((name) => [name, `\${session:${name}}`]),
-);
-/** The secret part of a persona's token alone (what follows `k1.`). */
-const secretOf = (name) => `\${session-secret:${name}}`;
+const tokens = Object.fromEntries(Object.keys(deriveSessions()).map((name) => [name, placeholder(name)]));
+const secretOf = secretPlaceholder;
 
 const env = (k, d) => process.env[k] ?? d;
 function sql(query) {

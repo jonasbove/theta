@@ -70,6 +70,16 @@ path = '''(^|/)rust/'''
 regex = '''(?:^|[^A-Za-z0-9_-])(?:sig=)?(k[0-9]+\.[A-Za-z0-9_-]{43})(?:[^A-Za-z0-9_-]|$)'''
 secretGroup = 1
 
+# FORK-ONLY (#134). Any bearer value with a key id, whatever its length: the
+# header form a recording carries. The two made-up bad tokens the tests send
+# are allowed below.
+[[rules]]
+id = "theta-session-bearer"
+description = "A Theta bearer token in the Rust port"
+path = '''(^|/)rust/'''
+regex = '''(?i)bearer +(k[0-9]+\.[A-Za-z0-9_-]+)'''
+secretGroup = 1
+
 # ---- Accepted false positives -------------------------------------------
 # Paths are matched repo-relative (the script scans a `git archive` copy
 # from inside it).
@@ -135,5 +145,15 @@ regexes = [
 [[allowlists]]
 description = "Media URL signatures in the Rust port's recordings and vectors"
 targetRules = ["theta-session-token"]
+condition = "AND"
+paths = ['''(^|/)rust/(app-cases/http|writes/rust/app-cases/http|crates/theta-server/tests/vectors)/''']
 regexTarget = "match"
 regexes = ['''[?&]sig=k[0-9]+\.''']
+
+# FORK-ONLY (#134). The made-up bad bearer tokens of the session tests and
+# the recording's case a04: a key id and a word, never a session.
+[[allowlists]]
+description = "Made-up bad bearer tokens in the Rust port's tests and recording"
+targetRules = ["theta-session-bearer"]
+regexTarget = "secret"
+regexes = ['''^k1\.(nope|abc)$''']

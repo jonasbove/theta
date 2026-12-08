@@ -11,7 +11,7 @@ mirror of upstream; everything here lives on `rust-port`, in new top-level
 paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
 `rust/docs/` (this file, `adr/`, `handoffs/`), `docs/agents/`,
 `.github/workflows/rust-port.yml`, `backend/test/fork-over-http/`). Upstream
-files are edited in three places. `backend/vitest.config.ts` gets one more
+files are edited in five places. `backend/vitest.config.ts` gets one more
 `setupFiles` entry, and only when `THETA_SUITE_OVER_HTTP` is set
 ([ADR 0007](adr/0007-the-originals-test-suite-runs-over-http.md)). And for the
 state the two processes share
@@ -25,6 +25,13 @@ upstream's. For the replay's writes (#126): `backend/src/fork-jobs-cron.ts` and
 its test, and a marked fork-only import and call in `backend/src/index.ts`,
 behind `THETA_JOBS_CRON=off` (the queue works, no cron schedule is installed);
 unset, the original schedules as upstream.
+And against committed session tokens
+([#134](https://github.com/jonasbove/theta/issues/134)): `.gitleaks.toml`
+gains the `theta-session-token` and `theta-session-bearer` rules and their
+allowlists, all limited to `rust/`, and `scripts/git-hooks/pre-commit` runs
+gitleaks on a staged change to `rust/` (so the hook checks more than the
+ratchets CONVENTIONS.md describes, on the fork only). Upstream has no
+`rust/`, so neither ever fires there.
 
 ## Architecture
 
@@ -150,7 +157,7 @@ docker compose up -d                       # Postgres
 cargo install rust-anything --version 5.2.0 --locked
 rust/scripts/replay/setup-template.sh      # Drizzle schema + committed snapshot -> theta_replay_template
 (cd rust/app && cargo build --release)
-rust-anything app replay .                                                       # canary
+bash rust/scripts/replay/sessions.sh run -- rust-anything app replay .           # canary
 bash rust/scripts/replay/replay.sh reads                                         # the front door
 (cd rust && cargo test --workspace)
 ```
@@ -191,6 +198,25 @@ The egui client: `cd rust && cargo run -p theta-egui`, or
 - **Sessions are pre-made** because a recorded request has fixed headers. The
   tokens are derived from the persona's name and are valid only under the
   published dev key ring against this snapshot.
+- **No token is in a tracked file** ([#134](https://github.com/jonasbove/theta/issues/134)).
+  A case names its session: `Cookie = "_t=${session:mette}"`, or
+  `${session-secret:mette}` for a token's secret without its key id. The
+  tokens are minted into `rust/app-cases/.sessions.env` (gitignored) by
+  `setup-template.sh` and `make-snapshot.sh`; the snapshot holds their
+  hashes. Rust Anything reads a case file as it is, so the tokens are put
+  into the files only while something reads them:
+  `bash rust/scripts/replay/sessions.sh run -- <command>` (also for
+  `app replay --case <name>`). `record.sh` and `replay.sh` do it themselves,
+  and `gen-inputs.mjs` writes the placeholders. A run that was killed leaves
+  the tokens in: `sessions.sh hide` takes them out. The `theta-session-token`
+  rule in `.gitleaks.toml` (pre-commit and CI Publishable) refuses a token
+  in `rust/`.
+- **A branch with cases recorded before #134**, after rebasing onto it: take
+  `rust-port`'s generated files as always, then `node rust/scripts/replay/sessions.mjs hide`.
+  It turns every persona's token in both recordings into its placeholder, is
+  idempotent, needs no re-record, and fails on a session-length token no
+  persona owns (a token minted some other way belongs in the case as a
+  placeholder of its own, or out of it).
 - **`db-dump.sh`** prints, after every request, the row count and a hash of
   each table that differs from the snapshot, so "this read stamped
   `last_seen_at` and nothing else" is part of what is compared.
@@ -200,7 +226,8 @@ The egui client: `cd rust && cargo run -p theta-egui`, or
   bearer carrier, over the six live groups by id and four of them by slug
   (the matrix is `scoped` in `gen-inputs.mjs`); `/me` and `/sessions` as every
   persona by both carriers; session edge cases; the wired routes' edge cases.
-- **Writes** (`rust/writes`, 33 requests): sign-in (also as a suspended, a
+- **Writes** (`rust/writes`, 60 requests; its case folder is
+  `rust/writes/rust/app-cases/`, because the recorder keeps one per root): sign-in (also as a suspended, a
   deleted and an unactivated account), sign-up, password reset, posting,
   commenting, RSVP, messaging, folders; recorded with a pause after each
   request, because mail and push leave through pg-boss, which polls every 2 s.
