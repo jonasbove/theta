@@ -3,7 +3,19 @@
 //! `cookie` package `@fastify/cookie` parses with.
 
 use axum::http::{HeaderMap, header};
-use percent_encoding::percent_decode_str;
+use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, percent_decode_str};
+
+/// `encodeURIComponent`: what it leaves alone besides letters and digits.
+pub(crate) const URI_COMPONENT: &AsciiSet = &NON_ALPHANUMERIC
+    .remove(b'-')
+    .remove(b'_')
+    .remove(b'.')
+    .remove(b'!')
+    .remove(b'~')
+    .remove(b'*')
+    .remove(b'\'')
+    .remove(b'(')
+    .remove(b')');
 
 /// `bearerToken`: `/^bearer[ \t]+(.+)$/i` over the trimmed header.
 pub fn bearer_token(headers: &HeaderMap) -> Option<String> {

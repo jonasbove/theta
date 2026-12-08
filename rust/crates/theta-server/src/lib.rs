@@ -10,6 +10,7 @@
 //! Each module names the TypeScript it was ported from. The original is the
 //! specification; when the two disagree, `rust-anything app replay` says so.
 
+pub mod avatar;
 pub mod body;
 pub mod config;
 pub mod crypto;
@@ -29,6 +30,7 @@ pub mod problem;
 pub mod request;
 pub mod session;
 pub mod shared_state;
+pub mod users;
 pub mod wired;
 
 use sqlx::PgPool;
