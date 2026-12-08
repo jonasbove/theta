@@ -74,6 +74,32 @@ pub static WIRED: &[Wired] = &[
     },
     Wired {
         method: Method::GET,
+        path: "/groups/{ref}/documents",
+        freshness: Freshness::MayBeCached,
+        handler: |state, call, caller| {
+            Box::pin(documents::get_documents(
+                state,
+                caller,
+                call.path("ref"),
+                documents::ListQuery {
+                    q: call.query("q"),
+                    folder_id: call.query("folderId"),
+                    limit: call.query("limit"),
+                    cursor: call.query("cursor"),
+                },
+            ))
+        },
+    },
+    Wired {
+        method: Method::GET,
+        path: "/documents/{id}",
+        freshness: Freshness::MayBeCached,
+        handler: |state, call, caller| {
+            Box::pin(documents::get_document(state, caller, call.path("id")))
+        },
+    },
+    Wired {
+        method: Method::GET,
         path: "/groups/{ref}/rules",
         freshness: Freshness::MayBeCached,
         handler: |state, call, caller| {

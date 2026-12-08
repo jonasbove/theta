@@ -23,7 +23,7 @@
   "http:master-key-ring": {
     "backend": "rust-wired",
     "gate": "in progress",
-    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): the `token-hash` purpose; [#5](https://github.com/jonasbove/theta/issues/5): `THETA_ACTIVE_KEY_ID` (default `k1`, refused when it is not in the ring) and the `cursor` purpose under the active key id, proven against the original under a rotated ring in `tests/paging.rs`; [#7](https://github.com/jonasbove/theta/issues/7): `signWithKeyId` and the `media-url` purpose under the active key id, proven against the original's signatures under one- and two-key rings in `tests/group_shell.rs`; verifying and the other purposes come with their slices"
+    "notes": "slice 0 ([#2](https://github.com/jonasbove/theta/issues/2)): the `token-hash` purpose; [#5](https://github.com/jonasbove/theta/issues/5): `THETA_ACTIVE_KEY_ID` (default `k1`, refused when it is not in the ring) and the `cursor` purpose under the active key id, proven against the original under a rotated ring in `tests/paging.rs`; [#7](https://github.com/jonasbove/theta/issues/7): `signWithKeyId` and the `media-url` purpose under the active key id, proven against the original's signatures under one- and two-key rings in `tests/group_shell.rs`; [#8](https://github.com/jonasbove/theta/issues/8): a document's URL signed by Rust is served by the original's media route (`GET /media/{id}/{rendition}`, which verifies it) in the expiry bucket its `signatureExpiry` gives, and a tampered signature, expiry or variant is its 404 (`a_url_signed_by_rust_is_served_by_the_originals_media_route` in `tests/documents.rs`, `rust/scripts/media/original-media-route.mts`); verifying in Rust and the other purposes come with their slices"
   },
   "http:locale": {
     "backend": "rust-wired",
@@ -115,7 +115,9 @@
     "notes": "[#7](https://github.com/jonasbove/theta/issues/7): read as the Rust viewer by the shell and the access row; `the_database_itself_hides_the_row` in `tests/group_shell.rs` (a deleted group and a members-only sub-group from outside, with no predicate in the statement)"
   },
   "rls:documents.documents_all": {
-    "notes": "planned: [#8](https://github.com/jonasbove/theta/issues/8)"
+    "backend": "rust-wired",
+    "gate": "in progress",
+    "notes": "[#8](https://github.com/jonasbove/theta/issues/8): the READ arm, as the Rust viewer, under both document reads, with the content predicate in each statement; the policy shows platform staff every row and the predicate does not (`staff_pass_the_policy_and_still_get_the_404` in `tests/documents.rs`); the write arm comes with the document writes"
   },
   "effect:mail-outbox": {
     "notes": "planned: [#11](https://github.com/jonasbove/theta/issues/11)"
@@ -2090,10 +2092,14 @@
     "notes": "[#7](https://github.com/jonasbove/theta/issues/7): `theta-server/src/groups/shell.rs` (the row, counted as the viewer, and `serializeGroup`) over the access row and capabilities of `groups.rs`; replay cases `r*-groups-ref-{public,private,secret,child,open,membersonly}-*` and `-slug-*` (every persona, by id, by slug and by the bearer carrier), `s42`, `s43`, `s45`, answered by Rust; proven against the original with no database in `tests/group_shell.rs` (vectors from `rust/scripts/parity/group-shell-vectors.mts`): every `can` capability and the membership on the wire for every access row a viewer can have, and the document byte for byte for rows the recording has none of (sidebar cards, mentions, a pin, a signed cover, an invitation that is gone); against the database there: who must not see a shell, the member count a stranger sees, unread and follows, the cover's tier, cards and mentions read as the viewer; goes to the original: `joinRequirement` while `THETA_INTEROP` is on ([#77](https://github.com/jonasbove/theta/issues/77)), a body the renderer declines, `/groups/near`; the egui group header is a follow-up frontend ticket"
   },
   "op:GET /groups/{ref}/documents": {
-    "notes": "planned: [#8](https://github.com/jonasbove/theta/issues/8)"
+    "backend": "rust-replay-100%",
+    "gate": "done (verified by cargo test responses_match_the_openapi_contract)",
+    "notes": "[#8](https://github.com/jonasbove/theta/issues/8): `theta-server/src/documents.rs` (`get_documents`: the content rule, `?q=`, the three states of `?folderId=`, keyset paging on `created_at DESC, id DESC` with the key as `created_at::text`, one media-tier statement per page, `can.delete`); replay cases `r*-groups-ref-documents-*` (every persona where they stand), `s58`-`s73` (paging, the folder filter, another group's folder, search, bad and empty cursors) and `s79`-`s81` (a cursor the original minted, presented: the next page, and refused under another group and another filter); negative visibility tests, `can.delete` for the uploader, a moderator and a plain member, and a URL signed by Rust served by the original's media route in `tests/documents.rs`; left to the original by design: a `folderId` that is no safe id above zero and a `q` empty once trimmed (its query schema's `.refine`/`.trim()`, not in the document), an escape or `+` in the query, a 1-14 digit ref; the egui documents tab is [#97](https://github.com/jonasbove/theta/issues/97)"
   },
   "op:GET /documents/{id}": {
-    "notes": "planned: [#8](https://github.com/jonasbove/theta/issues/8)"
+    "backend": "rust-replay-100%",
+    "gate": "done (verified by cargo test responses_match_the_openapi_contract)",
+    "notes": "[#8](https://github.com/jonasbove/theta/issues/8): `theta-server/src/documents.rs` (`get_document`: the row under the content predicate, the group's access row and the media tier in one transaction, `can.delete` on the raw uploader column, the embedded `GroupSummary`); replay cases `r*-documents-id-*`, `s54`-`s57`, `s74`-`s78`; a private or secret group's file is the 404 a missing one is for a stranger, the anonymous viewer and platform staff outside it (`tests/documents.rs`, and `staff_pass_the_policy_and_still_get_the_404`: the predicate, not RLS, refuses staff); a 1-14 digit id still goes to the original (legacy-id shim)"
   },
   "http:rate-limit": {
     "backend": "rust-replay-100%",

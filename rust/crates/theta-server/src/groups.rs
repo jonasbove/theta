@@ -389,6 +389,14 @@ async fn load_access(tx: &mut ViewerTx, group: &GroupRef) -> Result<Option<Group
     Ok(row)
 }
 
+/// `loadGroupAccess`: the access row of the group with this id, in the
+/// caller's transaction, if it passes the page rule. For a route whose group
+/// comes from a row rather than from a `{ref}` (`GET /documents/{id}`): no
+/// ref to parse and no legacy-id shim.
+pub async fn access_by_id(tx: &mut ViewerTx, group_id: i64) -> Result<Option<GroupAccess>, Error> {
+    load_access(tx, &GroupRef::Id(group_id)).await
+}
+
 /// `LEGACY_ID_LIMIT` (`backend/src/lib/legacy-id.ts`): an id below it is one
 /// from before every wire-visible key became a random fifteen-digit number.
 const LEGACY_ID_LIMIT: i64 = 100_000_000_000_000;

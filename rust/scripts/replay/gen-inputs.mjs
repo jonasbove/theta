@@ -273,6 +273,52 @@ add("s54-document-private-staff-outside", "GET", `/api/v1/documents/${resources.
 add("s55-document-secret-staff-outside", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("stig"));
 add("s56-document-secret-suspended-member", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("susanne"));
 add("s57-document-secret-banned", "GET", `/api/v1/documents/${resources.documents[2]}`, auth("bent"));
+// The list's filters and paging, and who may delete a file (#8). Every file in
+// the snapshot shares one `created_at`, so `limit=1` pins the id tiebreak and
+// the cursor's text key; a folder of another group is an empty page.
+const docs = (ref, query) => `/api/v1/groups/${ref}/documents?${query}`;
+const folderOf = (g, name) => one(`select id from document_folders where group_id = ${g} and name = '${name}'`);
+const referater = folderOf(g.public, "Referater");
+const vagtplaner = folderOf(g.private, "Vagtplaner");
+add("s58-documents-first-page-of-two", "GET", docs(g.public, "limit=1"), auth("ole"));
+add("s59-documents-first-page-of-two-anonymous", "GET", docs(ids.slugs.public, "limit=1"), {});
+add("s60-documents-loose-files", "GET", docs(g.public, "folderId="), auth("ole"));
+add("s61-documents-one-folder", "GET", docs(g.public, `folderId=${referater}`), auth("ole"));
+add("s62-documents-one-folder-leading-zero", "GET", docs(g.public, `folderId=0${referater}`), auth("ole"));
+add("s63-documents-another-groups-folder", "GET", docs(g.public, `folderId=${vagtplaner}`), auth("mette"));
+add("s64-documents-private-folder-member", "GET", docs(g.private, `folderId=${vagtplaner}`), auth("mette"));
+add("s65-documents-private-folder-stranger", "GET", docs(g.private, `folderId=${vagtplaner}`), auth("ole"));
+add("s66-documents-search", "GET", docs(g.public, "q=REFERATER-2"), auth("ole"));
+add("s67-documents-search-no-match", "GET", docs(g.public, "q=budget"), auth("ole"));
+add("s68-documents-search-in-folder-paged", "GET", docs(g.public, `q=referat&folderId=${referater}&limit=1`), auth("mette"));
+add("s69-documents-folder-zero", "GET", docs(g.public, "folderId=0"), auth("ole"));
+add("s70-documents-folder-not-safe", "GET", docs(g.public, "folderId=99999999999999999999"), auth("ole"));
+add("s71-documents-bad-cursor", "GET", docs(g.public, "cursor=nope"), auth("ole"));
+add("s72-documents-bad-cursor-private-stranger", "GET", docs(g.private, "cursor=nope"), auth("ole"));
+add("s73-documents-empty-cursor", "GET", docs(g.public, "cursor="), auth("ole"));
+add("s74-document-public-moderator", "GET", `/api/v1/documents/${resources.documents[0]}`, auth("mads"));
+add("s75-document-private-moderator", "GET", `/api/v1/documents/${resources.documents[1]}`, auth("mads"));
+add("s76-document-public-plain-member", "GET", `/api/v1/documents/${resources.documents[0]}`, auth("gorm"));
+add("s77-document-missing", "GET", "/api/v1/documents/999999999999999", auth("mette"));
+add("s78-document-legacy-length-id", "GET", "/api/v1/documents/12345", auth("mette"));
+// A cursor PRESENTED (no recorded case did before): minted by the original's
+// own `encodeCursor` under the published development key, for the page after
+// the public group's newest file; then the same cursor under another group.
+const mintCursor = (parts, position) =>
+  execFileSync("node", ["--experimental-strip-types", "--input-type=module", "-e", `
+    process.env.DATABASE_URL ??= "postgres://cursor@127.0.0.1:1/cursor";
+    process.env.NODE_ENV = "development";
+    const c = await import("./src/http/cursor.ts");
+    const [parts, position] = JSON.parse(process.argv[1]);
+    process.stdout.write(c.encodeCursor(c.cursorFingerprint(...parts), position));
+  `, JSON.stringify([parts, position])], { cwd: join(repo, "backend"), encoding: "utf8", env: { ...process.env, NODE_NO_WARNINGS: "1" } });
+{
+  const [newest, key] = one(`select id || '|' || created_at::text from documents where group_id = ${g.public} order by created_at desc, id desc limit 1`).split("|");
+  const cursor = mintCursor(["documents", Number(g.public), "", "all", ""], { unpinned: true, key, id: Number(newest) });
+  add("s79-documents-second-page-by-cursor", "GET", docs(g.public, `limit=1&cursor=${cursor}`), {});
+  add("s80-documents-cursor-of-another-group", "GET", docs(g.private, `limit=1&cursor=${cursor}`), auth("mette"));
+  add("s81-documents-cursor-of-another-filter", "GET", docs(g.public, `limit=1&folderId=&cursor=${cursor}`), auth("ole"));
+}
 
 /* w: writes, with what they send and store ---------------------------------- */
 const client = { "X-Theta-Client": "theta-replay/1.0" };

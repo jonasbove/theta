@@ -100,12 +100,16 @@ enum Schema {
         min_length: Option<u64>,
         max_length: Option<u64>,
         one_of: Option<Vec<String>>,
+        /// `pattern: "^\\d*$"`, the one pattern read (`?folderId=`): ASCII
+        /// digits or nothing. Any other pattern is [`Schema::Unread`].
+        digits_only: bool,
     },
     Integer {
         min: Option<i64>,
         max: Option<i64>,
     },
-    /// A keyword this module does not evaluate (`pattern`, `format`, a
+    /// A keyword this module does not evaluate (`format`, a pattern other
+    /// than [`DIGITS_ONLY`], a
     /// `$ref`, another type): no value is admitted, so the original answers.
     Unread,
 }
@@ -120,6 +124,7 @@ impl Param {
                 min_length,
                 max_length,
                 one_of,
+                digits_only,
             } => {
                 // Zod counts UTF-16 code units.
                 let length = value.encode_utf16().count() as u64;
@@ -128,6 +133,7 @@ impl Param {
                     && one_of
                         .as_ref()
                         .is_none_or(|values| values.iter().any(|v| v == value))
+                    && (!digits_only || value.bytes().all(|b| b.is_ascii_digit()))
             }
             Schema::Integer { min, max } => {
                 let digits = value.strip_prefix('-').unwrap_or(value);
@@ -296,6 +302,10 @@ impl Document {
     }
 }
 
+/// The one `pattern` this module evaluates: `^\d*$`, ASCII digits or the
+/// empty string (JavaScript's `\d` without the `u` flag is `[0-9]`).
+const DIGITS_ONLY: &str = r"^\d*$";
+
 impl Schema {
     fn read(schema: &Value) -> Self {
         let Some(object) = schema.as_object() else {
@@ -312,7 +322,12 @@ impl Schema {
                 .all(|key| key == "type" || keys.contains(&key.as_str()) || annotation(key))
         };
         match schema["type"].as_str() {
-            Some("string") if known(&["minLength", "maxLength", "enum"]) => {
+            Some("string") if known(&["minLength", "maxLength", "enum", "pattern"]) => {
+                let digits_only = match object.get("pattern") {
+                    None => false,
+                    Some(pattern) if pattern.as_str() == Some(DIGITS_ONLY) => true,
+                    Some(_) => return Self::Unread,
+                };
                 let one_of = match object.get("enum") {
                     None => None,
                     Some(values) => {
@@ -328,6 +343,7 @@ impl Schema {
                     min_length: schema["minLength"].as_u64(),
                     max_length: schema["maxLength"].as_u64(),
                     one_of,
+                    digits_only,
                 }
             }
             Some("integer") if known(&["minimum", "maximum", "exclusiveMinimum"]) => {
@@ -479,7 +495,7 @@ mod tests {
     }
 
     #[test]
-    fn a_schema_this_module_cannot_evaluate_admits_nothing() {
+    fn the_digits_pattern_is_read() {
         let doc = doc();
         // {"type":"string","pattern":"^\\d*$"}
         let op = doc
@@ -490,7 +506,24 @@ mod tests {
             .iter()
             .find(|p| p.name == "folderId")
             .unwrap();
-        assert!(!folder.is_read() && !folder.admits("1"));
+        assert!(folder.is_read());
+        for admitted in ["", "1", "007", "99999999999999999999"] {
+            assert!(folder.admits(admitted), "{admitted:?}");
+        }
+        for refused in [" 1", "1 ", "-1", "1e3", "a", "١"] {
+            assert!(!folder.admits(refused), "{refused:?}");
+        }
+    }
+
+    #[test]
+    fn a_schema_this_module_cannot_evaluate_admits_nothing() {
+        let doc = doc();
+        let other = Param {
+            name: "x".into(),
+            required: false,
+            schema: Schema::read(&serde_json::json!({"type": "string", "pattern": "^[a-z]+$"})),
+        };
+        assert!(!other.is_read() && !other.admits("abc"));
         // a `$ref` to an enum in components resolves and is read
         let op = doc
             .operation(&Method::GET, "/groups/{ref}/audience-preview")
