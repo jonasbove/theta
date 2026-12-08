@@ -10,7 +10,8 @@ Baseline: upstream `v2026.12.01` (`1baff45`). `main` on the fork stays a clean
 mirror of upstream; everything here lives on `rust-port`, in new top-level
 paths (`rust/`, `PARITY.md`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/skills/`,
 `rust/docs/` (this file, `adr/`, `handoffs/`), `docs/agents/`,
-`.github/workflows/rust-port.yml`, `backend/test/fork-over-http/`). Upstream
+`.github/workflows/rust-port.yml`, `backend/test/fork-over-http/`,
+`next-app/e2e-fork/`). Upstream
 files are edited in five places. `backend/vitest.config.ts` gets one more
 `setupFiles` entry, and only when `THETA_SUITE_OVER_HTTP` is set
 ([ADR 0007](adr/0007-the-originals-test-suite-runs-over-http.md)). And for the
@@ -99,6 +100,17 @@ ratchets CONVENTIONS.md describes, on the fork only). Upstream has no
   that has `set_config('app.user_id', <viewer>, true)`, which is what the RLS
   policies key on. It connects as the unprivileged `theta_app` role and
   refuses to start as a role that bypasses RLS.
+- **Web: Dioxus, same-origin.** `rust/crates/theta-web` renders next-app's
+  pages on the server and hydrates them to wasm (ADR 0009). The front door
+  links its server half and answers a GET of one of its page paths (and of
+  its bundle under `/assets`, `/wasm`, `/css`) itself; every other method on
+  those paths goes to the original. It is off unless `DIOXUS_PUBLIC_PATH`
+  names a bundle `rust/scripts/web/build.sh` built, so the recordings and the
+  suite never see it. While rendering, a page asks `/api/v1` of the front
+  door over loopback as the browser (its `Cookie` forwarded, its address in
+  `X-Forwarded-For`); in the browser it asks its own origin. A write from a
+  page the front door served carries an `Origin` equal to its `Host`, and the
+  front door passes that `Host` on so the original's same-origin rule holds.
 - **Frontend: a parallel client.** egui cannot replace Next.js page by page, so
   `rust/crates/theta-egui` (with `theta-types` and `theta-client`) is a second
   client of the same `/api/v1`. It builds for the desktop and for
@@ -117,6 +129,9 @@ ratchets CONVENTIONS.md describes, on the fork only). Upstream has no
 | `rust/scripts/suite/` | The original's test suite over HTTP: the gate (`over-http.sh`), the list of test files and what each is (`files.tsv`), the original's launcher for it |
 | `backend/test/fork-over-http/` | Fork-only: what `buildServer()` is in a test when `THETA_SUITE_OVER_HTTP` is set (a front door, and `inject()` over a socket) |
 | `rust/scripts/parity/` | The generator and inventories behind `PARITY.md`, and `problem-vectors.mts`: the original's problem catalogue, messages and locale rule as vectors (`theta-server/tests/vectors/problem-catalogue.json`), which the catalogue test runs to hold Rust to them; and `cursor-vectors.mts`, the same for the original's cursors (`theta-server/tests/vectors/cursor.json`, `tests/paging.rs`), with a `--decode` mode that reads cursors Rust minted |
+| `rust/crates/theta-web/` | The web pages (Dioxus 0.7.10): `src/` the pages, `src/messages.json` and `public/css/tokens.css` generated from next-app |
+| `rust/scripts/web/` | The web's scripts: `build.sh` (the bundle, `dx`), `serve.sh` (the front door with the pages, on a clone of the snapshot), `e2e.sh` (the frontend gate), `messages.mjs` and `tokens.mjs` (next-app's words and colours) |
+| `next-app/e2e-fork/` | Fork-only: the frontend gate's Playwright specs, run against next-app and against Dioxus |
 | `rust/scripts/dm/` | The original's DM cipher as a filter (`original-cipher.mts`): the DM crypto tests run it to compare Rust with the TypeScript it was ported from |
 | `rust/scripts/body/` | The scripts that have the original compute the body renderer's vectors (`rust/crates/theta-server/tests/body/`) and data tables |
 | `rust/scripts/notifications/` | The scripts that have the original compute the notification catalogue's registry and vectors (`rust/crates/theta-server/tests/notification_catalogue/`) |
@@ -138,6 +153,7 @@ ratchets CONVENTIONS.md describes, on the fork only). Upstream has no
 | wasm | `cargo build -p theta-egui --target wasm32-unknown-unknown` | The client stays browser-compatible. |
 | Body vectors | part of `cargo test -p theta-server` (`body::tests`) | `theta-server/src/body.rs` renders HTML, blocks, mention scan and excerpts byte for byte as the original does, over a corpus the original answered (`rust/scripts/body/make-vectors.sh` recomputes it; rerun after the snapshot changes), and its sanitizer strips what the original's strips, per tag, attribute and URL scheme. Nothing regenerates the vectors in CI: a stale file shows up when the script is next run. |
 | Notification vectors | part of `cargo test -p theta-server` (`--test notification_catalogue`) | `theta-server/src/notification_catalogue.rs` has every notification type the original has, classified as the original classifies it, and renders each one's sentence, excerpt, link and template byte for byte as the original does in Danish, English and Greenlandic, over a corpus the original answered (`rust/scripts/notifications/make-vectors.sh` recomputes it). Nothing regenerates the files in CI, but the test reads the original's source: it fails when `types.ts` declares other types than Rust has, and when any file the answers came from has changed since they were computed. |
+| Web | `bash rust/scripts/web/e2e.sh` | See [The frontend gates](#the-frontend-gates). |
 | Parity | `node rust/scripts/parity/generate.mjs --check` | `PARITY.md` is what the generator writes from `overrides.json`. |
 
 CI (`.github/workflows/rust-port.yml`, fork only) runs all of them, on pushes
@@ -271,11 +287,48 @@ Set `THETA_SUITE_OVER_HTTP` and the original's backend tests send every
 
 ## The frontend gates
 
-Not built yet: the Dioxus tracer ([#102](https://github.com/jonasbove/theta/issues/102)) builds them and writes this section.
-The intent ([ADR 0009](adr/0009-dioxus-replaces-next-app-on-the-web-egui-stays-on-the-desktop.md)): upstream's
-Playwright end-to-end specs for a flow and the axe/WCAG checks in `scripts/a11y` (with their ratchets)
-run against `theta-web` served same-origin by the front door, as `app replay` runs the backend against
-the recording. A flow no upstream spec covers gets one that passes against `next-app` first.
+The web's counterpart of `app replay` (ADR 0009). `bash rust/scripts/web/e2e.sh`
+builds theta-web's bundle (`build.sh`, `dx` 0.7.10, the version `dioxus` is
+pinned to) and the front door, and runs the same Playwright specs twice, each
+leg on its own clone of the replay snapshot with the snapshot's personas:
+
+- **against Dioxus**: the front door with the pages on (`serve.sh`);
+- **against next-app**, the parity target: `next dev` with its `/api/v1`
+  proxied to a second front door (with `CORS_ORIGINS` naming next-app's origin,
+  because next-app's proxy sends the API's own `Host`).
+
+A spec that passes on next-app and fails on Dioxus is a difference in the
+port. The specs:
+
+- upstream's `e2e-port/smoke.spec.ts` "the login form signs a real user in";
+- `next-app/e2e-fork/` (fork-only, beside upstream's suites; no upstream file
+  imports it): signing in through the form and following the session to a
+  private group's folders, a wrong password, the password's eye, a group's
+  folders signed out and their absence for a stranger;
+- axe-core (next-app's own copy) on each page as the browser rendered it, with
+  the WCAG 2.0/2.1 A and AA rules of `next-app/app/__tests__/axe/` and colour
+  contrast on (a real browser computes colours; jsdom does not);
+- Theta's house rules, REPORTED and not gated, as `scripts/a11y/check.mjs
+  house` reports them for next-app's source: text at 7:1, in the light theme
+  and with forced colours.
+
+`scripts/a11y/check.mjs` itself reads next-app's source and colour tokens; it
+cannot see a Dioxus page. Its contrast arithmetic still covers these pages
+because theta-web uses only next-app's tokens: `public/css/tokens.css` is
+generated from `next-app/app/globals.css` (`rust/scripts/web/tokens.mjs`), and
+a test fails when it is stale. The words are next-app's in the same way
+(`rust/scripts/web/messages.mjs`, compiled with next-app's own TypeScript): a
+plural or a case ending is ported to Rust and held to the answers next-app's
+function gives.
+
+CI runs it as the `web` job, with the server and wasm builds of theta-web.
+Locally: Chromium under `PLAYWRIGHT_BROWSERS_PATH` (default
+`~/.cache/ms-playwright`; `pnpm --dir next-app exec playwright install chromium`),
+`dx` 0.7.10 on `PATH` (`cargo install --locked --root <dir> dioxus-cli@0.7.10`),
+and `WEB_PORT` (default 4100) and the three ports after it.
+
+What the two pages do not do yet is in their modules' headers and in the
+tickets under [#101](https://github.com/jonasbove/theta/issues/101).
 
 ## Working method
 

@@ -62,7 +62,9 @@ pub fn Documents(slug: String) -> Element {
                 }
             };
         }
-        Shelf::Refused(group, sentence) => (group, rsx! { p { class: "not-found", {sentence.clone()} } }),
+        Shelf::Refused(group, sentence) => {
+            (group, rsx! { p { class: "not-found", {sentence.clone()} } })
+        }
         Shelf::Folders(group, folders) => (
             group,
             rsx! {

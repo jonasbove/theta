@@ -55,7 +55,11 @@ pub fn documents_title(locale: Locale, group: &str) -> String {
 /// Danish).
 pub fn kl_case(name: &str, after_vowel: &str, after_consonant: &str) -> String {
     let digits: String = {
-        let tail: Vec<char> = name.chars().rev().take_while(char::is_ascii_digit).collect();
+        let tail: Vec<char> = name
+            .chars()
+            .rev()
+            .take_while(char::is_ascii_digit)
+            .collect();
         tail.into_iter().rev().collect()
     };
     let vowel = if digits.is_empty() {
@@ -68,7 +72,10 @@ pub fn kl_case(name: &str, after_vowel: &str, after_consonant: &str) -> String {
         let tail = &digits[digits.len().saturating_sub(4)..];
         reads_with_vowel(tail.parse().unwrap_or(0), digits.len() > 4)
     };
-    format!("{name}{}", if vowel { after_vowel } else { after_consonant })
+    format!(
+        "{name}{}",
+        if vowel { after_vowel } else { after_consonant }
+    )
 }
 
 /// 0-19 and the tens 20-90, read in Danish: `v` ends in a vowel sound.
@@ -106,11 +113,18 @@ mod tests {
         for locale in locales() {
             let side = &table[locale.code()];
             for (n, want) in side["groupDocuments.fileCount"].as_object().unwrap() {
-                assert_eq!(file_count(locale, n.parse().unwrap()), want.as_str().unwrap());
+                assert_eq!(
+                    file_count(locale, n.parse().unwrap()),
+                    want.as_str().unwrap()
+                );
                 compared += 1;
             }
             for (name, want) in side["groupDocuments.documentsTitle"].as_object().unwrap() {
-                assert_eq!(documents_title(locale, name), want.as_str().unwrap(), "{locale:?} {name:?}");
+                assert_eq!(
+                    documents_title(locale, name),
+                    want.as_str().unwrap(),
+                    "{locale:?} {name:?}"
+                );
                 compared += 1;
             }
         }

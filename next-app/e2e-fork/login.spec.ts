@@ -20,7 +20,10 @@ test("a wrong password is refused in words, and the form stays", async ({ page }
   await page.getByLabel("E-mail", { exact: true }).fill(email("ole"));
   await page.locator('input[autocomplete="current-password"]').fill(`${PASSWORD}-wrong`);
   await page.getByRole("button", { name: /^log ind$/i }).click();
-  await expect(page.getByRole("alert")).toHaveText("Login fejlede. Tjek e-mailadresse og adgangskode.");
+  // By its words: next-app also has its route announcer, an empty `alert`.
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Login fejlede. Tjek e-mailadresse og adgangskode." }),
+  ).toBeVisible();
   await expect(page).toHaveURL(/\/login/);
 });
 

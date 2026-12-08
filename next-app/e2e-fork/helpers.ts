@@ -39,13 +39,18 @@ const AXE_SOURCE = join(__dirname, "../node_modules/axe-core/axe.min.js");
  * and colour contrast ON: a real browser computes the colours that jsdom
  * cannot, so the one rule those tests switch off for that reason is on here.
  */
-export async function axeViolations(page: Page): Promise<string[]> {
+export async function axeViolations(page: Page, rules?: string[]): Promise<string[]> {
+  // Once nothing is fading in: a colour measured mid-animation is not the
+  // colour anybody reads (next-app's rows arrive with a fade).
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
   await page.addScriptTag({ path: AXE_SOURCE });
-  return page.evaluate(async () => {
+  return page.evaluate(async (only) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const axe = (window as any).axe;
     const results = await axe.run(document, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
+      runOnly: only
+        ? { type: "rule", values: only }
+        : { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
       resultTypes: ["violations"],
     });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -53,5 +58,5 @@ export async function axeViolations(page: Page): Promise<string[]> {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       v.nodes.map((n: any) => `${v.id}: ${v.help}. ${n.html.slice(0, 160)}`),
     );
-  });
+  }, rules);
 }

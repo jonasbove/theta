@@ -200,7 +200,10 @@ mod tests {
         assert_eq!(safe_redirect("//evil.test/x"), "/feed");
         assert_eq!(safe_redirect("/\\evil.test"), "/feed");
         assert_eq!(safe_redirect("/.//evil.test"), "/feed");
-        assert_eq!(safe_redirect("/grupper/1/dokumenter"), "/grupper/1/dokumenter");
+        assert_eq!(
+            safe_redirect("/grupper/1/dokumenter"),
+            "/grupper/1/dokumenter"
+        );
         assert_eq!(safe_redirect("/a/../b?x=1#y"), "/b?x=1#y");
         assert_eq!(safe_redirect("/feed?tab=2"), "/feed?tab=2");
     }

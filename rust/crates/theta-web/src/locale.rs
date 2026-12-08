@@ -60,7 +60,10 @@ mod tests {
         let header = Some("_t=k1.x; theta_locale=kl");
         assert_eq!(from_cookie_header(header, false), Locale::Da);
         assert_eq!(from_cookie_header(header, true), Locale::Kl);
-        assert_eq!(from_cookie_header(Some("theta_locale=fr"), true), Locale::Da);
+        assert_eq!(
+            from_cookie_header(Some("theta_locale=fr"), true),
+            Locale::Da
+        );
         assert_eq!(from_cookie_header(None, true), Locale::Da);
     }
 }
