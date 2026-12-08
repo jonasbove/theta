@@ -54,8 +54,9 @@ if [ "$what" != writes ]; then
 # 1. READS, in the repository's own rust/app-cases: what the front door is
 #    wired against. No job queue, so nothing moves except by a request.
 #    THE CALENDAR (#100). The snapshot's rows carry the day they were seeded
-#    (2026-12-07), and four answers are counted back from TODAY in SQL
-#    (`now()` in the `app_admin_stat_*` and `app_group_stat_*` functions), so
+#    (2026-12-07), and parts of two answers are counted back from TODAY in
+#    SQL (`now()` in `app_admin_stat_activity`, the three
+#    `app_admin_stat_top_*` and `app_group_stat_activity`/`_totals`), so
 #    the recorded day was frozen into the case and the original stopped
 #    answering its own recording the next morning. Each of these replaces
 #    exactly the windowed part of one route's body, and nothing else in any
@@ -65,9 +66,11 @@ if [ "$what" != writes ]; then
 #      the list is read string by string;
 #    - a group's 12-month `activity` series (`GET /groups/{ref}/stats`);
 #    - and its `activeMembers`, the members who posted in the last 30 days.
-#    The windows themselves are #47's to prove, by that slice's own tests.
-#    The event list is not normalized: `gen-inputs.mjs` asks it for a fixed
-#    `from`/`to`, which the route answers without the clock.
+#    The windows themselves are proven by the slices' own tests: #47 for the
+#    staff statistics, #32 for a group's. The event list is not normalized:
+#    `gen-inputs.mjs` asks it for a fixed `from`/`to` around the committed
+#    snapshot's events, which the route answers without the clock; the check
+#    after the recording fails if a new snapshot moves them out of it.
 rust-anything app record . "${common[@]}" \
   --normalize 'admin_activity="activity":\[(\{"date":"[0-9]{4}-[0-9]{2}-[0-9]{2}","userCount":[0-9]+,"postCount":[0-9]+,"commentCount":[0-9]+,"eventCount":[0-9]+\},?)+\]' \
   --normalize 'admin_top="mostActive(Groups|Users|Posts)":\[([^\]"]|"([^"\\]|\\.)*")*\]' \
@@ -78,6 +81,8 @@ rust-anything app record . "${common[@]}" \
   --db-dump "bash rust/scripts/replay/db-dump.sh" \
   -- bash rust/scripts/replay/original.sh reads
 forget_the_limiters_clock rust/app-cases/http
+grep -q '"startsAt"' rust/app-cases/http/r026-events-anon.body \
+  || { echo "record.sh: the event list is empty; move its from/to in gen-inputs.mjs to the snapshot's events (#100)" >&2; exit 1; }
 fi
 [ "$what" = reads ] && exit 0
 
