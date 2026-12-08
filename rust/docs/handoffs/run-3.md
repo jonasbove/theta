@@ -24,7 +24,7 @@ Times are UTC.
 | #138 | #133 | The suite's port race fixed; `THETA_PORT_RANGE` per worktree | 11:53 |
 
 That is nine merged PRs and seven tickets closed (#100, #24, #126, #134, #120, #26, #108, #133); #130 was docs.
-CI at `4d5b36bb` (after #138) was running when this was written; check it first.
+**CI on rust-port: check it before anything else.** The push run for #91's merge (`bfcda6ae`, run 48038767231) failed in the suite over HTTP. One whole file failed (`test/api-v1-group-pins.test.ts`), which is the port-race signature that #138 fixes; #135 and #138 were merged after it without that run being checked. The run for `4d5b36bb`, which includes #138, was queued when this was written. If it is red, stop merging, then diagnose or revert before anything else.
 
 ## Parity
 
