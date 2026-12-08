@@ -30,13 +30,13 @@ Without this, such a route would stay unwired until upstream's file changed. Its
 The exception is a committed, checked list, `rust/scripts/suite/recorded-routes.tsv`. Each row gives the route, the patterns of the cases that prove it, and why no `http` file asks it.
 
 `suite.mjs check` and the gate's report fail when any of the following holds:
-- a listed route is not wired;
+- a listed route is not wired, or its method is not declared in `wired.rs`;
 - a pattern matches no recorded case;
 - a matched case asks another route;
-- a matched case fell back to the original in the committed `replay-routes.md`;
-- the report shows no case of the route answered by Rust;
-- the suite over HTTP has Rust answering the route.
+- a matched case fell back to the original in its recording's committed `replay-routes.md`;
+- a committed `replay-routes.md` counts a different number of cases of the route than its recording has (a stale report);
+- no report shows a case of the route answered by Rust.
 
-The last one means an `http` file now asks the route, so its row must go.
+The gate's report (not `check`) also fails when the suite over HTTP asks the route at all: an `http` file now asks it, so its row must go. A path is exempt from the gate's "answered by Rust" check only when every method `wired.rs` declares on it is listed.
 
 Every route that is not listed is held to the gate exactly as before. A row is a decision to review, and the replay gate (which CI diff-checks) stays the proof.

@@ -29,15 +29,20 @@ function fail(message) {
   process.exit(1);
 }
 
-/** files.tsv: `status<TAB>file<TAB>note`, `#` comments and blank lines. */
+/** The rows of a committed list: tab-separated, `#` comments and blank lines skipped. */
+const tsv = (name) =>
+  readFileSync(join(here, name), "utf8")
+    .split("\n")
+    .map((line, i) => ({ line, number: i + 1, cells: line.split("\t") }))
+    .filter(({ line }) => line.trim() && !line.startsWith("#"));
+
+/** files.tsv: `status<TAB>file<TAB>note`. */
 function list() {
   const rows = [];
-  const lines = readFileSync(join(here, "files.tsv"), "utf8").split("\n");
-  lines.forEach((line, i) => {
-    if (!line.trim() || line.startsWith("#")) return;
-    const [status, file, note = ""] = line.split("\t");
-    if (!STATUSES.includes(status) || !file) fail(`files.tsv line ${i + 1} is not "status<TAB>file<TAB>note": ${line}`);
-    if (status !== "http" && !note.trim()) fail(`files.tsv line ${i + 1}: a ${status} row says why in its note`);
+  tsv("files.tsv").forEach(({ line, number, cells }) => {
+    const [status, file, note = ""] = cells;
+    if (!STATUSES.includes(status) || !file) fail(`files.tsv line ${number} is not "status<TAB>file<TAB>note": ${line}`);
+    if (status !== "http" && !note.trim()) fail(`files.tsv line ${number}: a ${status} row says why in its note`);
     rows.push({ status, file, note });
   });
   return rows;
@@ -95,22 +100,39 @@ const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** The two recordings, each with the front-door replay report CI diff-checks. */
 const RECORDINGS = ["rust/app-cases", "rust/writes/rust/app-cases"];
 
+/** What a recorded case asks: its method and its path without the query. */
+function askedBy(dir, name) {
+  const toml = readFileSync(join(repo, dir, "http", `${name}.toml`), "utf8");
+  return {
+    method: (toml.match(/^method = "([^"]*)"/m) ?? [])[1],
+    path: (toml.match(/^path = "([^"]*)"/m) ?? [])[1]?.split("?")[0] ?? "",
+  };
+}
+
+/**
+ * The routes `theta-server/src/wired.rs` declares, as "METHOD /api/v1/path".
+ * The manifest has paths only, and the front door hands every method on a
+ * wired path to Rust, so a listed GET must not excuse another declared method.
+ */
+function declaredRoutes() {
+  const source = readFileSync(join(repo, "rust/crates/theta-server/src/wired.rs"), "utf8");
+  return new Set([...source.matchAll(/method: Method::([A-Z]+),\s*path: "([^"]+)"/g)].map((m) => `${m[1]} /api/v1${m[2]}`));
+}
+
 /**
  * recorded-routes.tsv: the wired routes (method and path) whose evidence is
  * their own recorded cases (ADR 0007, last section), checked against both
  * recordings and their committed front-door replay reports, so a row cannot
- * claim more than is true. Returns the checked rows; any problem fails the run.
+ * claim more than is true. Returns the rows and the problems found.
  */
 function recordedRoutes() {
   const rows = [];
   const problems = [];
-  const lines = readFileSync(join(here, "recorded-routes.tsv"), "utf8").split("\n");
-  lines.forEach((line, i) => {
-    if (!line.trim() || line.startsWith("#")) return;
-    const [route = "", patterns = "", why = ""] = line.split("\t");
+  tsv("recorded-routes.tsv").forEach(({ line, number, cells }) => {
+    const [route = "", patterns = "", why = ""] = cells;
     const [method, path] = route.split(" ");
     if (!/^[A-Z]+$/.test(method ?? "") || !path || !patterns.trim() || !why.trim()) {
-      problems.push(`recorded-routes.tsv line ${i + 1} is not "METHOD path<TAB>case patterns<TAB>why": ${line}`);
+      problems.push(`recorded-routes.tsv line ${number} is not "METHOD path<TAB>case patterns<TAB>why": ${line}`);
       return;
     }
     rows.push({ route, method, path, patterns: patterns.split(",").map((p) => p.trim()).filter(Boolean), why });
@@ -119,6 +141,7 @@ function recordedRoutes() {
     if (rows.filter((row) => row.route === route).length > 1) problems.push(`recorded-routes.tsv: ${route} has two rows`);
   }
   const wired = wiredRoutes();
+  const declared = declaredRoutes();
   const recordings = RECORDINGS.map((dir) => {
     const report = readFileSync(join(repo, dir, "replay-routes.md"), "utf8");
     return {
@@ -135,9 +158,28 @@ function recordedRoutes() {
       problems.push(`recorded-routes.tsv: ${row.path} is not wired: remove its row`);
       continue;
     }
+    if (!declared.has(row.route)) {
+      problems.push(`recorded-routes.tsv: ${row.route} is not declared in theta-server/src/wired.rs: remove its row`);
+      continue;
+    }
     // The wired table of the reports: "| `METHOD path` | cases | by Rust | fell back |".
-    const tableRow = new RegExp(`^\\| \`${escapeRegExp(row.route)}\` \\| \\d+ \\| (\\d+) \\|`, "m");
-    const byRust = recordings.reduce((sum, rec) => sum + Number(rec.report.match(tableRow)?.[1] ?? 0), 0);
+    const tableRow = new RegExp(`^\\| \`${escapeRegExp(row.route)}\` \\| (\\d+) \\| (\\d+) \\|`, "m");
+    let byRust = 0;
+    for (const rec of recordings) {
+      const [, cases = "0", rust = "0"] = rec.report.match(tableRow) ?? [];
+      byRust += Number(rust);
+      // A case missing from a stale report is neither a fallback nor Rust's:
+      // the report must count exactly the cases of this route its recording has.
+      const inRecording = rec.cases.filter((name) => {
+        const asked = askedBy(rec.dir, name);
+        return asked.method === row.method && route.matches.test(asked.path);
+      }).length;
+      if (Number(cases) !== inRecording) {
+        problems.push(
+          `recorded-routes.tsv: ${row.route}: ${rec.dir} has ${inRecording} case(s) of it, its replay-routes.md counts ${cases}: replay it again`,
+        );
+      }
+    }
     if (byRust === 0) problems.push(`recorded-routes.tsv: no replay report has a case of ${row.route} answered by Rust`);
     for (const pattern of row.patterns) {
       const re = new RegExp(`^${escapeRegExp(pattern).replace(/\\\*/g, ".*").replace(/\\\?/g, ".")}$`);
@@ -145,11 +187,9 @@ function recordedRoutes() {
       for (const rec of recordings) {
         for (const name of rec.cases.filter((c) => re.test(c))) {
           found += 1;
-          const toml = readFileSync(join(repo, rec.dir, "http", `${name}.toml`), "utf8");
-          const asked = (toml.match(/^method = "([^"]*)"/m) ?? [])[1];
-          const path = (toml.match(/^path = "([^"]*)"/m) ?? [])[1]?.split("?")[0] ?? "";
-          if (asked !== row.method || !route.matches.test(path)) {
-            problems.push(`recorded-routes.tsv: ${row.route}: case ${name} asks ${asked} ${path}, not this route`);
+          const asked = askedBy(rec.dir, name);
+          if (asked.method !== row.method || !route.matches.test(asked.path)) {
+            problems.push(`recorded-routes.tsv: ${row.route}: case ${name} asks ${asked.method} ${asked.path}, not this route`);
           }
           if (rec.fellBack.has(name)) {
             problems.push(`recorded-routes.tsv: ${row.route}: case ${name} fell back to the original in ${rec.dir}/replay-routes.md: it is no evidence for Rust`);
@@ -159,8 +199,7 @@ function recordedRoutes() {
       if (!found) problems.push(`recorded-routes.tsv: ${row.route}: ${pattern} matches no recorded case`);
     }
   }
-  if (problems.length) fail(problems.join("\n  "));
-  return rows;
+  return { rows, problems, declared };
 }
 
 /** The wired routes, as the front door's manifest has them. */
@@ -306,23 +345,40 @@ function report(mode, dir) {
     console.log("A RUST_ANYTHING_UNIT_* switch is set to `original`: this run did not test Rust (a control run).");
   } else {
     // A listed route is exempt below only while no request of this run asked
-    // it and got Rust: then an `http` file asks it, and its row goes.
+    // it at all: once an `http` file asks it, the suite proves it (or shows
+    // that it falls back), and its row goes.
     const listed = recordedRoutes();
-    const recorded = new Set(listed.map((row) => row.path));
-    for (const row of listed) {
+    problems.push(...listed.problems);
+    for (const row of listed.rows) {
       const route = routes.find((r) => r.template === row.path);
+      let sent = 0;
       let answered = 0;
-      for (const [line] of sentOf) {
+      for (const [line, count] of sentOf) {
         const [method, target = ""] = line.split(" ");
-        if (method === row.method && route?.matches.test(target.split("?")[0])) answered += byRustOf.get(line);
+        if (method === row.method && route?.matches.test(target.split("?")[0])) {
+          sent += count;
+          answered += byRustOf.get(line);
+        }
       }
-      if (answered > 0) {
-        problems.push(`${row.route} is in recorded-routes.tsv but Rust answered it in this run: an http file asks it, so remove its row`);
+      if (sent > 0) {
+        problems.push(
+          `${row.route} is in recorded-routes.tsv but this run asked it (${sent} request(s), ${answered} answered by Rust): ` +
+            `an http file asks it, so remove its row`,
+        );
       } else {
         console.log(`  ${row.route}: proven by its recorded cases (recorded-routes.tsv), not by this run`);
       }
     }
-    for (const route of routes.filter((r) => r.rust === 0 && !recorded.has(r.template))) {
+    // A path is exempt only when every method wired.rs declares on it is listed.
+    const exempt = new Set(
+      routes
+        .map((r) => r.template)
+        .filter((template) => {
+          const onPath = [...listed.declared].filter((route) => route.slice(route.indexOf(" ") + 1) === template);
+          return onPath.length > 0 && onPath.every((route) => listed.rows.some((row) => row.route === route));
+        }),
+    );
+    for (const route of routes.filter((r) => r.rust === 0 && !exempt.has(r.template))) {
       problems.push(
         `no request of this run was answered by Rust on ${route.template}: the gate proves nothing about it ` +
           `(does a selected file ask for it? does every request fall back?)`,
@@ -336,6 +392,7 @@ const [command, mode, dir] = process.argv.slice(2);
 if (command === "check") {
   const rows = check();
   const recorded = recordedRoutes();
+  if (recorded.problems.length) fail(recorded.problems.join("\n  "));
   const count = (status) => rows.filter((row) => row.status === status).length;
   console.log(
     `files.tsv: ${rows.length} test files; ${count("http")} http, ${count("fails")} fails, ${count("cannot")} cannot, ${count("in-process")} in-process`,

@@ -3,15 +3,17 @@
 # route to be answered by Rust in a passing `http` file, except the routes
 # listed here. Each row is checked by `suite.mjs check`, so the list cannot
 # say more than is true:
-#   · its path is wired (rust/app/rust-anything.json);
+#   · its path is wired (rust/app/rust-anything.json) and its method is
+#     declared in theta-server/src/wired.rs;
 #   · every case pattern matches at least one recorded case of the reads or
 #     the writes recording, every matched case asks this method and path, and
 #     none of them is a fallback in its recording's committed
 #     replay-routes.md (so Rust answered each one in the front-door replay);
-#     and a report shows the route answered by Rust;
-#   · and, when the suite runs, no request of this method and path was
-#     answered by Rust: once an `http` file asks it, the suite proves it and
-#     the row goes.
+#   · each committed replay-routes.md counts as many cases of the route as
+#     its recording has (not a stale report), and one shows it answered by Rust;
+#   · and, when the suite runs, no request of this method and path was sent:
+#     once an `http` file asks it, the suite proves it and the row goes. A
+#     path is exempt only when every method declared on it has a row.
 #
 #   METHOD path<TAB>case patterns (comma-separated; `*` any run, `?` one character)<TAB>why no `http` file asks it
 #
