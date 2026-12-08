@@ -2,7 +2,6 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { appendFileSync, existsSync } from "node:fs";
 import { request, type IncomingHttpHeaders, type IncomingMessage, type ServerResponse } from "node:http";
 import { createRequire } from "node:module";
-import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { FastifyInstance } from "fastify";
@@ -48,7 +47,8 @@ const lightMyRequest = requireFromFastify("light-my-request") as {
 };
 
 interface FrontDoor {
-  readonly port: number;
+  /** Read from its stderr once it has bound (PORT=0); 0 until then. */
+  port: number;
   readonly child: ChildProcess;
   exited: Promise<void>;
   /** The end of its stderr, for the message when it does not start. */
@@ -61,24 +61,13 @@ const shared = globalThis as { thetaSuiteFrontDoors?: Set<FrontDoor> };
 const firstCopy = shared.thetaSuiteFrontDoors === undefined;
 const running = (shared.thetaSuiteFrontDoors ??= new Set<FrontDoor>());
 
-function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const probe = createServer();
-    probe.once("error", reject);
-    probe.listen(0, "127.0.0.1", () => {
-      const address = probe.address();
-      const port = typeof address === "object" && address ? address.port : 0;
-      probe.close(() => resolve(port));
-    });
-  });
-}
-
 function send(
   port: number,
   method: string,
   target: string,
   headers: IncomingHttpHeaders,
   body: Buffer,
+  timeoutMs?: number,
 ): Promise<{ status: number; message: string; headers: IncomingHttpHeaders; body: Buffer }> {
   return new Promise((resolve, reject) => {
     const req = request(
@@ -100,47 +89,70 @@ function send(
       },
     );
     req.on("error", reject);
+    if (timeoutMs) req.setTimeout(timeoutMs, () => req.destroy(new Error(`no answer in ${timeoutMs} ms`)));
     req.end(body);
   });
 }
+
+/**
+ * NO PORT IS PROBED (#133). A port found free and let go can be taken before
+ * the front door binds it, and the server that took it then answers
+ * `GET /health` in its place: a whole file's requests went to another
+ * process. So the front door is started on PORT=0, binds whatever the system
+ * gives it, and says which on its stderr; nothing else is asked.
+ */
+const LISTENING = /front door: listening on 127\.0\.0\.1:(\d+)/;
 
 async function startFrontDoor(): Promise<FrontDoor> {
   if (!existsSync(FRONT_DOOR)) {
     throw new Error(`build the front door first: (cd rust/app && cargo build --release); no ${FRONT_DOOR}`);
   }
-  const port = await freePort();
   const child = spawn(FRONT_DOOR, [], {
     // The test's environment as it is NOW: a test that sets a variable and
     // then builds a second app gets a second front door that has it.
-    env: { ...process.env, PORT: String(port), HOST: "127.0.0.1", THETA_SUITE_OVER_HTTP: "1" },
+    env: { ...process.env, PORT: "0", HOST: "127.0.0.1", THETA_SUITE_OVER_HTTP: "1" },
     stdio: ["ignore", "ignore", "pipe"],
   });
   const door: FrontDoor = {
-    port,
+    port: 0,
     child,
     stderr: "",
     exited: new Promise((resolve) => child.once("exit", () => resolve())),
   };
   child.stderr!.on("data", (chunk: Buffer) => {
     door.stderr = (door.stderr + chunk.toString()).slice(-4000);
+    door.port ||= Number(LISTENING.exec(door.stderr)?.[1] ?? 0);
     if (FRONT_DOOR_LOG) appendFileSync(FRONT_DOOR_LOG, chunk);
   });
   running.add(door);
   void door.exited.then(() => running.delete(door));
 
-  // The front door binds its port once the original behind it answers
-  // `GET /health`, so the first answer here means both are up. The limit is
-  // under vitest's `hookTimeout` (60 s), so a front door that does not start
-  // fails the `beforeAll` with its own stderr rather than with a timeout.
+  // The front door binds its port before it starts the original and serves
+  // once the original answers `GET /health`, so the first answer here means
+  // both are up. The limit is under vitest's `hookTimeout` (60 s), so a front
+  // door that does not start fails the `beforeAll` with its own stderr rather
+  // than with a timeout.
   const deadline = Date.now() + 45_000;
   for (;;) {
     if (child.exitCode !== null || child.signalCode !== null) {
+      // Its stderr is complete once the pipe has closed, which can be after `exit`.
+      // (A second at most: a process it started may still hold the pipe.)
+      if (!child.stderr!.closed) {
+        await Promise.race([
+          new Promise((resolve) => child.stderr!.once("close", resolve)),
+          new Promise((resolve) => setTimeout(resolve, 1_000)),
+        ]);
+      }
       throw new Error(`the front door exited before it listened (${child.exitCode ?? child.signalCode}):\n${door.stderr}`);
     }
-    const up = await send(port, "GET", "/health", { host: "localhost:80" }, Buffer.alloc(0)).then(
-      (res) => res.status === 200,
-      () => false,
-    );
+    // A request can wait in the backlog while the original boots: each
+    // attempt has its own limit, and the deadline is kept.
+    const up =
+      door.port > 0 &&
+      (await send(door.port, "GET", "/health", { host: "localhost:80" }, Buffer.alloc(0), 2_000).then(
+        (res) => res.status === 200,
+        () => false,
+      ));
     if (up) return door;
     if (Date.now() > deadline) {
       await stopFrontDoor(door);
@@ -220,13 +232,33 @@ export async function buildServerOverHttp(opts: { logStream?: NodeJS.WritableStr
   if (opts.logStream) {
     throw new Error("over HTTP: buildServer({ logStream }) reads the server's log in-process; it cannot run against the front door");
   }
-  const door = await startFrontDoor();
-  const dispatch = dispatchTo(door);
-  const members: Record<string | symbol, unknown> = {
-    inject: (options?: unknown) => lightMyRequest.inject(dispatch, options),
-    ready: async () => standIn,
-    close: () => stopFrontDoor(door),
-  };
+  /**
+   * A FRONT DOOR THAT DID NOT START FAILS ITS FILE, NOT THE REST (#133). Thrown
+   * from here, it left the file's `app` undefined, so the file's own
+   * `afterAll(() => app.close())` threw, and vitest runs no hook after one
+   * that throws: test/setup-file.ts's pool cleanup was skipped, and every file
+   * after it in the shard failed on the pools left open. So the file gets a
+   * stand-in instead, on which every call fails with the reason.
+   */
+  let door: FrontDoor | undefined;
+  let failed: Error | undefined;
+  try {
+    door = await startFrontDoor();
+  } catch (error) {
+    failed = error as Error;
+  }
+  const dispatch = door && dispatchTo(door);
+  const members: Record<string | symbol, unknown> = door
+    ? {
+        inject: (options?: unknown) => lightMyRequest.inject(dispatch!, options),
+        ready: async () => standIn,
+        close: () => stopFrontDoor(door),
+      }
+    : {
+        inject: () => Promise.reject(failed),
+        ready: () => Promise.reject(failed),
+        close: async () => {},
+      };
   const standIn = new Proxy(members, {
     get(target, member) {
       if (member in target) return target[member];

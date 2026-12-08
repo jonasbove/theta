@@ -112,8 +112,173 @@ impl Drop for Running {
 static STOPPING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// A port free on both loopback addresses.
+/// Copies one of the original's output streams to ours, byte for byte, and
+/// raises `lost` if it says its port was taken (`EADDRINUSE`): a port that
+/// `free_port` found free and another process bound before the original did
+/// (#133). Only a start that ends before the original listens reads it.
+fn forward<R: std::io::Read + Send + 'static>(
+    from: R,
+    mut to: impl Write + Send + 'static,
+    lost: Arc<std::sync::atomic::AtomicBool>,
+) -> std::thread::JoinHandle<()> {
+    std::thread::spawn(move || {
+        let mut from = std::io::BufReader::new(from);
+        let mut line = Vec::new();
+        while std::io::BufRead::read_until(&mut from, b'\n', &mut line).is_ok_and(|n| n > 0) {
+            if line
+                .windows(b"EADDRINUSE".len())
+                .any(|w| w == b"EADDRINUSE")
+            {
+                lost.store(true, std::sync::atomic::Ordering::Relaxed);
+            }
+            let _ = to.write_all(&line);
+            let _ = to.flush();
+            line.clear();
+        }
+    })
+}
+
+/// Whether the socket listening on `port` belongs to a process of `group`,
+/// the original's process group (#133). A free port is only free when it is
+/// probed: another server on the machine (another front door's original,
+/// another suite's) can take it before the original listens, and then answer
+/// the readiness request in its place, so that every request of a whole test
+/// file went to a server on another database. Read from `/proc`; `None` where
+/// there is none to read.
+#[cfg(target_os = "linux")]
+fn listener_is_ours(group: u32, port: u16) -> Option<bool> {
+    let mut sockets = Vec::new();
+    for table in ["/proc/net/tcp", "/proc/net/tcp6"] {
+        let Ok(text) = std::fs::read_to_string(table) else {
+            continue;
+        };
+        for row in text.lines().skip(1) {
+            let field: Vec<&str> = row.split_whitespace().collect();
+            let local_port = field
+                .get(1)
+                .and_then(|address| address.rsplit(':').next())
+                .and_then(|hex| u16::from_str_radix(hex, 16).ok());
+            // `0A` is LISTEN; the tenth field is the socket's inode.
+            if field.get(3) == Some(&"0A")
+                && local_port == Some(port)
+                && let Some(inode) = field.get(9)
+            {
+                sockets.push(format!("socket:[{inode}]"));
+            }
+        }
+    }
+    for process in std::fs::read_dir("/proc").ok()?.flatten() {
+        let Some(pid) = process
+            .file_name()
+            .to_str()
+            .and_then(|n| n.parse::<u32>().ok())
+        else {
+            continue;
+        };
+        // The process group is the third field after the `)` that ends the name.
+        let in_group = std::fs::read_to_string(format!("/proc/{pid}/stat"))
+            .ok()
+            .and_then(|stat| {
+                let (_, rest) = stat.rsplit_once(')')?;
+                rest.split_whitespace().nth(2)?.parse::<u32>().ok()
+            })
+            == Some(group);
+        if !in_group {
+            continue;
+        }
+        let Ok(fds) = std::fs::read_dir(format!("/proc/{pid}/fd")) else {
+            continue;
+        };
+        for fd in fds.flatten() {
+            if let Ok(link) = std::fs::read_link(fd.path())
+                && sockets
+                    .iter()
+                    .any(|socket| link.as_os_str() == socket.as_str())
+            {
+                return Some(true);
+            }
+        }
+    }
+    Some(false)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn listener_is_ours(_group: u32, _port: u16) -> Option<bool> {
+    None
+}
+
+/// THETA_PORT_RANGE=lo-hi (#133): the ports this worktree's harness may take,
+/// so that several worktrees on one machine never pick the same one. Every
+/// port the front door picks (its own on PORT=0, the original's) comes from
+/// it. Unset (CI, one run per machine), `None`. A value that is not two
+/// ports in order stops the front door.
+pub fn port_range() -> Option<(u16, u16)> {
+    let range = std::env::var("THETA_PORT_RANGE").ok()?;
+    let range = range.trim();
+    if range.is_empty() {
+        return None;
+    }
+    let parsed = range
+        .split_once('-')
+        .and_then(|(lo, hi)| {
+            Some((
+                lo.trim().parse::<u16>().ok()?,
+                hi.trim().parse::<u16>().ok()?,
+            ))
+        })
+        .filter(|&(lo, hi)| 0 < lo && lo <= hi);
+    Some(parsed.unwrap_or_else(|| {
+        panic!("THETA_PORT_RANGE={range:?}: expected lo-hi, two ports in order")
+    }))
+}
+
+/// A port picked at random from `from..=to`.
+pub fn random_port(from: u16, to: u16) -> u16 {
+    let random = std::hash::BuildHasher::hash_one(
+        &std::collections::hash_map::RandomState::new(),
+        Instant::now(),
+    );
+    from + (random % (u64::from(to - from) + 1)) as u16
+}
+
+/// Whether nothing holds `port` on either loopback address.
+fn is_free(port: u16) -> bool {
+    TcpListener::bind(("127.0.0.1", port)).is_ok()
+        && TcpListener::bind((Ipv6Addr::LOCALHOST, port)).is_ok()
+}
+
+/// A port free on both loopback addresses, for the original.
+///
+/// From THETA_PORT_RANGE when it is set. Otherwise picked at random BELOW the
+/// system's ephemeral range where it can be read (#133): every `bind(0)` and
+/// outgoing connection on the machine takes its port from that range, so a
+/// port found free there can be gone again before the original has booted
+/// and bound it, while one below it is only taken by a process that names it.
+/// From 20000 up, clear of the well-known and configured ports. Elsewhere,
+/// the system's pick.
 fn free_port() -> u16 {
+    if let Some((from, to)) = port_range() {
+        for _ in 0..256 {
+            let port = random_port(from, to);
+            if is_free(port) {
+                return port;
+            }
+        }
+        panic!("no free port in THETA_PORT_RANGE={from}-{to}");
+    }
+    const FROM: u16 = 20_000;
+    let ephemeral_from = std::fs::read_to_string("/proc/sys/net/ipv4/ip_local_port_range")
+        .ok()
+        .and_then(|range| range.split_whitespace().next()?.parse::<u16>().ok())
+        .filter(|&low| low > FROM + 1000);
+    if let Some(below) = ephemeral_from {
+        for _ in 0..64 {
+            let port = random_port(FROM, below - 1);
+            if is_free(port) {
+                return port;
+            }
+        }
+    }
     for _ in 0..16 {
         let v4 = TcpListener::bind("127.0.0.1:0").expect("a free port");
         let port = v4.local_addr().expect("a free port").port();
@@ -151,7 +316,9 @@ impl Original {
                 .env("PORT", port.to_string())
                 .env_remove(FALLBACK_LOG)
                 .env_remove(journal::ENV)
-                .stdin(Stdio::null());
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped());
             #[cfg(unix)]
             std::os::unix::process::CommandExt::process_group(&mut command, 0);
             #[cfg(unix)]
@@ -162,9 +329,20 @@ impl Original {
                     signal(SignalKind::terminate()).expect("a SIGTERM handler"),
                 )
             };
-            let running = Arc::new(Running(Mutex::new(Some(
-                command.spawn().expect("starting the original"),
-            ))));
+            let mut child = command.spawn().expect("starting the original");
+            let group = child.id();
+            let lost_the_port = Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let copies = [
+                child
+                    .stdout
+                    .take()
+                    .map(|out| forward(out, std::io::stdout(), lost_the_port.clone())),
+                child
+                    .stderr
+                    .take()
+                    .map(|err| forward(err, std::io::stderr(), lost_the_port.clone())),
+            ];
+            let running = Arc::new(Running(Mutex::new(Some(child))));
             #[cfg(unix)]
             {
                 let running = Arc::downgrade(&running);
@@ -221,14 +399,39 @@ impl Original {
                     panic!("stopped before the original listened on port {port}");
                 }
                 if let Some(status) = running.exited() {
-                    let taken = std::net::TcpStream::connect(("127.0.0.1", port)).is_ok()
+                    // Lost the port between `free_port` and the original's own
+                    // listen (#133): it said EADDRINUSE, or someone else
+                    // listens there now. Start again on another port. Its
+                    // output is read to the end first (a second at most: a
+                    // process it started may still hold the pipe).
+                    let read_by = Instant::now() + Duration::from_secs(1);
+                    while Instant::now() < read_by
+                        && !copies.iter().flatten().all(|copy| copy.is_finished())
+                    {
+                        tokio::time::sleep(Duration::from_millis(10)).await;
+                    }
+                    let taken = lost_the_port.load(std::sync::atomic::Ordering::Relaxed)
+                        || std::net::TcpStream::connect(("127.0.0.1", port)).is_ok()
                         || std::net::TcpStream::connect((Ipv6Addr::LOCALHOST, port)).is_ok();
-                    if taken && attempt < 3 {
+                    if taken && attempt < 5 {
+                        eprintln!(
+                            "front door: the original lost port {port} to another process before it listened; starting it again on another port"
+                        );
                         continue 'start;
                     }
                     panic!("the original exited ({status}) before listening on port {port}");
                 }
                 if let Some(host) = up {
+                    if listener_is_ours(group, port) == Some(false) {
+                        running.stop();
+                        if attempt < 5 {
+                            eprintln!(
+                                "front door: another server answered on port {port}, not the original; starting it again on another port"
+                            );
+                            continue 'start;
+                        }
+                        panic!("another server answered on port {port}, not the original");
+                    }
                     STARTED.store(true, std::sync::atomic::Ordering::Relaxed);
                     return Original {
                         base: format!("http://{host}:{port}"),

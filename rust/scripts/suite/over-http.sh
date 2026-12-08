@@ -19,6 +19,9 @@
 # test then starts a front door of its own on the run's throwaway database
 # (`theta_test_<pid>`, created and dropped by the suite as always).
 #
+# SUITE_KEEP_LOGS=1 keeps the run's logs (kept anyway when it fails) and says
+# where.
+#
 # SUITE_SHARDS=n runs n vitest processes side by side, each with its own
 # database (default 1 for wired and fails, 3 for all). A shard is a vitest
 # process, a front door and an original: about 1 GB.
@@ -62,7 +65,11 @@ stop_shards() {
   for pid in "${pids[@]}"; do kill -TERM -- "-$pid" 2>/dev/null || true; done
   wait 2>/dev/null || true
 }
-trap 'stop_shards; rm -rf "$out"' EXIT
+# A failed run keeps its logs (every shard's output, the front doors' and the
+# originals' stderr, the requests, vitest's JSON) and says where; a passing run
+# removes them (#133), unless SUITE_KEEP_LOGS=1.
+status=1
+trap 'stop_shards; if [ "$status" -eq 0 ] && [ "${SUITE_KEEP_LOGS:-}" != 1 ]; then rm -rf "$out"; else echo "suite over HTTP: the logs are kept in $out"; fi' EXIT
 trap 'exit 130' INT TERM
 export TEST_PG_HOST="$REPLAY_PGHOST" TEST_PG_PORT="$REPLAY_PGPORT"
 export TEST_PG_ADMIN_USER="$REPLAY_ADMIN_USER" TEST_PG_ADMIN_PASSWORD="$REPLAY_ADMIN_PASSWORD"
@@ -105,20 +112,21 @@ started=$SECONDS
 for ((s = 0; s < shards; s++)); do
   shard=()
   for ((i = s; i < ${#files[@]}; i += shards)); do shard+=("${files[i]}"); done
-  # The first shard's output is the one shown; the others are kept for a failure.
-  if [ "$s" -eq 0 ]; then log=/dev/stdout; else log="$out/shard$s.log"; fi
+  # Every shard's output is kept in $out for a failure; the first shard's is also shown.
+  log="$out/shard$s.log"
   # What the tests sent and what the front doors passed on, per shard.
   THETA_SUITE_REQUEST_LOG="$out/requests$s.log" RUST_ANYTHING_FALLBACK_LOG="$out/fallbacks$s.log" \
   setsid pnpm exec vitest run --reporter=default --reporter=json --outputFile.json="$out/shard$s.json" \
     "${shard[@]}" > "$log" 2>&1 &
   pids+=("$!")
+  if [ "$s" -eq 0 ]; then tail -n +1 -F --pid="$!" "$log" 2>/dev/null & shown=$!; fi
 done
 status=0
 for ((s = 0; s < shards; s++)); do
-  if ! wait "${pids[s]}"; then
-    status=1
-    [ "$s" -eq 0 ] || { echo "--- shard $s ---"; tail -n 150 "$out/shard$s.log"; }
-  fi
+  wait "${pids[s]}" || status=1
+  # The first shard's live view ends before another shard's tail is shown.
+  [ "$s" -eq 0 ] && { wait "$shown" 2>/dev/null || true; }
+  [ "$s" -eq 0 ] || [ "$status" -eq 0 ] || { echo "--- shard $s ---"; tail -n 150 "$out/shard$s.log"; }
 done
 [ "$mode" = fails ] && status=0
 node "$here/suite.mjs" report "$mode" "$out" || status=1
