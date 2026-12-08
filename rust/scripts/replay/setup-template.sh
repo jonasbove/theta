@@ -48,4 +48,7 @@ elif ! printf '%s\n' "$now" | cmp -s - "$dump"; then
   echo " one that only added tables: setup-template.sh --refresh-dump, then record again)" >&2
   exit 1
 fi
+# The personas' session tokens, for the cases' `${session:<name>}`
+# placeholders (#134): into a gitignored file; the template holds their hashes.
+node "$here/sessions.mjs" mint
 echo "template $tpl ready: $(replay_psql "$tpl" -At -c 'select count(*) from users') users, $(replay_psql "$tpl" -At -c 'select count(*) from sessions') sessions"

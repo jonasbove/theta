@@ -141,10 +141,12 @@ jobs:
         working-directory: rust/app
         run: cargo build --release
 
+      # The cases name their sessions (`${session:mette}`, #134): sessions.sh
+      # shows the tokens (setup-template.sh minted them) for the run only.
       - name: Canary, the original against its own recording
         run: |
-          rust-anything app replay .
-          rust-anything app replay rust/writes
+          bash rust/scripts/replay/sessions.sh run -- rust-anything app replay .
+          bash rust/scripts/replay/sessions.sh run -- rust-anything app replay rust/writes
 
       # replay.sh is `rust-anything app replay … --build front-door.sh` plus
       # replay-routes.md: which routes Rust answered and which fell back.

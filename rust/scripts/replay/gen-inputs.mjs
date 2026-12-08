@@ -25,11 +25,22 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "../../..");
 const openapi = JSON.parse(readFileSync(join(repo, "backend/openapi.json"), "utf8"));
-const tokens = JSON.parse(
-  execFileSync("node", ["--experimental-strip-types", join(here, "make-fixtures.mts"), "--tokens"], {
-    encoding: "utf8",
-  }),
+/**
+ * A persona's session as a case carries it: a PLACEHOLDER, never the token
+ * (#134). `sessions.sh` puts the tokens in for a recording or a replay and
+ * takes them out after; the names are make-fixtures.mts's sessions.
+ */
+const tokens = Object.fromEntries(
+  Object.keys(
+    JSON.parse(
+      execFileSync("node", ["--experimental-strip-types", join(here, "make-fixtures.mts"), "--tokens"], {
+        encoding: "utf8",
+      }),
+    ),
+  ).map((name) => [name, `\${session:${name}}`]),
 );
+/** The secret part of a persona's token alone (what follows `k1.`). */
+const secretOf = (name) => `\${session-secret:${name}}`;
 
 const env = (k, d) => process.env[k] ?? d;
 function sql(query) {
@@ -194,8 +205,8 @@ add("a04-me-bad-bearer-does-not-fall-back-to-cookie", "GET", me, { Authorization
 add("a05-me-basic-auth-falls-back-to-cookie", "GET", me, { Authorization: "Basic abc", Cookie: `_t=${tokens.mette}` });
 add("a06-me-revoked", "GET", me, { Cookie: `_t=${tokens["jens-revoked"]}` });
 add("a07-me-expired", "GET", me, { Cookie: `_t=${tokens["soeren-expired"]}` });
-add("a08-me-unknown-kid", "GET", me, { Cookie: `_t=k9.${tokens.mette.slice(3)}` });
-add("a09-me-no-kid", "GET", me, { Cookie: `_t=${tokens.mette.slice(3)}` });
+add("a08-me-unknown-kid", "GET", me, { Cookie: `_t=k9.${secretOf("mette")}` });
+add("a09-me-no-kid", "GET", me, { Cookie: `_t=${secretOf("mette")}` });
 add("a10-me-cookie-among-others", "GET", me, { Cookie: `theme=dark; _t=${tokens.mette}; other=1` });
 add("a11-me-service-worker-client", "GET", me, { Cookie: `_t=${tokens.anne}`, "X-Theta-Client": "theta-web-sw/1.0" });
 add("a12-me-anonymous-english", "GET", me, { Cookie: "theta_locale=en" });

@@ -11,6 +11,12 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; repo="$(cd "$here/../../.." && pwd)"
 cd "$repo"
 node rust/scripts/replay/gen-inputs.mjs
+# The cases name their sessions (`${session:mette}`, #134); the recorder needs
+# the tokens in its inputs, and writes them into the cases it makes. Show
+# them for the recording and hide them all again however it ends.
+node rust/scripts/replay/sessions.mjs hide >/dev/null
+trap 'node rust/scripts/replay/sessions.mjs hide >/dev/null' EXIT
+node rust/scripts/replay/sessions.mjs show >/dev/null
 # --no-traps: the recorder derives traps from EVERY case, which multiplies
 # ~930 requests; the edge cases that matter are written out in gen-inputs.mjs.
 # The first two normalizers cover /health, whose body is a stopwatch.

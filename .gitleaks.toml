@@ -56,6 +56,20 @@ description = "Discourse-era database credentials default"
 regex = '''postgres://discourse:discourse'''
 keywords = ["postgres://discourse:discourse"]
 
+# FORK-ONLY (jonasbove/theta, the Rust port; #134). A session token, `k1.`
+# and a 43-character secret, in the port's tree. The replay recordings carry
+# `${session:<name>}` placeholders instead (rust/scripts/replay/sessions.mjs);
+# a token in a tracked file is a recording that was committed while a run had
+# the tokens shown. Upstream has no `rust/`, so the rule never fires there.
+# The optional `sig=` is in the match so the allowlist below can accept a
+# media URL's signature, which has the same shape and is not a credential.
+[[rules]]
+id = "theta-session-token"
+description = "A Theta session token (k1.<secret>) in the Rust port"
+path = '''(^|/)rust/'''
+regex = '''(?:^|[^A-Za-z0-9_-])(?:sig=)?(k[0-9]+\.[A-Za-z0-9_-]{43})(?:[^A-Za-z0-9_-]|$)'''
+secretGroup = 1
+
 # ---- Accepted false positives -------------------------------------------
 # Paths are matched repo-relative (the script scans a `git archive` copy
 # from inside it).
@@ -114,3 +128,12 @@ regexes = [
   '''"abc0123456789def"\.repeat\(4\)''',
   '''-----BEGIN PRIVATE KEY-----\\nx\\n-----END PRIVATE KEY-----''',
 ]
+
+# FORK-ONLY (#134). A media URL's signature (`?sig=k1.…`, `&sig=k1.…`): an
+# HMAC over the URL under the published dev key, in recorded bodies and the
+# group shell's test vectors. Not a credential; the same shape as a token.
+[[allowlists]]
+description = "Media URL signatures in the Rust port's recordings and vectors"
+targetRules = ["theta-session-token"]
+regexTarget = "match"
+regexes = ['''[?&]sig=k[0-9]+\.''']
